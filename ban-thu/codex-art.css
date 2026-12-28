@@ -1,0 +1,154 @@
+/* RuneKey — Codex 2026 visual layer. Pure presentation; deliberately no game logic or new art. */
+:root{
+  --rk-paper:#f6f1e6;--rk-paper2:#e8e9df;--rk-ink:#253539;--rk-muted:#53666a;
+  --rk-edge:#8c9c95;--rk-teal:#198778;--rk-tealSoft:#d4e9e1;
+  --rk-gold:#e7b45c;--rk-rose:#ca555d;--rk-blue:#487d9c;
+  --rk-shadow:0 5px 16px #12282433,0 1px 3px #12282430;
+  --rk-ui:"Segoe UI",system-ui,sans-serif;
+}
+.vbat2 .vhud,.vvil .vhud,.vbat2 .bzone,.vvil .vzone,
+.vbat2 .bfight,.vbat2 .skbar,.vbat2 #kbw.kbl,.vvil .vicons2{
+  font-family:var(--rk-ui)!important;color:var(--rk-ink)!important;
+  background:var(--rk-paper)!important;border:1px solid var(--rk-edge)!important;
+  border-image:none!important;border-radius:12px!important;box-shadow:var(--rk-shadow)!important;
+  text-shadow:none!important;box-sizing:border-box;
+}
+/* Status card: one scan, no bulky gold frame. */
+.vbat2 .vhud,.vvil .vhud{top:12px!important;left:12px!important;gap:10px!important;
+  padding:8px 10px!important;font-size:13px!important;min-width:0!important;max-width:272px!important;
+  line-height:1.2;zoom:1!important;}
+.vbat2 .vhud>div,.vvil .vhud>div{min-width:0;}
+.vbat2 .vhud b,.vvil .vhud b{font-size:14px;letter-spacing:.01em;font-weight:700;}
+.vbat2 .vhud .muted,.vvil .vhud .muted,.vbat2 .vhud .bgold{color:var(--rk-muted)!important;}
+.vbat2 .vhud .spr,.vvil .vhud .spr{width:48px!important;height:48px!important;}
+.vhud .vhp{flex:none;border-radius:10px;background:#d2dbd4;overflow:hidden;}
+.vbat2 .vhud .hb,.vvil .vhud .bar{width:164px!important;height:12px!important;border:0!important;
+  border-radius:4px!important;background:#c9d0c8!important;box-shadow:none!important;margin:4px 0 0!important;overflow:hidden;}
+.vbat2 .vhud .hb i,.vvil .vhud .bar i{background:var(--rk-rose)!important;border-radius:4px!important;box-shadow:none!important;}
+.vbat2 .vhud .hbm i{background:var(--rk-blue)!important;}
+.vbat2 .vhud .hb span{font-family:var(--rk-ui)!important;font-weight:700;font-size:10px!important;
+  line-height:12px!important;color:#fff!important;text-shadow:0 1px 2px #172528!important;}
+.vbat2 .vhud .hb em{box-shadow:none!important;}
+/* Map/status: separate scenery from actionable information. */
+.vbat2 .bwrap #mm{top:12px!important;right:12px!important;width:140px!important;height:auto!important;
+  border:2px solid var(--rk-paper)!important;border-radius:10px!important;box-shadow:var(--rk-shadow)!important;
+  opacity:1!important;zoom:1!important;filter:saturate(.78);}
+.vbat2 .bzone,.vvil .vzone{top:12px!important;bottom:auto!important;right:164px!important;left:auto!important;
+  padding:7px 11px!important;font-size:12px!important;font-weight:650;letter-spacing:.01em;zoom:1!important;
+  max-width:calc(100vw - 442px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.vvil .vzone{right:12px!important;max-width:40vw;}
+.vbat2 .besc2{top:106px!important;right:12px!important;width:40px!important;height:40px!important;
+  padding:5px!important;background:var(--rk-paper)!important;border:1px solid var(--rk-edge)!important;
+  border-radius:10px!important;box-shadow:var(--rk-shadow)!important;overflow:hidden;zoom:1!important;}
+.vbat2 .besc2 img{transform:scale(1.1);border-radius:5px;}
+/* Typing: light paper, high-contrast ink, accessible state colors. */
+.vbat2 .bfight{left:50%!important;right:auto!important;transform:translateX(-50%)!important;
+  bottom:20px!important;width:62vw!important;max-width:1040px!important;
+  height:clamp(134px,18.6vh,176px)!important;gap:0!important;padding:10px 16px 8px!important;}
+.vbat2 .bfight .bmon{font:650 13px/1.3 var(--rk-ui)!important;gap:10px!important;flex:0 0 24px!important;
+  justify-content:center!important;color:var(--rk-ink)!important;margin:0!important;white-space:nowrap;}
+.vbat2 .bfight .bmon b{min-width:0;color:var(--rk-ink)!important;}
+.vbat2 .bfight .bmon .muted{color:var(--rk-muted)!important;}
+.vbat2 .bfight .bmon .bar{width:clamp(88px,15vw,200px)!important;height:8px!important;
+  border:0!important;border-radius:5px!important;background:#d5d7ce!important;box-shadow:none!important;}
+.vbat2 .bfight .bmon .bar i{background:var(--rk-rose)!important;border-radius:5px;}
+.vbat2 .bfight .bmon .bar i[style*="#ff9f43"]{background:var(--rk-gold)!important;}
+.vbat2 .bfight .bword{flex:1 1 auto;min-height:0;min-width:0;padding:0!important;}
+.vbat2 .bfight #word{font-family:"Cascadia Mono","Consolas",monospace!important;
+  font-weight:700!important;font-size:30px!important;line-height:1.24!important;letter-spacing:0!important;
+  color:var(--rk-ink)!important;white-space:normal!important;overflow-wrap:anywhere!important;}
+.vbat2 .bfight #word .rest{color:var(--rk-ink)!important;text-shadow:none!important;}
+.vbat2 .bfight #word .ok{color:#14756a!important;text-shadow:none!important;}
+.vbat2 .bfight #word .cur{background:var(--rk-gold)!important;color:#263234!important;box-shadow:none!important;}
+.vbat2 .bfight #word .bad{background:#b8404b!important;color:#fff!important;box-shadow:none!important;}
+.vbat2 .bfight #word .cur,.vbat2 .bfight #word .bad{border-radius:3px!important;}
+.vbat2 .bfight #hint{font:500 14px/1.3 var(--rk-ui)!important;color:var(--rk-muted)!important;
+  height:19px!important;flex:0 0 19px!important;text-shadow:none!important;margin-top:4px!important;}
+.vbat2 #cbo{top:-32px!important;background:var(--rk-tealSoft)!important;color:#18584e!important;
+  border:1px solid #83b7a8!important;border-radius:7px!important;box-shadow:0 2px 7px #132c2226!important;
+  font-family:var(--rk-ui)!important;font-weight:700;}
+/* Skill dock: use existing icon art, crop ornamental frames; maintain state/cooldown. */
+.vbat2 .skbar{left:auto!important;right:12px!important;bottom:20px!important;transform:none!important;
+  padding:7px!important;zoom:1!important;}
+.vbat2 .skbar .skrow{display:flex!important;gap:7px!important;align-items:center!important;}
+.vbat2 .skbar .skbt,.vbat2 .skbar .skbt.big{position:relative;width:47px!important;height:47px!important;
+  flex:none;overflow:hidden;border-radius:9px!important;background:#314a4d;border:1px solid #a5b9ad;
+  box-sizing:border-box;box-shadow:none!important;filter:none!important;margin:0!important;}
+.vbat2 .skbar .skbt img{display:block;width:100%!important;height:100%!important;object-fit:cover;
+  transform:scale(1.18);image-rendering:pixelated;}
+.vbat2 .skbar .skbt u{inset:0!important;border-radius:8px!important;}
+.vbat2 .skbar .skbt b{font:750 15px/1 var(--rk-ui)!important;text-shadow:0 1px 3px #000!important;}
+.vbat2 .skbar .skbt.lk b{font-size:10px!important;color:#fff!important;}
+.vbat2 .skbar .skbt.rd{border-color:var(--rk-teal)!important;box-shadow:0 0 0 2px #19877855!important;}
+.vbat2 #xpb{height:4px!important;background:#c0cdc2!important;}
+.vbat2 #xpb i{background:var(--rk-teal)!important;}
+/* Guided typing appears only when the existing game asks for a hint. */
+.vbat2 #kbw.kbl{left:12px!important;bottom:calc(clamp(134px,18.6vh,176px) + 32px)!important;
+  padding:7px!important;background:#eef0e7!important;}
+.vbat2 #kbw.kbl .kb{zoom:.66!important;}
+body:not(.needhint) .vbat2 #kbw.kbl{display:none!important;}
+/* Village action row: grouped controls, clear keycaps, no antique outer ornament. */
+.vvil .vicons2{right:12px!important;bottom:16px!important;padding:7px!important;gap:6px!important;zoom:1!important;}
+.vvil .vicons2 button{width:45px!important;height:45px!important;border:1px solid #9aaea2!important;
+  background:#dce5dc!important;border-radius:9px!important;overflow:visible!important;box-shadow:none!important;
+  padding:5px!important;position:relative;cursor:pointer;}
+.vvil .vicons2 button img{width:100%!important;height:100%!important;border-radius:5px;object-fit:contain;}
+.vvil .vicons2 .kk{bottom:-3px!important;right:-3px!important;background:var(--rk-ink)!important;
+  color:#fff!important;border:1px solid #f6f1e6;border-radius:4px;font:700 10px/1 var(--rk-ui)!important;
+  padding:3px 4px;text-shadow:none!important;}
+.vvil .vicons2 button:hover,.vbat2 .besc2:hover{background:#d7e9e1!important;border-color:var(--rk-teal)!important;}
+.vvil .vicons2 button:focus-visible,.vbat2 .besc2:focus-visible{outline:3px solid var(--rk-teal)!important;outline-offset:3px;}
+/* Wide desktops: modest scale only, avoiding bulky UI at 1080p. */
+@media(min-height:900px) and (min-width:1500px){
+ .vbat2 .bfight #word{font-size:36px!important;}.vbat2 .bfight .bmon{font-size:15px!important;}
+ .vbat2 .bfight #hint{font-size:16px!important;}.vbat2 .skbar .skbt,.vbat2 .skbar .skbt.big{width:54px!important;height:54px!important;}
+ .vbat2 .vhud,.vvil .vhud{zoom:1.12!important;}.vbat2 .bwrap #mm{width:160px!important;}.vbat2 .bzone{right:186px!important;}
+ .vbat2 .besc2{top:124px!important;}.vbat2 #kbw.kbl .kb{zoom:.78!important;}
+}
+@media(max-width:1100px){
+ .vbat2 .bfight{width:calc(100vw - 250px)!important;left:12px!important;transform:none!important;}
+ .vbat2 .bfight #word{font-size:26px!important;}.vbat2 .skbar{right:12px!important;}
+}
+@media(max-width:760px){
+ .vbat2 .vhud,.vvil .vhud{left:6px!important;top:6px!important;padding:5px 6px!important;gap:5px!important;max-width:calc(100vw - 106px)!important;}
+ .vbat2 .vhud .spr,.vvil .vhud .spr{width:32px!important;height:32px!important;}.vbat2 .vhud .hb,.vvil .vhud .bar{width:100px!important;height:10px!important;}
+ .vbat2 .vhud .hb span{font-size:8px!important;line-height:10px!important;}
+ .vbat2 .bwrap #mm{width:86px!important;top:6px!important;right:6px!important;}.vbat2 .besc2{top:70px!important;right:6px!important;width:36px!important;height:36px!important;}
+ .vbat2 .bzone{top:78px!important;left:6px!important;right:auto!important;max-width:calc(100vw - 52px)!important;font-size:11px!important;}
+ .vbat2 .bfight{left:6px!important;bottom:76px!important;width:calc(100vw - 12px)!important;max-width:none!important;height:clamp(128px,21vh,160px)!important;padding:8px 10px!important;}
+ .vbat2 .bfight #word{font-size:clamp(19px,4.25vw,25px)!important;}.vbat2 .bfight .bmon{font-size:11px!important;gap:5px!important;}
+ .vbat2 .bfight #hint{font-size:12px!important;}.vbat2 .skbar{left:50%!important;right:auto!important;bottom:9px!important;transform:translateX(-50%)!important;}
+ .vbat2 .skbar .skbt,.vbat2 .skbar .skbt.big{width:42px!important;height:42px!important;}
+ .vbat2 #kbw.kbl{left:6px!important;bottom:calc(clamp(128px,21vh,160px) + 86px)!important;}
+ .vbat2 #kbw.kbl .kb{zoom:.56!important;}.vvil .vicons2{left:50%!important;right:auto!important;transform:translateX(-50%);bottom:8px!important;}
+}
+@media(prefers-reduced-motion:reduce){.vbat2 #kbw.kbl,.vvil .vicons2 button,.vbat2 .besc2{transition:none!important;}}
+
+/* V2 QA: keep the training hint readable on ivory; reserve space for the skill dock. */
+.vbat2 #kbw.kbl:empty{display:none!important}
+.vbat2 #kbw.kbl .kb{zoom:1!important;opacity:1!important;transform:none!important;margin:0!important;gap:4px!important}
+.vbat2 #kbw.kbl .kb .k{width:25px!important;height:25px!important;font:700 12px/1 var(--rk-ui)!important;
+  opacity:.82!important;color:#253539!important;border:1px solid #344c4b55!important;box-sizing:border-box}
+.vbat2 #kbw.kbl .kb .k.on{outline:2px solid #146d5d!important;outline-offset:1px;opacity:1!important;
+  color:#163c36!important;background:#fff!important;box-shadow:0 1px 3px #163c3655!important}
+.vbat2 #kbw.kbl .kb .sp{width:135px!important}
+.vbat2 .bfight #hint .fgh{color:#354d4d!important;font:600 13px/1.3 var(--rk-ui)!important}
+.vbat2 .bfight #hint .fgh span[style]{color:#146d5d!important;font-weight:700}
+.vbat2 .bfight #hint .wtr{color:var(--rk-muted)!important}
+.vbat2 .bfight #hint{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.vbat2 .bfight .bmon b{overflow:hidden;text-overflow:ellipsis}
+.vbat2 .bfight .bmon .bar{flex-shrink:0}
+.vbat2 .skbar .skrow{flex-wrap:nowrap!important}
+@media(min-width:761px) and (max-width:1259px){
+  .vbat2 .bfight{left:12px!important;transform:none!important;width:calc(100vw - 258px)!important}
+}
+@media(max-width:760px){
+  .vbat2 #kbw.kbl .kb{zoom:.86!important}
+  .vbat2 .bfight #hint .fgh{font-size:11px!important}
+}
+@media(max-height:565px) and (min-width:761px){
+  .vbat2 .bfight{height:116px!important;bottom:12px!important}
+  .vbat2 #kbw.kbl{bottom:139px!important}
+  .vbat2 #kbw.kbl .kb{zoom:.83!important}
+  .vbat2 .skbar{bottom:12px!important}
+}

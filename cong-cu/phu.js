@@ -1,0 +1,8 @@
+
+/* ===== VÒNG 1: gợi ý ngón chỉ hiện khi cần, và số đo cho kiểm thử (?debug) ===== */
+let LKEY=performance.now();addEventListener('keydown',()=>{LKEY=performance.now()},true);
+setInterval(()=>{const n=!!(view=='battle'&&B&&B.m&&(ZONES[B.z].mode=='keys'||B.T&&B.T.bad||performance.now()-LKEY>1500));document.body.classList.toggle('needhint',n)},150);
+const DBG=/[?&]debug\b/.test(location.search);
+// mỗi con: ô thật (lx,ly), ô suy ngược từ điểm chân trên màn (rx,ry)
+function RKT(){const W=CV.width,H=CV.height,bt=view=='battle';return(CAM.tel||[]).map(e=>{const[rx,ry]=camInv(e.px,e.py,bt,W,H);let l=null;if(e.t=='hero'){const s=bt?B.map:V;l=[s.px+.5,s.py+.5]}else{const c=e.ix>=e.q.n?null:memCell(e.q,e.ix);l=c&&[c[0]+.5,c[1]+.5]}return{t:e.t,q:e.q,ix:e.ix,en:e.en,ci:e.ci,rx,ry,l,px:e.px,py:e.py,w:e.w,h:e.h}})}
+if(DBG){const d=document.createElement('pre');d.style.cssText='position:fixed;left:8px;top:110px;z-index:99;margin:0;padding:6px;background:#111820dd;color:#62b3a7;font:11px Consolas;pointer-events:none';document.body.append(d);let hk=0;setInterval(()=>{if(view!='battle'&&view!='village')return d.textContent='';if(CAM.hit>0)hk=performance.now()-CAM.hit;const T=RKT(),b=view=='battle'&&B&&B.map;d.textContent=[`hero ô ${b?B.map.px+','+B.map.py:V.px+','+V.py}`,...T.map(e=>`${e.t}${e.en?'*':''} vẽ ${e.rx.toFixed(2)},${e.ry.toFixed(2)} ô ${e.l?e.l.map(v=>v.toFixed(1)).join(','):'-'}`).slice(0,12),`khung ${(CAM.ga||0).toFixed(0)}ms`,b?`trúng đòn cách đây ${Math.round(hk)}ms`:'',b&&B.keys?`gõ ${B.keys} sai ${B.bad} ~${Math.round(B.keys/5/((performance.now()-B.start)/6e4))} WPM`:''].join('\n')},200)}

@@ -1,0 +1,55 @@
+/* Scoped to RuneKey's introductory typing academy; no game HUD changes. */
+.rk-guide {
+  --rk-ink:#243a3e;--rk-dim:#536762;--rk-line:#d9e1db;--rk-green:#146d5d;
+  box-sizing:border-box;width:min(760px,94vw);max-height:94vh;overflow:auto;
+  margin:auto;padding:clamp(16px,2.6vw,28px);border:1px solid #fff;border-radius:20px;
+  color:var(--rk-ink);background:#f9f7ef;box-shadow:0 22px 72px #12262766;
+  font:15px/1.5 "Segoe UI",system-ui,sans-serif;text-align:left;
+}
+.rk-guide::backdrop{background:rgba(24,40,41,.55)}
+.rk-guide *{box-sizing:border-box}
+.rk-guide:focus{outline:none}
+.rk-guide-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.rk-guide-kicker{font-size:12px;font-weight:750;color:var(--rk-green);letter-spacing:.055em}
+.rk-guide h2{font:750 clamp(22px,3vw,30px)/1.18 "Segoe UI",system-ui,sans-serif;margin:3px 0 12px;color:var(--rk-ink)}
+.rk-guide-exit{border:1px solid var(--rk-line);background:#fff;color:var(--rk-ink);border-radius:10px;width:37px;height:37px;font:24px/1 sans-serif;cursor:pointer}
+.rk-guide-steps{display:flex;gap:5px;border-bottom:1px solid var(--rk-line);padding-bottom:8px}
+.rk-guide-steps span{flex:1;font-size:12px;font-weight:650;color:var(--rk-dim);padding:7px 8px;text-align:center;border-radius:8px}
+.rk-guide-steps .current{background:#dceee5;color:#14594d}
+.rk-guide-copy{margin:12px 0;color:var(--rk-ink);line-height:1.55}
+.rk-guide-target{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;text-align:center;background:white;border:1px solid var(--rk-line);border-radius:12px;padding:10px;margin:9px 0}
+.rk-guide-target strong{font:800 30px/1.15 "Segoe UI",system-ui,sans-serif;color:#146d5d}
+.rk-guide-target span{font-size:13px}
+.rk-guide-stats{display:flex;justify-content:space-between;font-size:13px;color:var(--rk-dim);margin-top:10px}
+.rk-guide-stats b{color:var(--rk-ink);font-variant-numeric:tabular-nums}
+.rk-guide-progress{height:6px;border-radius:6px;background:#dfe5df;overflow:hidden;margin:5px 0}
+.rk-guide-progress i{display:block;height:100%;background:#278f77}
+.rk-guide-strip{display:flex;justify-content:center;gap:4px;flex-wrap:wrap}
+.rk-guide-strip span{min-width:26px;padding:2px 6px;color:#51655e;background:#eaece4;border:1px solid transparent;border-radius:5px;text-align:center;font:700 13px/1.6 "Segoe UI",sans-serif}
+.rk-guide-strip .good{background:#dceee5;color:#166252}
+.rk-guide-strip .active{border-color:#217b67;color:#125e50;background:#fff}
+.rk-guide-feedback{font-size:13px;color:#475e58;margin:8px 0;text-align:center;min-height:20px}
+.rk-hands{display:flex;gap:16px;justify-content:center;margin:9px auto 10px;max-width:630px}
+.rk-hand{flex:1;text-align:center;font-size:12px;font-weight:750;min-width:0;color:var(--rk-dim)}
+.rk-fingers{display:flex;align-items:flex-end;gap:3px;margin-top:4px}
+.rk-finger{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;height:45px;border-radius:10px 10px 4px 4px;background:var(--finger);color:#253739;border:1px solid #243a3e20;font-size:14px}
+.rk-finger small{font-size:10px;font-weight:650;white-space:nowrap}
+.rk-finger-active{outline:2px solid #146d5d;outline-offset:2px;box-shadow:0 2px 5px #1d514333}
+.rk-f0{--finger:#f2bbd0}.rk-f1{--finger:#f6ca9b}.rk-f2{--finger:#f4e192}.rk-f3{--finger:#abddba}
+.rk-f4{--finger:#a2dce8}.rk-f5{--finger:#c9c0ed}.rk-f6{--finger:#e6b7db}.rk-f7{--finger:#f5b3ae}.rk-f8{--finger:#d8dedb}
+.rk-guide-keyboard{background:#e7e9df;border-radius:12px;padding:9px 7px;max-width:650px;margin:auto}
+.rk-guide-row{display:flex;justify-content:center;gap:4px;margin:3px 0}
+.rk-guide-row-1{padding-left:12px}.rk-guide-row-2{padding-left:25px}
+.rk-guide-key{position:relative;display:grid;place-items:center;width:clamp(22px,5vw,41px);height:clamp(26px,4.6vw,36px);border-radius:5px;border:1px solid #33413c30;background:var(--finger);color:#243a3e;font:750 14px/1 "Segoe UI",sans-serif;box-shadow:0 2px #53635f44}
+.rk-home::after{content:'';height:2px;width:8px;border-radius:2px;background:#33413c;position:absolute;bottom:4px}
+.rk-next{outline:3px solid #146d5d;outline-offset:1px;background:#fff;color:#0f5e50;z-index:1;box-shadow:0 3px 5px #176d5d55}
+.rk-guide-key.rk-space{width:min(48%,260px);font-size:11px}
+.rk-guide-note{margin:12px 0 10px;color:var(--rk-dim);font-size:12px;line-height:1.5}
+.rk-guide-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.rk-guide-btn{border:1px solid #a9c3b6;border-radius:9px;padding:10px 16px;min-height:43px;cursor:pointer;font:700 14px/1.3 "Segoe UI",system-ui,sans-serif;color:#205b50;background:white}
+.rk-guide-btn.primary{background:#146d5d;color:white;border-color:#146d5d}
+.rk-guide button:focus-visible{outline:3px solid #b77d32;outline-offset:3px}
+.rk-guide-result{padding:22px 16px;margin:15px 0;background:#e8efe7;border-radius:12px;text-align:center}
+.rk-guide-result h3{margin:0 0 6px;font:750 22px/1.2 "Segoe UI",sans-serif;color:#1b5f50}
+.rk-guide-result p{margin:0}
+@media(max-width:520px){.rk-guide{padding:14px}.rk-hands{gap:7px}.rk-finger small{font-size:9px}.rk-guide-keyboard{padding:5px 2px}.rk-guide-row{gap:3px}.rk-guide-row-1,.rk-guide-row-2{padding-left:0}.rk-guide-key{width:8%;height:29px}.rk-guide-target strong{font-size:25px}.rk-guide-top h2{font-size:21px}}
