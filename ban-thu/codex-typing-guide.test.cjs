@@ -36,6 +36,7 @@ assert.equal(cls(';','Semicolon',';'),'correct');
 assert.equal(cls('f','KeyF','f',{repeat:true}),'ignore');
 assert.equal(cls('f','KeyF','f',{ctrlKey:true}),'ignore');
 assert.equal(cls('f','KeyF','f',{isComposing:true}),'ignore');
+for(let i=0;i<100;i++){const seq=guide.sequence(0,'test');assert(seq.some((k,j)=>j>0&&k===seq[j-1]),'F/J assessment must not simply alternate');}
 assert(guide.passed(16,1,16));
 assert(!guide.passed(16,2,16));
 

@@ -31,7 +31,7 @@
     for(let i=0;i<repetitions;i++){
       const batch=[...l.fresh];
       for(let n=batch.length-1;n>0;n--){const j=Math.floor(random()*(n+1));[batch[n],batch[j]]=[batch[j],batch[n]]}
-      if(batch.length>1&&batch[0]===result.at(-1)) batch.push(batch.shift());
+      if(phase!=='test'&&batch.length>1&&batch[0]===result.at(-1)) batch.push(batch.shift());
       for(const k of batch){
         result.push(k);
         if(l.pool.length>l.fresh.length){
@@ -40,6 +40,8 @@
         }
       }
     }
+    // Avoid a trivial alternating pattern in the F/J assessment while keeping equal counts.
+    if(phase==='test'&&z===0&&result.every((k,i)=>i===0||k!==result[i-1])) [result[1],result[2]]=[result[2],result[1]];
     return result;
   }
   function classify(e,k){
