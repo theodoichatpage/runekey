@@ -1471,7 +1471,7 @@ function tryEngage(){const M=B.map,FL=foes(M);let i=-1;for(const f of FL){const 
  stopWalk();B.g=i;q.ax=M.px;q.ay=M.py;B.mq=[];q.wq=[];if(q.cur){B.m=q.cur;q.cur=null;B.m.t0=B.m.bt0=performance.now()}else nextMon();
  log(`⚔️ Giao chiến với ${q.boss?'Boss ':''}${q.t[1]} ${q.t[0]}${q.n>1?' (nhóm '+q.n+' con)':''}!`)}
 function pickZone(z){if(!alive().length)return say([[...INN,'Ngươi đã kiệt sức rồi! Vào quán nghỉ ngơi đã.']]);
- if(window.RKTypingGuide?.gate(S,z,()=>pickZone(z)))return;
+ if(!RK_ENV_QA_MAX&&window.RKTypingGuide?.gate(S,z,()=>pickZone(z)))return;
  B={z,log:[],hit:{},mp:{paladin:0,berserk:0,mage:0,sage:0},act:alive()[0],rage:0,freeze:0,m:null,g:-1};B.map=genMap(z);B.mp[S.cls]=hs(S.cls).maxmp;view='battle';renderBattle();
  if(!S.seen.includes(z)){S.seen.push(z);save();say([[ZONES[z].e,ZONES[z].n,ZONES[z].story+`<br><b style="color:#ffe066">🎯 Tốc độ mục tiêu: ${WPM[z]} WPM</b> <span class=muted>(trang bị tốt hơn thì cần gõ chậm hơn)</span>`+(ZONES[z].mode=='keys'?'<br>'+kbHtml('',false):'')],[...TEACH,'Dùng <b>phím mũi tên</b> hoặc <b>bấm chuột</b> vào ô để đi. Lại gần nhóm quái là vào trận, gõ chữ để ra đòn. Hạ hơn nửa số đàn thì Boss ở cuối bản đồ thức giấc!'+(UI=='vi'&&ZONES[z].mode!='keys'?'<br>Chữ có dấu: gõ kiểu <b>Telex</b> hoặc <b>VNI</b>, bật hay tắt Unikey đều được.':'')+'']])}}
 // quái con: vóc nhỏ, đi đàn đông, máu và sát thương thấp
@@ -1677,7 +1677,7 @@ function vGo(tx,ty){if(DLG)return;vStop();const goal=new Set(),tgt=vAt(tx,ty),ad
  if(!path.length)return fin();
  V.walk=walkIv(()=>{if(DLG||view!='village'){vStop();return}const [x,y]=path.shift();vStep(x-V.px,y-V.py);if(!path.length){vStop();fin()}})}
 function gateMenu(){pickZone(S.unlocked-1>=ZONES.length?ZONES.length-1:S.unlocked-1)}
-function renderVillage(){if(S.advQ&&!DLG)setTimeout(advCheck,50);
+const RK_ENV_QA_MAX=new URLSearchParams(location.search).get('qa')==='max';const RK_ENV_QA_DONE=new Set();function rkEnvMaxHero(){if(!RK_ENV_QA_MAX||!S.cls||!S.name||RK_ENV_QA_DONE.has(S.id))return;RK_ENV_QA_DONE.add(S.id);const h=S.heroes[S.cls];h.sp=(h.sp||0)+Math.max(0,60-h.lv);h.lv=60;h.xp=0;S.unlocked=ZONES.length;h.hp=hs(S.cls).maxhp;save()}function renderVillage(){rkEnvMaxHero();if(S.advQ&&!DLG)setTimeout(advCheck,50);
  const done=S.quests.filter(q=>q.have>=q.need).length,K0=ORDER[0],h0=S.heroes[K0],st0=hs(K0);app.className='vvil';app.innerHTML=`<div class=bwrap><i id=camslot></i></div><div class=vhud onclick="openTab('party')"><span class=vhp>${figTag(K0,1)}</span><div><b>${heroName()}</b> <span class=muted>Lv.${h0.lv}</span><div class="bar"><i style="width:${Math.max(0,h0.hp/st0.maxhp*100)}%;background:#ff5d73"></i></div><span><img src="${ASSET}ui_coin.png" class=ico> ${S.gold}</span> <span><img src="${ASSET}ui_ore.png" class=ico> ${S.ore||0}</span></div></div><div class=vzone>Làng Khởi Đầu</div>
  <div class=vicons2>${[['party','char','C'],['skill','skill','K'],['quest','quest','J'],['pk','pk','P'],['menu','set','Esc']].map(t=>`<button onclick="${t[0]=='pk'?'pkOpen()':t[0]=='menu'?'openMenu()':`openTab('${t[0]}')`}" title="${t[0]=='pk'?'PK':''}"><img src="${ASSET}ui_ic_${t[1]}.png"><span class=kk>${t[2]}</span>${t[0]=='quest'&&done?`<i class=badge>${done}</i>`:t[0]=='skill'&&h0.sp?`<i class=badge>${h0.sp}</i>`:''}</button>`).join('')}</div>${SHEET?sheetHtml():''}`;$('#camslot').replaceWith(CV);paintFigs()}
 let MENU=0;
