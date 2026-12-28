@@ -1,0 +1,17 @@
+/* RuneKey depth preview — airy translucent ice/ivory HUD, crisp modern type. */
+:root{--rk-paper:#fafbf3;--rk-ink:#203940;--rk-muted:#4b6770;--rk-edge:#c1d3ca;--rk-teal:#148c79;--rk-shadow:0 4px 14px #18354820}
+.vvil .vhud,.vbat2 .vhud,.vvil .vzone,.vbat2 .bzone,.vbat2 .bfight,.vbat2 .skbar,.vbat2 #kbw.kbl,.vvil .vicons2{background:#fafbf4!important;box-shadow:0 3px 12px #264a452e!important;border-color:#c2d3cc!important;border-radius:11px!important}
+.vbat2 .bfight{background:#fffef8!important;border:1px solid #aac3ba!important;width:55vw!important;max-width:840px!important;height:clamp(110px,15vh,145px)!important;bottom:15px!important;padding:9px 14px!important}
+.vbat2 .bfight #word{font-size:clamp(32px,3.5vw,44px)!important}
+.vbat2 #kbw.kbl{bottom:calc(clamp(110px,15vh,145px) + 27px)!important}
+.vbat2 .skbar{bottom:15px!important}
+.vbat2 .bfight #word .cur{background:#c8ece0!important;color:#124c40!important;box-shadow:inset 0 -3px #249b80!important}
+.vbat2 .vhud,.vvil .vhud{border-left:4px solid #429f8b!important}
+.vbat2 .vhud .hb i,.vvil .vhud .bar i{background:#cf6870!important}
+.vbat2 .vhud .hbm i{background:#4f9aca!important}
+.vbat2 .skbar .skbt{background:#dcece6!important;border-color:#aecac1!important}
+.vbat2 .skbar .skbt.rd{border-color:#27a993!important;box-shadow:0 0 0 2px #27a99355!important}
+#dlg .dbox{background:#fcfff8!important}
+#dlg .dbox .dwho{color:#1c7c68!important}
+@media(max-width:1100px) and (min-width:761px){.vbat2 .bfight{width:calc(100vw - 258px)!important}}
+@media(max-width:760px){.vbat2 .bfight{width:calc(100vw - 12px)!important;bottom:76px!important;height:128px!important}.vbat2 .bfight #word{font-size:26px!important}.vbat2 .skbar{bottom:9px!important}.vbat2 #kbw.kbl{bottom:214px!important}}
