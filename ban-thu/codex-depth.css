@@ -37,3 +37,12 @@ canvas#cam{filter:brightness(1.08) saturate(1.06)}
 #sheet .stabs button:not(.sx){border:1px solid #b6d0c4!important;border-image:none!important;background:#fff!important;color:#284841!important;border-radius:8px!important;min-height:36px;padding:7px 12px!important;font:650 14px/1.2 var(--rk-ui)!important;box-shadow:none!important;text-shadow:none!important}
 #sheet .stabs button.on{outline:none!important;background:#d5eae1!important;border-color:#61a693!important;color:#14604e!important;filter:none!important}
 @media(max-width:620px){#warp .wbox,#sheet .sbox{padding:12px 14px!important}#sheet .stabs button:not(.sx){font-size:11px!important;padding:6px!important}#warp .wz b{font-size:14px!important}}
+/* Depth v2: calmer skill tray and neutral recovery state, the artwork stays visible. */
+.vbat2 .skbar .skbt{border:1px solid #99bcb0!important;border-radius:12px!important;overflow:hidden;background:#d8ebe4!important}
+.vbat2 .skbar .skbt img{border-radius:10px!important}
+.vbat2 .skbar .skbt u{inset:0;border-radius:11px;background:conic-gradient(#253e4a99 var(--cd,0deg),transparent 0)}
+.vbat2 .skbar .skbt.rd{outline:1px solid #77ae9d;outline-offset:1px;box-shadow:0 2px 5px #234b4825!important}
+.vbat2 .skbar .skbt b{color:#fff!important;font:750 16px/1 var(--rk-ui)!important;text-shadow:0 1px 2px #142b36,0 1px 4px #142b36!important}
+.vbat2 .skbar .skbt.lk img{filter:saturate(.45) brightness(.8)}
+.vbat2 .skbar .skbt.nomp img{filter:saturate(.35) brightness(.88)}
+@media(prefers-reduced-motion:reduce){.vbat2 .skbar .skbt,.vbat2 .bfight *{transition:none!important}}
