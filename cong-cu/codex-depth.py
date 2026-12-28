@@ -12,7 +12,7 @@ def span(a,b,v):
     i=s.index(a); j=s.index(b,i)
     s=s[:i]+v+s[j:]
 rep('const ISO_S=.819;', 'const ISO_S=.67, RK_DEPTH=.052;')
-span('function camP(bt,W,H)', '// máy không kéo', '''function camP(bt,W,H){const S=Math.min(H/(bt?6.85:6.7),W/(bt?9.1:8.8))*(bt&&CAM.zm||1);return{S,cyS:H*(bt?.55:.65)}}
+span('function camP(bt,W,H)', '// máy không kéo', '''function camP(bt,W,H){const narrow=W/H<.75,S=Math.max(Math.min(H/(bt?6.85:6.7),W/(bt?9.1:8.8)),narrow?H/8:0)*(bt&&CAM.zm||1);return{S,cyS:H*(narrow?.56:bt?.55:.65)}}
 function rkK(S,cyS){return Math.min(RK_DEPTH,S*ISO_S*.55/Math.max(1,cyS))}
 function rkRel(y,S,cyS){const v=y-cyS;return v/(S*ISO_S+rkK(S,cyS)*v)}
 function rkScale(y,S,cyS){return S/Math.max(.35,1-rkK(S,cyS)*y)}

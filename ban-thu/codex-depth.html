@@ -2381,7 +2381,7 @@ const FX={
 const ISO_S=.67, RK_DEPTH=.052;            // sin 55°: một ô sâu ngắn hơn một ô ngang
 const REDM=()=>localStorage.kptest_redm=='1'||(localStorage.kptest_redm==null&&window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 // S: số điểm ảnh một ô; cyS: chỗ đặt tâm máy trên màn
-function camP(bt,W,H){const S=Math.min(H/(bt?6.85:6.7),W/(bt?9.1:8.8))*(bt&&CAM.zm||1);return{S,cyS:H*(bt?.55:.65)}}
+function camP(bt,W,H){const narrow=W/H<.75,S=Math.max(Math.min(H/(bt?6.85:6.7),W/(bt?9.1:8.8)),narrow?H/8:0)*(bt&&CAM.zm||1);return{S,cyS:H*(narrow?.56:bt?.55:.65)}}
 function rkK(S,cyS){return Math.min(RK_DEPTH,S*ISO_S*.55/Math.max(1,cyS))}
 function rkRel(y,S,cyS){const v=y-cyS;return v/(S*ISO_S+rkK(S,cyS)*v)}
 function rkScale(y,S,cyS){return S/Math.max(.35,1-rkK(S,cyS)*y)}
