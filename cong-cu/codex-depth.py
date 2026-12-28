@@ -71,8 +71,11 @@ rep("const c=accCol(k,'amulet'),P=NKP[k][n];if(!c||!P)return;", """const c=accCo
  if(mark){const z=2.4,X=Math.round(P[0]-2.5*z),Y=Math.round(P[1]-2.5*z);x.save();x.fillStyle='#273c46';x.fillRect(X-2,Y-2,z*5+4,z*5+4);x.fillStyle=ink;x.fillRect(X-2,Y-2,z*5+4,1.4);x.fillRect(X-2,Y+z*5,z*5+4,1.4);mark.forEach((row,j)=>[...row].forEach((v,i)=>{if(v!='.'){x.fillStyle=v=='L'?'#fff7e5':ink;x.fillRect(X+i*z,Y+j*z,z,z)}}));x.restore()}return;}""")
 # Palette/shapes via the existing animation, not replacement of gear. Accent the world sprite.
 rep("if(n>1&&!window.PXF)g.filter='contrast(1.16) saturate(1.1)'","if(n>1&&!window.PXF)g.filter='contrast(1.07) saturate(1.16)'")
+# Starter wardrobe: runtime material pass across the original pose sheets.
+rep('const IMC={};function im(n)', (ROOT/'cong-cu/rk-wardrobe-v4.js').read_text(encoding='utf-8-sig')+'\nconst IMC={};function im(n)')
+rep('400*r*r)}}return i}', '400*r*r)}}return rkWardrobe(i,n)}')
 # Only this preview uses the style sheet; explicitly refresh CSS and guide assets.
-rep('<link rel="stylesheet" href="codex-art.css">','<link rel="stylesheet" href="codex-art.css?v=574c1d2">\n<link rel="stylesheet" href="codex-depth.css?v=2">')
+rep('<link rel="stylesheet" href="codex-art.css">','<link rel="stylesheet" href="codex-art.css?v=574c1d2">\n<link rel="stylesheet" href="codex-depth.css?v=4">')
 rep('href="codex-typing-guide.css"','href="codex-typing-guide.css?v=574c1d2"')
 rep('src="codex-typing-guide.js"','src="codex-typing-guide.js?v=574c1d2"')
 rep('<title>[BẢN THỬ VÒNG 2]','<title>[PREVIEW CHIỀU SÂU]') 
