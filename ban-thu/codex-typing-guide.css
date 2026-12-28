@@ -52,4 +52,12 @@
 .rk-guide-result{padding:22px 16px;margin:15px 0;background:#e8efe7;border-radius:12px;text-align:center}
 .rk-guide-result h3{margin:0 0 6px;font:750 22px/1.2 "Segoe UI",sans-serif;color:#1b5f50}
 .rk-guide-result p{margin:0}
+.rk-guide-quiz>p:first-child{color:var(--rk-dim);font-size:13px;font-weight:650;margin:12px 0 4px}
+.rk-guide-quiz .rk-guide-target{min-height:82px}
+.rk-guide-quiz .rk-guide-target strong{font-size:38px}
+.rk-quiz-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rk-quiz-options .rk-guide-btn:not(:last-child){min-height:48px;background:#fff;color:#205b50;border-color:#a9c3b6}
+.rk-quiz-options .rk-guide-btn:not(:last-child):hover{background:#dceee5;border-color:#146d5d}
+.rk-quiz-options .rk-guide-btn:last-child{grid-column:1/-1;justify-self:end}
 @media(max-width:520px){.rk-guide{padding:14px}.rk-hands{gap:7px}.rk-finger small{font-size:9px}.rk-guide-keyboard{padding:5px 2px}.rk-guide-row{gap:3px}.rk-guide-row-1,.rk-guide-row-2{padding-left:0}.rk-guide-key{width:8%;height:29px}.rk-guide-target strong{font-size:25px}.rk-guide-top h2{font-size:21px}}
+@media(max-width:380px){.rk-quiz-options{grid-template-columns:1fr}.rk-quiz-options .rk-guide-btn:last-child{justify-self:stretch}}
