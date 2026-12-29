@@ -1,7 +1,9 @@
 <!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RuneKey · Tháp canh</title><style>*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#192622;color:#fff;font:16px system-ui;display:grid;place-content:center;min-height:100dvh}main{width:min(100vw,calc(100dvh * 1292 / 728));position:relative}canvas{width:100%;display:block;touch-action:none}header,footer{position:absolute;background:#213029ed;padding:6px 12px;border-radius:6px;left:12px}header{top:10px}footer{bottom:8px;font-size:13px}select{font:inherit;background:#f8f2df;border:0;border-radius:3px;margin-left:8px}</style><main><canvas width="1292" height="728"></canvas><header>Tháp canh <select aria-label="Nhân vật"><option>Paladin<option>Berserker<option>Pháp sư<option>Hiền giả</select></header><button id="capture" style="position:absolute;right:12px;top:10px;border:1px solid #ffffff63;border-radius:6px;background:#213029dc;color:white;padding:8px 12px">Chụp cảnh</button><footer id="hint">Đang tải sân tập…</footer></main><script>
 const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d'), select=document.querySelector('select');
 document.getElementById('capture').onclick=()=>{
- const a=document.createElement('a');a.download='RuneKey-Thap-canh.png';a.href=canvas.toDataURL();a.click()
+ const old=document.querySelector('main img'),button=document.getElementById('capture');
+ if(old){old.remove();button.textContent='Chụp cảnh';return}
+ const shot=new Image();shot.alt='Tháp canh · ảnh chụp';shot.src=canvas.toDataURL('image/jpeg',.96);shot.style='position:absolute;inset:0;width:100%;height:100%';canvas.after(shot);button.textContent='Quay lại';keys.clear();target=null
 };
 const loadImage=src=>new Promise((resolve,reject)=>{const im=new Image(); im.onload=()=>resolve(im); im.onerror=()=>reject(Error(src)); im.src=src});
 // Ground-level walkable surface, traced in the 646 × 364 reference view.
@@ -18,7 +20,22 @@ function open(x,y){
  return contact.every(([dx,dy])=>inside(x+dx,y+dy,ground)&&!obstacles.some(p=>inside(x+dx,y+dy,p)));
 }
 const Z=1.22, clamp=(v,a=0,b=1)=>Math.max(a,Math.min(v,b)),cxMax=646-646/Z,cyMax=364-364/Z;
-let cx=62,cy=42;
+let cx=83,cy=43;
+async function weather(){
+ const r=await fetch('watch-C.txt');if(!r.ok)return null;
+ const im=await loadImage('data:image/webp;base64,'+(await r.text()).trim());
+ return Array.from({length:4},(_,n)=>{
+ const c=document.createElement('canvas'),w=c.width=448,h=c.height=224,g=c.getContext('2d');
+ g.drawImage(im,n%2*im.width/2,(n>>1)*im.height/2,im.width/2,im.height/2,0,0,w,h);
+ const d=g.getImageData(0,0,w,h),p=d.data;
+ for(let i=0;i<w*h;i++){
+ const x=i%w,y=Math.floor(i/w),k=i*4;
+ p[k+3]=Math.max(0,p[k]-5)*Math.min(1,x/38,(w-x)/38,y/22,(h-y)/22);
+ p[k]=n<2?255:30;p[k+1]=n<2?249:54;p[k+2]=n<2?216:69;
+ }
+ g.putImageData(d,0,0);return c
+ })
+}
 async function atlas(id){
  const r=await fetch('watch-'+id+'.txt');if(!r.ok)throw Error('atlas '+id);
  const im=await loadImage('data:image/webp;base64,'+(await r.text()).trim());
@@ -44,9 +61,14 @@ async function atlas(id){
 }
 const keys=new Set(); let target=null,x=360,y=272,facing=1,step=0,last=0;
 const dirs={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
-onkeydown=e=>{let k=e.key.toLowerCase();if(dirs[k]&&e.target!==select){keys.add(k);target=null;e.preventDefault()}};onkeyup=e=>keys.delete(e.key.toLowerCase());onblur=()=>{keys.clear();target=null};
+onkeydown=e=>{let k=e.key.toLowerCase();if(!document.querySelector("main img")&&dirs[k]&&e.target!==select){keys.add(k);target=null;e.preventDefault()}};onkeyup=e=>keys.delete(e.key.toLowerCase());onblur=()=>{keys.clear();target=null};
 canvas.onpointerdown=e=>{select.blur();let r=canvas.getBoundingClientRect(),a=(e.clientX-r.left)*646/r.width,b=(e.clientY-r.top)*364/r.height;a=cx+a/Z;b=cy+b/Z;target=open(a,b)?[a,b]:null};
-Promise.all([loadImage('5f64296b0b2addf7'),loadImage('runekey-v10-walk.webp'),loadImage('62dc00c36b8890eb'),atlas('A'),atlas('B').catch(()=>null)]).then(([scene,sheet,paladin,A,B])=>{
+Promise.all([loadImage('5f64296b0b2addf7'),loadImage('runekey-v10-walk.webp'),loadImage('62dc00c36b8890eb'),atlas('A'),atlas('B'),weather().catch(()=>null),fetch('watch-D.txt').then(r=>r.ok?r.text():null).then(s=>s?loadImage('data:image/webp;base64,'+s.trim()):null).catch(()=>null)]).then(([scene,sheet,paladin,A,B,C,clean])=>{
+ if(clean){
+ const under=document.createElement('canvas');under.width=1292;under.height=728;const g=under.getContext('2d');g.scale(2,2);g.drawImage(clean,0,0,646,364);g.globalCompositeOperation='destination-in';
+ g.translate(526,195);g.scale(1,.56);const edge=g.createRadialGradient(0,0,26,0,0,56);edge.addColorStop(0,'black');edge.addColorStop(1,'transparent');g.fillStyle=edge;g.fillRect(-800,-800,1600,1600);
+ const merged=document.createElement('canvas');merged.width=1292;merged.height=728;const m=merged.getContext('2d');m.drawImage(scene,0,0,1292,728);m.drawImage(under,0,0);scene=merged
+ }
  const sw=sheet.width/4,sh=sheet.height/4;
  const frames=Array.from({length:16},(_,i)=>{let c=document.createElement('canvas');c.width=96;c.height=112;let g=c.getContext('2d');g.drawImage(sheet,i%4*sw,Math.floor(i/4)*sh,sw,sh,0,0,96,112);let pixels=g.getImageData(0,0,96,112).data;let bottom=112;while(bottom>1&&!pixels.some((v,n)=>n>=96*4*(bottom-1)&&n<96*4*bottom&&n%4===3&&v>127))bottom--;return {c,bottom}});
  // Key the four cells at source resolution before reducing them to game scale.
@@ -68,7 +90,7 @@ for(const [u,v,rx,ry,count] of [[165,303,50,11,31],[224,334,48,12,22],[354,303,4
  for(let i=0;i<count;i++){let a=rand()*6.28,r=Math.sqrt(rand()),X=u+rx*r*Math.cos(a),Y=v+ry*r*Math.sin(a);
  if(open(X,Y))plants.push({X,Y,w:9+rand()*10,i:Math.floor(rand()*2),bend:0,vel:0});}
 }
-for(const [X,Y,w,i] of [[496,202,24,5],[514,206,31,6],[528,209,20,5],[546,216,26,6],[552,217,19,5],[502,211,16,3],[536,219,14,3],[376,239,22,5],[368,244,17,4],[155,295,20,5],[169,294,15,4]])plants.push({X,Y,w,i,bend:0,vel:0});
+for(const [X,Y,w,i] of [[496,202,24,5],[508,201,32,6],[515,208,19,5],[528,209,26,5],[546,216,30,6],[552,217,19,5],[502,211,16,3],[536,219,14,3],[376,239,22,5],[368,244,17,4],[155,295,20,5],[169,294,15,4]])plants.push({X,Y,w,i,bend:0,vel:0});
 plants.sort((a,b)=>a.Y-b.Y);
 function foliage(front,t,dt){
  for(let p of plants){
@@ -87,7 +109,15 @@ function foliage(front,t,dt){
  }
 }
 function haze(t){
- for(let i=0;i<4;i++){
+ if(C){
+ ctx.save();
+ for(let i=0;i<2;i++){
+ ctx.globalAlpha=.44;ctx.drawImage(C[i],179+70*i+47*Math.sin(t*.11+i*4)+cx*.15,58+26*i,227,54);
+ ctx.globalAlpha=.19;ctx.drawImage(C[i+2],((t*14+610*i+245)%1220)-480,115+i*73,470,181);
+ }
+ ctx.restore();
+ }
+ else for(let i=0;i<4;i++){
  let X=315+Math.sin(t*.11+i*2)*111,Y=88+i*13;
  ctx.save();ctx.translate(X,Y);ctx.scale(1,.16);let g=ctx.createRadialGradient(0,0,0,0,0,110);
  g.addColorStop(0,'#fff9d950');g.addColorStop(1,'#fff9d900');ctx.fillStyle=g;ctx.fillRect(-110,-110,220,220);ctx.restore();
@@ -104,7 +134,7 @@ function haze(t){
  let moved=Math.hypot(x-ox,y-oy);step+=moved;
  const t=time/1000,alpha=1-Math.exp(-5*dt);
  cx+=(clamp((x-323)*.68+cxMax/2,0,cxMax)-cx)*alpha;
- cy+=(clamp((y-214)*.55+24,0,cyMax)-cy)*alpha;
+ cy+=(clamp((y-214)*.46+16,0,cyMax)-cy)*alpha;
  ctx.setTransform(2*Z,0,0,2*Z,-cx*2*Z,-cy*2*Z);ctx.imageSmoothingEnabled=true;ctx.drawImage(scene,0,0,646,364);
  haze(t);foliage(false,t,dt);let h=42*depth,f=frames[select.selectedIndex*4+(moved?Math.floor(step/7)%4:0)];
  ctx.save();ctx.translate(x,y);ctx.fillStyle='#19281c50';ctx.beginPath();ctx.ellipse(0,-1,h*.19,h*.045,0,0,7);ctx.fill();ctx.scale(facing,1);ctx.imageSmoothingEnabled=false;if(select.selectedIndex===0){const pose=poses[moved?Math.floor(step/7)%4:0];const scale=h/(pose.bottom-pose.top+1);ctx.drawImage(pose.cell,-pose.cell.width*scale/2,-pose.bottom*scale,pose.cell.width*scale,pose.cell.height*scale)}else ctx.drawImage(f.c,-h*48/112,-h*f.bottom/112,h*96/112,h);ctx.restore();
@@ -114,7 +144,7 @@ function haze(t){
  let u=(t*.061+i*.378)%1;
  ctx.save();ctx.translate((i*177+u*152+12*Math.sin(11*u))%646,364*u);ctx.rotate(t*1.4+i);ctx.globalAlpha=.8;ctx.drawImage(B[4+i%4],-3,-2,6,4);ctx.restore();
  }
- for(let i=0;i<2;i++){ctx.save();ctx.translate(i?663-cx*.24:14+(110-cx)*.24,cy*.76-22);ctx.rotate(.033*Math.sin(1.6*t+i));ctx.drawImage(B[i],-69,0,138,90);ctx.restore()}
+ for(let i=0;i<2;i++){ctx.save();ctx.translate(i?cx+646/Z-42+(cx-60)*.25:cx*.7+4,cy-36);ctx.rotate(.033*Math.sin(1.6*t+i));ctx.drawImage(B[i?2:0],-56,0,112,96);ctx.restore()}
  }
  requestAnimationFrame(frame)}requestAnimationFrame(frame)
 }).catch(e=>hint.textContent='Không tải được tài nguyên: '+e.message);
