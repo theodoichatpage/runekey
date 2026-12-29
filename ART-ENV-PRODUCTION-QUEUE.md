@@ -12,10 +12,11 @@
 - Modular city atlas — uploaded: `ban-thu/Gemini_Generated_Image (40).png`.
 - 06 Terrace Meadows / Đồng Cỏ Gió — uploaded: `ban-thu/Gemini_Generated_Image (41).png`.
 - 08 Whispering Woods / Rừng Thì Thầm — uploaded: `ban-thu/Gemini_Generated_Image (42).png`.
-- 01 Sân tập — Gemini actual image visually checked; full-resolution download requested, upload not yet verified.
-- Terrain atlas — image generated; upload not yet verified.
+- 01 Sân tập — visually checked, downloaded and uploaded: `ban-thu/Gemini_Generated_Image_9cc8954d55028741.png`.
+- Terrain atlas — uploaded: `ban-thu/Gemini_Generated_Image (43).png`. Needs chroma key, tile perspective and seam QA.
 - 02 Vườn rau — submitted in second session; result not yet verified.
-- GitHub source art commit: 68180c29ef5cff68696629ddc469eab44372331c. Preserve original game and saves. These complete scene images are visual references, not walkable maps; integration needs independently aligned terrain, occlusion, transition and collision layers.
+- 03 Bờ suối — submitted in native Gemini session; generating as of 2026-12-29.
+- GitHub source art commit: 68180c29ef5cff68696629ddc469eab44372331c and 91ea16baa55db15dfd38de98886fa4a719d2de6d. Preserve original game and saves. These complete scene images are visual references, not walkable maps; integration needs independently aligned terrain, occlusion, transition and collision layers.
 
 ## Map images — pending unless already listed above
 ### 01. Sân tập
