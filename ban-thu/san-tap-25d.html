@@ -8,53 +8,39 @@ const zones=[
  [[180,298],[244,306],[217,360],[119,360]],
  [[531,279],[596,248],[631,259],[568,299]]
 ];
-// Garden passage, connected to the right edge of the practice floor.
-zones.push([[512,238],[548,220],[609,215],[632,227],[630,246],[594,253],[551,250]]);
-const garden = [[526,235],[552,222],[608,217],[625,226],[612,237],[552,247]];
-const bushes = [[535,237],[543,234],[551,231],[558,229],[565,226]];
-const grass = Array.from({length:54},(_,i)=>[535+(i*37%77),227+(i*13%14)-(i*37%77)*.08]);
-const wake=[], bends=bushes.map(()=>0);
-let elapsed=0,lastRipple=-1;
-function shrub(g, bx,by,opening,wind) {
- for(const side of [-1,1]){
-  const lean=side*(2+opening*7)+wind;
-  g.fillStyle='#66553b';g.fillRect(bx+side*2,by-6,2,6);
-  for(let j=0;j<13;j++){
-   const sx=Math.round(bx+side*(j%4)+lean*(1+j%3)/3);
-   const sy=Math.round(by-4-Math.floor(j/4)*2+opening*(j%3));
-   g.fillStyle=['#355238','#50763d','#74964b','#95ac5a'][Math.floor(j/4)];
-   g.fillRect(sx-2,sy-2,5,3);
+// Beds and grassy verges measured on the original 646 × 364 courtyard view.
+const beds=[
+ {points:[[68,241],[108,230],[190,218],[209,220],[166,236],[109,252],[76,256]],floor:253},
+ {points:[[250,201],[275,185],[313,177],[354,176],[379,184],[354,192],[299,195],[262,208]],floor:202},
+ {points:[[393,313],[417,296],[456,291],[496,277],[520,274],[495,293],[451,308],[419,319]],floor:310},
+ {points:[[549,264],[575,245],[598,237],[628,231],[646,225],[646,245],[599,253],[569,267]],floor:260},
+ {points:[[0,333],[49,315],[103,313],[168,329],[176,358],[165,364],[0,364]],floor:359},
+ {points:[[501,347],[544,324],[588,310],[646,279],[646,364],[498,364]],floor:353}
+];
+const lawns=[[[0,313],[110,302],[190,323],[218,350],[209,364],[0,364]],[[485,346],[560,306],[620,278],[646,268],[646,364],[485,364]]];
+const vegetation=beds.map(b=>({...b,bend:0,side:1,px:0,py:0}));
+const touchesGround=(a,b)=>zones.some(p=>inside(a,b,p))||lawns.some(p=>inside(a,b,p))||beds.some(v=>inside(a,b,v.points));
+function mask(g,points){g.beginPath();points.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.closePath();g.clip()}
+function drawLeaves(g,image,bed,time,front){
+ g.save();mask(g,bed.points);
+ const xs=bed.points.map(p=>p[0]),ys=bed.points.map(p=>p[1]);
+ const top=Math.min(...ys),bottom=Math.max(...ys),left=Math.min(...xs),right=Math.max(...xs);
+ const sx=image.width/646,sy=image.height/364;
+ for(let row=top;row<bottom;row+=2){
+  if(front&&row<y-3)continue;
+  for(let col=left;col<right;col+=4){
+   const dx=col+2-bed.px,dy=row-bed.py;
+   const falloff=Math.max(0,1-Math.hypot(dx,dy*1.15)/18);
+   const shift=Math.sin(time/940+row*.04+col*.014)*.65+bed.bend*falloff*(dx===0?bed.side:Math.sign(dx))*5;
+   const from=Math.max(0,Math.min(642,col-shift));
+   g.drawImage(image,from*sx,row*sy,4*sx,2*sy,col,row,4,2)
   }
  }
-}
-function gardenFrame(g,t,dt,moving){
- elapsed+=dt;const wind=Math.sin(t/1040)+.4*Math.sin(t/580);
- g.save();g.beginPath();garden.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.closePath();g.clip();
- g.fillStyle='#83965b';g.fillRect(510,210,125,48);
- for(const [a,b] of grass){
-   const dist=Math.hypot(x-a,(y-b)*1.4),push=Math.max(0,1-dist/10)*Math.sign(a-x)*4;
-   const n=Math.round(wind+push+Math.sin(t/880+a)*.7);
-   g.fillStyle='#557640';g.fillRect(a,b,2,3);g.fillStyle='#a1b96c';g.fillRect(a+n,b-2,2,3)
- }
- g.strokeStyle='#618f89';g.lineWidth=5;g.beginPath();g.moveTo(573,214);g.quadraticCurveTo(563,231,585,247);g.stroke();
- for(let j=0;j<12;j++){const p=(j/12+t/6800)%1;g.fillStyle=j%2?'#98c4ae':'#78aa9c';g.fillRect(573-16*p+27*p*p+Math.sin(j*2)*1.4,215+31*p,2.7,.8)}
- if(moving&&Math.abs(x-(573-16*((y-215)/31)+27*((y-215)/31)**2))<4&&elapsed-lastRipple>.16){wake.push([x,y,elapsed]);lastRipple=elapsed}
- while(wake.length&&elapsed-wake[0][2]>.75)wake.shift();
- for(const [a,b,start] of wake){let p=(elapsed-start)/.75;g.strokeStyle='rgba(225,245,224,'+(1-p)+')';g.lineWidth=.7;g.beginPath();g.ellipse(a,b,1+p*7,.5+p*2.5,0,0,7);g.stroke()}
- g.restore();
- bushes.forEach(([a,b],i)=>{let force=Math.max(0,1-Math.hypot(x-a,(y-b)*1.45)/15);bends[i]+=(force-bends[i])*(1-Math.exp(-dt*(force>bends[i]?14:4)));if(b<=y)shrub(g,a,b,bends[i],wind)});
- return wind
-}
-function slime(g,t){
- const px=612,py=231,pulse=Math.sin(t/390);
- g.save();g.translate(px,py);g.scale(1+pulse*.035,1-pulse*.05);
- g.fillStyle='#4a59494d';g.fillRect(-9,-2,19,3);
- for(const [a,b,w,h,color] of [[-8,-9,16,8,'#375849'],[-6,-12,12,11,'#579761'],[-3,-14,7,5,'#72aa68'],[-7,-7,14,5,'#72aa68'],[-4,-9,2,2,'#263d38'],[3,-9,2,2,'#263d38'],[-5,-12,3,1,'#acd395']]){g.fillStyle=color;g.fillRect(a,b,w,h)}
  g.restore()
 }
 const rail=[[315,297],[328,294],[413,314],[522,281],[534,271],[542,274],[540,302],[418,352],[312,330]];
 function inside(x,y,poly){let hit=false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){let [a,b]=poly[i],[c,d]=poly[j]; if((b>y)!=(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit}return hit}
-const open=(x,y)=>zones.some(p=>inside(x,y,p));
+const open=touchesGround;
 const keys=new Set(); let target=null,x=340,y=253,facing=1,step=0,last=0;
 const dirs={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
 onkeydown=e=>{let k=e.key.toLowerCase();if(dirs[k]&&e.target!==select){keys.add(k);target=null;e.preventDefault()}};onkeyup=e=>keys.delete(e.key.toLowerCase());onblur=()=>{keys.clear();target=null};
@@ -62,17 +48,22 @@ canvas.onpointerdown=e=>{select.blur();let r=canvas.getBoundingClientRect(),a=(e
 Promise.all([loadImage('Gemini_Generated_Image_9cc8954d55028741.png'),loadImage('runekey-v10-walk.webp')]).then(([scene,sheet])=>{
  const sw=sheet.width/4,sh=sheet.height/4;
  const frames=Array.from({length:16},(_,i)=>{let c=document.createElement('canvas');c.width=96;c.height=112;let g=c.getContext('2d');g.drawImage(sheet,i%4*sw,Math.floor(i/4)*sh,sw,sh,0,0,96,112);let pixels=g.getImageData(0,0,96,112).data;let bottom=112;while(bottom>1&&!pixels.some((v,n)=>n>=96*4*(bottom-1)&&n<96*4*bottom&&n%4===3&&v>127))bottom--;return {c,bottom}});
- hint.textContent='WASD hoặc chạm mặt đất · Qua bụi cây bên phải để tới Slime';
+ hint.textContent='WASD hoặc chạm để đi · Thử bước từ sân đá xuống bãi cỏ';
  function frame(time){let dt=Math.min(.04,(time-last)/1000);last=time;let dx=0,dy=0;for(const k of keys){dx+=dirs[k][0];dy+=dirs[k][1]}
  if(target){dx=target[0]-x;dy=(target[1]-y)/.63;if(Math.hypot(dx,dy)<2){target=null;dx=dy=0}}
  let mag=Math.hypot(dx,dy),ox=x,oy=y,depth=.65+y/410;
  if(mag){let v=dt*64*depth/mag;if(open(x+dx*v,y))x+=dx*v;if(open(x,y+dy*v*.63))y+=dy*v*.63;if(dx)facing=Math.sign(dx);if(x===ox&&y===oy)target=null}
  let moved=Math.hypot(x-ox,y-oy);step+=moved;
  ctx.setTransform(2,0,0,2,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(scene,0,0,646,364);
- const wind=gardenFrame(ctx,time,dt,moved);if(y>=231)slime(ctx,time);
+ for(const bed of vegetation){
+   const contact=inside(x,y,bed.points)||inside(x,y-5,bed.points);
+   if(contact){bed.px=x;bed.py=y-3;if(x!==ox)bed.side=Math.sign(x-ox)}
+   bed.bend+=((contact?1:0)-bed.bend)*(1-Math.exp(-dt*(contact?15:4)));
+   drawLeaves(ctx,scene,bed,time,false)
+ }
  let h=35*depth,f=frames[select.selectedIndex*4+(moved?Math.floor(step/7)%4:0)];
  ctx.save();ctx.translate(x,y);ctx.fillStyle='#19281c50';ctx.beginPath();ctx.ellipse(0,-1,h*.19,h*.045,0,0,7);ctx.fill();ctx.scale(facing,1);ctx.imageSmoothingEnabled=false;ctx.drawImage(f.c,-h*48/112,-h*f.bottom/112,h*96/112,h);ctx.restore();
- if(y<231)slime(ctx,time);bushes.forEach(([a,b],i)=>{if(b>y)shrub(ctx,a,b,bends[i],wind)});if(Math.hypot(x-612,y-231)<14)hint.textContent="Đã tới Slime · Có thể quay lại sân qua bụi cây";
+ for(const bed of vegetation){if(bed.bend>.015)drawLeaves(ctx,scene,bed,time,true)}
  if(y<330){ctx.save();ctx.beginPath();rail.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.clip();ctx.drawImage(scene,0,0,646,364);ctx.restore()}
  requestAnimationFrame(frame)}requestAnimationFrame(frame)
 }).catch(e=>hint.textContent='Không tải được tài nguyên: '+e.message);
