@@ -26,9 +26,11 @@ function drawLeaves(g,image,bed,time,front){
  const xs=bed.points.map(p=>p[0]),ys=bed.points.map(p=>p[1]);
  const top=Math.min(...ys),bottom=Math.max(...ys),left=Math.min(...xs),right=Math.max(...xs);
  const sx=image.width/646,sy=image.height/364;
- for(let row=top;row<bottom;row+=2){
+ if(!front){const sway=Math.sin(time/940+left*.025)*.8;g.drawImage(image,sway,0,646,364)}
+ if(bed.bend<.015){g.restore();return}
+ for(let row=Math.max(top,Math.floor(bed.py-17));row<Math.min(bottom,bed.py+17);row+=2){
   if(front&&row<y-3)continue;
-  for(let col=left;col<right;col+=4){
+  for(let col=Math.max(left,Math.floor(bed.px-18));col<Math.min(right,bed.px+18);col+=4){
    const dx=col+2-bed.px,dy=row-bed.py;
    const falloff=Math.max(0,1-Math.hypot(dx,dy*1.15)/18);
    const shift=Math.sin(time/940+row*.04+col*.014)*.65+bed.bend*falloff*(dx===0?bed.side:Math.sign(dx))*5;
