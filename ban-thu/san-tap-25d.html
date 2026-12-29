@@ -1,0 +1,33 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RuneKey · Sân tập</title><style>*{box-sizing:border-box}body{margin:0;background:#192622;color:#fff;font:16px system-ui;display:grid;place-content:center;min-height:100dvh}main{width:min(100vw,177.77dvh);position:relative}canvas{width:100%;display:block;touch-action:none}header,footer{position:absolute;background:#213029ed;padding:6px 12px;border-radius:6px;left:12px}header{top:10px}footer{bottom:8px;font-size:13px}select{font:inherit;background:#f8f2df;border:0;border-radius:3px;margin-left:8px}</style><main><canvas width="1292" height="728"></canvas><header>Sân tập <select aria-label="Nhân vật"><option>Paladin<option>Berserker<option>Pháp sư<option>Hiền giả</select></header><footer id="hint">Đang tải sân tập…</footer></main><script>
+const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d'), select=document.querySelector('select');
+const loadImage=src=>new Promise((resolve,reject)=>{const im=new Image(); im.onload=()=>resolve(im); im.onerror=()=>reject(Error(src)); im.src=src});
+const zones=[
+ [[99,247],[220,211],[299,193],[398,183],[584,214],[630,237],[541,277],[498,306],[367,330],[184,304],[111,279]],
+ [[163,179],[204,164],[254,203],[211,221]],
+ [[15,144],[105,110],[244,137],[212,164],[162,183],[45,171]],
+ [[180,298],[244,306],[217,360],[119,360]],
+ [[531,279],[596,248],[631,259],[568,299]]
+];
+const rail=[[315,297],[328,294],[413,314],[522,281],[534,271],[542,274],[540,302],[418,352],[312,330]];
+function inside(x,y,poly){let hit=false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){let [a,b]=poly[i],[c,d]=poly[j]; if((b>y)!=(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit}return hit}
+const open=(x,y)=>zones.some(p=>inside(x,y,p));
+const keys=new Set(); let target=null,x=340,y=253,facing=1,step=0,last=0;
+const dirs={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
+onkeydown=e=>{let k=e.key.toLowerCase();if(dirs[k]&&e.target!==select){keys.add(k);target=null;e.preventDefault()}};onkeyup=e=>keys.delete(e.key.toLowerCase());onblur=()=>{keys.clear();target=null};
+canvas.onpointerdown=e=>{select.blur();let r=canvas.getBoundingClientRect(),a=(e.clientX-r.left)*646/r.width,b=(e.clientY-r.top)*364/r.height;if(open(a,b))target=[a,b]};
+Promise.all([loadImage('Gemini_Generated_Image_9cc8954d55028741.png'),loadImage('runekey-v10-walk.webp')]).then(([scene,sheet])=>{
+ const sw=sheet.width/4,sh=sheet.height/4;
+ const frames=Array.from({length:16},(_,i)=>{let c=document.createElement('canvas');c.width=96;c.height=112;let g=c.getContext('2d');g.drawImage(sheet,i%4*sw,Math.floor(i/4)*sh,sw,sh,0,0,96,112);let pixels=g.getImageData(0,0,96,112).data;let bottom=112;while(bottom>1&&!pixels.some((v,n)=>n>=96*4*(bottom-1)&&n<96*4*bottom&&n%4===3&&v>127))bottom--;return {c,bottom}});
+ hint.textContent='WASD / phím mũi tên để đi · Chạm mặt sân để di chuyển';
+ function frame(time){let dt=Math.min(.04,(time-last)/1000);last=time;let dx=0,dy=0;for(const k of keys){dx+=dirs[k][0];dy+=dirs[k][1]}
+ if(target){dx=target[0]-x;dy=(target[1]-y)/.63;if(Math.hypot(dx,dy)<2){target=null;dx=dy=0}}
+ let mag=Math.hypot(dx,dy),ox=x,oy=y,depth=.65+y/410;
+ if(mag){let v=dt*64*depth/mag;if(open(x+dx*v,y))x+=dx*v;if(open(x,y+dy*v*.63))y+=dy*v*.63;if(dx)facing=Math.sign(dx);if(x===ox&&y===oy)target=null}
+ let moved=Math.hypot(x-ox,y-oy);step+=moved;
+ ctx.setTransform(2,0,0,2,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(scene,0,0,646,364);
+ let h=35*depth,f=frames[select.selectedIndex*4+(moved?Math.floor(step/7)%4:0)];
+ ctx.save();ctx.translate(x,y);ctx.fillStyle='#19281c50';ctx.beginPath();ctx.ellipse(0,-1,h*.19,h*.045,0,0,7);ctx.fill();ctx.scale(facing,1);ctx.imageSmoothingEnabled=false;ctx.drawImage(f.c,-h*48/112,-h*f.bottom/112,h*96/112,h);ctx.restore();
+ if(y<330){ctx.save();ctx.beginPath();rail.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.clip();ctx.drawImage(scene,0,0,646,364);ctx.restore()}
+ requestAnimationFrame(frame)}requestAnimationFrame(frame)
+}).catch(e=>hint.textContent='Không tải được tài nguyên: '+e.message);
+</script></html>
