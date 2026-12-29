@@ -1,9 +1,12 @@
-<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RuneKey · Tháp canh</title><style>*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#192622;color:#fff;font:16px system-ui;display:grid;place-content:center;min-height:100dvh}main{width:min(100vw,calc(100dvh * 1292 / 728));position:relative}canvas{width:100%;display:block;touch-action:none}header,footer{position:absolute;background:#213029ed;padding:6px 12px;border-radius:6px;left:12px}header{top:10px}footer{bottom:8px;font-size:13px}select{font:inherit;background:#f8f2df;border:0;border-radius:3px;margin-left:8px}</style><main><canvas width="1292" height="728"></canvas><header>Tháp canh <select aria-label="Nhân vật"><option>Paladin<option>Berserker<option>Pháp sư<option>Hiền giả</select></header><footer id="hint">Đang tải sân tập…</footer></main><script>
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RuneKey · Tháp canh</title><style>*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#192622;color:#fff;font:16px system-ui;display:grid;place-content:center;min-height:100dvh}main{width:min(100vw,calc(100dvh * 1292 / 728));position:relative}canvas{width:100%;display:block;touch-action:none}header,footer{position:absolute;background:#213029ed;padding:6px 12px;border-radius:6px;left:12px}header{top:10px}footer{bottom:8px;font-size:13px}select{font:inherit;background:#f8f2df;border:0;border-radius:3px;margin-left:8px}</style><main><canvas width="1292" height="728"></canvas><header>Tháp canh <select aria-label="Nhân vật"><option>Paladin<option>Berserker<option>Pháp sư<option>Hiền giả</select></header><button id="capture" style="position:absolute;right:12px;top:10px;border:1px solid #ffffff63;border-radius:6px;background:#213029dc;color:white;padding:8px 12px">Chụp cảnh</button><footer id="hint">Đang tải sân tập…</footer></main><script>
 const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d'), select=document.querySelector('select');
+document.getElementById('capture').onclick=()=>{
+ const a=document.createElement('a');a.download='RuneKey-Thap-canh.png';a.href=canvas.toDataURL();a.click()
+};
 const loadImage=src=>new Promise((resolve,reject)=>{const im=new Image(); im.onload=()=>resolve(im); im.onerror=()=>reject(Error(src)); im.src=src});
 // Ground-level walkable surface, traced in the 646 × 364 reference view.
 // Keep cliffs, terrace walls, rocks, tree crowns and trunks outside the polygon.
-const ground=[[86,308],[112,299],[144,286],[181,286],[219,280],[244,274],[265,273],[291,273],[322,261],[351,249],[360,226],[378,217],[388,201],[410,193],[433,190],[450,200],[469,196],[489,188],[511,190],[531,198],[550,205],[561,222],[546,245],[550,273],[539,284],[518,294],[489,302],[466,306],[449,317],[420,318],[399,333],[360,340],[315,350],[220,350],[180,347],[124,340],[96,328]];
+const ground=[[86,308],[112,299],[144,286],[181,286],[219,280],[244,274],[265,273],[291,273],[322,261],[351,249],[360,226],[378,217],[388,201],[410,193],[433,190],[450,200],[469,196],[489,188],[511,190],[531,200],[550,209],[561,222],[546,245],[550,273],[539,284],[518,294],[489,302],[466,306],[449,317],[420,318],[399,333],[360,340],[315,350],[220,350],[180,347],[124,340],[96,328]];
 const obstacles=[
  [[343,193],[366,196],[381,208],[368,230],[345,229],[334,215]],
  [[441,188],[459,191],[465,204],[453,214],[436,210],[431,199]],
@@ -27,6 +30,12 @@ async function atlas(id){
  let k=j*4,X=j%w,Y=Math.floor(j/w);
  if(Math.min(p[k],p[k+2])>p[k+1]+20||p[k+2]>p[k+1]+32||X<3||Y<3||Y>=h-3||X>=w-3){p[k+3]=0;continue}
  if(p[k+2]>p[k+1])p[k+2]=p[k+1];
+ if(id==='A'){
+ const value=.28*p[k]+.61*p[k+1]+.11*p[k+2];
+ const stops=i<4?[[93,111,48],[142,155,65],[179,186,83],[224,215,127]]:[[45,70,43],[73,99,45],[111,139,60],[173,186,80]];
+ const colors=stops[value<63?0:value<105?1:value<155?2:3];
+ p[k]=colors[0];p[k+1]=colors[1];p[k+2]=colors[2];
+ }
  l=Math.min(l,X);right=Math.max(right,X);t=Math.min(t,Y);b=Math.max(b,Y);
  }
  g.putImageData(d,0,0);
@@ -57,7 +66,7 @@ let seed=743;function rand(){seed=(seed*16807)%2147483647;return seed/2147483647
 const plants=[];
 for(const [u,v,rx,ry,count] of [[165,303,50,11,31],[224,334,48,12,22],[354,303,42,16,38],[404,252,29,18,29],[463,231,41,16,46],[521,248,31,21,27],[384,276,21,12,17],[288,318,20,9,15]]){
  for(let i=0;i<count;i++){let a=rand()*6.28,r=Math.sqrt(rand()),X=u+rx*r*Math.cos(a),Y=v+ry*r*Math.sin(a);
- if(open(X,Y))plants.push({X,Y,w:5+rand()*8,i:Math.floor(rand()*3),bend:0,vel:0});}
+ if(open(X,Y))plants.push({X,Y,w:9+rand()*10,i:Math.floor(rand()*2),bend:0,vel:0});}
 }
 for(const [X,Y,w,i] of [[496,202,24,5],[514,206,31,6],[528,209,20,5],[546,216,26,6],[552,217,19,5],[502,211,16,3],[536,219,14,3],[376,239,22,5],[368,244,17,4],[155,295,20,5],[169,294,15,4]])plants.push({X,Y,w,i,bend:0,vel:0});
 plants.sort((a,b)=>a.Y-b.Y);
@@ -66,13 +75,13 @@ function foliage(front,t,dt){
  const {X,Y,i,w}=p;
  if((Y>y)!==front)continue;
  const dist=Math.hypot((X-x)/(w*.55+8),(Y-y)/(w*.33+5));
- let push=clamp(1-dist)*1.45;
+ let push=clamp(1-dist)*1.25;
  let wind=.09*Math.sin(t*2-X*.048+Y*.06)+.05*Math.cos(t*3-X*.03);
  p.vel+=((push-p.bend)*154-19*p.vel)*dt;p.bend+=p.vel*dt;
- let h=w*A[i].height/112;
- ctx.save();ctx.translate(X,Y);ctx.globalAlpha=i<4?.74:.98;
+ let h=w*A[i].height/112*(i<4?.76:1);
+ ctx.save();ctx.translate(X,Y);ctx.globalAlpha=i<4?.68:.96;
  for(let side of [-1,1]){
- ctx.save();ctx.transform(1,0,-wind-side*.69*p.bend,1-.36*p.bend,0,0);
+ ctx.save();ctx.transform(1,0,-wind-side*.69*p.bend,1-.46*p.bend,0,0);
  ctx.drawImage(A[i],side<0?0:56,0,56,A[i].height,side<0?-w/2:0,-h,w/2+.12,h);ctx.restore()}
  ctx.restore()
  }
