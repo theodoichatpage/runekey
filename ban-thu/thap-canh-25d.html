@@ -1,38 +1,23 @@
-<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RuneKey · Tháp canh</title><style>*{box-sizing:border-box}body{margin:0;background:#192622;color:#fff;font:16px system-ui;display:grid;place-content:center;min-height:100dvh}main{width:min(100vw,177.77dvh);position:relative}canvas{width:100%;display:block;touch-action:none}header,footer{position:absolute;background:#213029ed;padding:6px 12px;border-radius:6px;left:12px}header{top:10px}footer{bottom:8px;font-size:13px}select{font:inherit;background:#f8f2df;border:0;border-radius:3px;margin-left:8px}</style><main><canvas width="1292" height="728"></canvas><header>Tháp canh <select aria-label="Nhân vật"><option>Paladin<option>Berserker<option>Pháp sư<option>Hiền giả</select></header><footer id="hint">Đang tải sân tập…</footer></main><script>
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RuneKey · Tháp canh</title><style>*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#192622;color:#fff;font:16px system-ui;display:grid;place-content:center;min-height:100dvh}main{width:min(100vw,calc(100dvh * 1292 / 728));position:relative}canvas{width:100%;display:block;touch-action:none}header,footer{position:absolute;background:#213029ed;padding:6px 12px;border-radius:6px;left:12px}header{top:10px}footer{bottom:8px;font-size:13px}select{font:inherit;background:#f8f2df;border:0;border-radius:3px;margin-left:8px}</style><main><canvas width="1292" height="728"></canvas><header>Tháp canh <select aria-label="Nhân vật"><option>Paladin<option>Berserker<option>Pháp sư<option>Hiền giả</select></header><footer id="hint">Đang tải sân tập…</footer></main><script>
 const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d'), select=document.querySelector('select');
 const loadImage=src=>new Promise((resolve,reject)=>{const im=new Image(); im.onload=()=>resolve(im); im.onerror=()=>reject(Error(src)); im.src=src});
-const zones=[[[110,230],[246,193],[351,166],[486,164],[582,191],[625,240],[595,301],[517,349],[155,351],[82,311]]];
-const beds=[{points:[[129,299],[188,291],[225,312],[203,333],[143,329]],floor:330},{points:[[388,245],[435,229],[486,238],[463,264],[408,272]],floor:270}];
-const lawns=[];
-const vegetation=beds.map(b=>({...b,bend:0,side:1,px:0,py:0}));
-const touchesGround=(a,b)=>zones.some(p=>inside(a,b,p))||lawns.some(p=>inside(a,b,p))||beds.some(v=>inside(a,b,v.points));
-function mask(g,points){g.beginPath();points.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.closePath();g.clip()}
-function drawLeaves(g,image,bed,time,front){
- g.save();mask(g,bed.points);
- const xs=bed.points.map(p=>p[0]),ys=bed.points.map(p=>p[1]);
- const top=Math.min(...ys),bottom=Math.max(...ys),left=Math.min(...xs),right=Math.max(...xs);
- const sx=image.width/646,sy=image.height/364;
- if(!front){const sway=Math.sin(time/940+left*.025)*.8;g.drawImage(image,sway,0,646,364)}
- if(bed.bend<.015){g.restore();return}
- for(let row=Math.max(top,Math.floor(bed.py-17));row<Math.min(bottom,bed.py+17);row+=2){
-  if(front&&row<y-3)continue;
-  for(let col=Math.max(left,Math.floor(bed.px-18));col<Math.min(right,bed.px+18);col+=4){
-   const dx=col+2-bed.px,dy=row-bed.py;
-   const falloff=Math.max(0,1-Math.hypot(dx,dy*1.15)/18);
-   const shift=Math.sin(time/940+row*.04+col*.014)*.65+bed.bend*falloff*(dx===0?bed.side:Math.sign(dx))*5;
-   const from=Math.max(0,Math.min(642,col-shift));
-   g.drawImage(image,from*sx,row*sy,4*sx,2*sy,col,row,4,2)
-  }
- }
- g.restore()
+// Ground-level walkable surface, traced in the 646 × 364 reference view.
+// Keep cliffs, terrace walls, rocks, tree crowns and trunks outside the polygon.
+const ground=[[86,308],[112,299],[144,286],[181,286],[219,280],[244,274],[265,273],[291,273],[322,261],[351,249],[360,226],[378,217],[388,201],[410,193],[433,190],[450,200],[469,209],[487,213],[502,215],[524,222],[543,225],[558,236],[562,255],[557,275],[539,284],[518,294],[489,302],[466,306],[449,317],[420,318],[399,333],[360,340],[315,350],[220,350],[180,347],[124,340],[96,328]];
+const obstacles=[
+ [[343,193],[366,196],[381,208],[368,230],[345,229],[334,215]],
+ [[441,188],[459,191],[465,204],[453,214],[436,210],[431,199]],
+ [[405,311],[426,305],[442,309],[447,323],[425,334],[408,328]]
+];
+function inside(x,y,poly){let hit=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){let [a,b]=poly[i],[c,d]=poly[j];if((b>y)!=(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit}return hit}
+function open(x,y){
+ const contact=[[0,0],[-5,0],[5,0],[0,-3],[0,3]];
+ return contact.every(([dx,dy])=>inside(x+dx,y+dy,ground)&&!obstacles.some(p=>inside(x+dx,y+dy,p)));
 }
-const rail=[[315,297],[328,294],[413,314],[522,281],[534,271],[542,274],[540,302],[418,352],[312,330]];
-function inside(x,y,poly){let hit=false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){let [a,b]=poly[i],[c,d]=poly[j]; if((b>y)!=(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit}return hit}
-const open=touchesGround;
-const keys=new Set(); let target=null,x=340,y=253,facing=1,step=0,last=0;
+const keys=new Set(); let target=null,x=360,y=272,facing=1,step=0,last=0;
 const dirs={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
 onkeydown=e=>{let k=e.key.toLowerCase();if(dirs[k]&&e.target!==select){keys.add(k);target=null;e.preventDefault()}};onkeyup=e=>keys.delete(e.key.toLowerCase());onblur=()=>{keys.clear();target=null};
-canvas.onpointerdown=e=>{select.blur();let r=canvas.getBoundingClientRect(),a=(e.clientX-r.left)*646/r.width,b=(e.clientY-r.top)*364/r.height;if(open(a,b))target=[a,b]};
+canvas.onpointerdown=e=>{select.blur();let r=canvas.getBoundingClientRect(),a=(e.clientX-r.left)*646/r.width,b=(e.clientY-r.top)*364/r.height;target=open(a,b)?[a,b]:null};
 Promise.all([loadImage('5f64296b0b2addf7'),loadImage('runekey-v10-walk.webp'),loadImage('62dc00c36b8890eb')]).then(([scene,sheet,paladin])=>{
  const sw=sheet.width/4,sh=sheet.height/4;
  const frames=Array.from({length:16},(_,i)=>{let c=document.createElement('canvas');c.width=96;c.height=112;let g=c.getContext('2d');g.drawImage(sheet,i%4*sw,Math.floor(i/4)*sh,sw,sh,0,0,96,112);let pixels=g.getImageData(0,0,96,112).data;let bottom=112;while(bottom>1&&!pixels.some((v,n)=>n>=96*4*(bottom-1)&&n<96*4*bottom&&n%4===3&&v>127))bottom--;return {c,bottom}});
@@ -49,22 +34,15 @@ Promise.all([loadImage('5f64296b0b2addf7'),loadImage('runekey-v10-walk.webp'),lo
    }
    g.putImageData(data,0,0);poses.push({cell,top,bottom});
  }
- hint.textContent='WASD hoặc chạm để đi · Đi qua đồng cỏ dưới chân tháp';
+ hint.textContent='WASD hoặc chạm để đi · Di chuyển trên nền cỏ, có va chạm mép địa hình';
  function frame(time){let dt=Math.min(.04,(time-last)/1000);last=time;let dx=0,dy=0;for(const k of keys){dx+=dirs[k][0];dy+=dirs[k][1]}
  if(target){dx=target[0]-x;dy=(target[1]-y)/.63;if(Math.hypot(dx,dy)<2){target=null;dx=dy=0}}
  let mag=Math.hypot(dx,dy),ox=x,oy=y,depth=.65+y/410;
  if(mag){let v=dt*64*depth/mag;if(open(x+dx*v,y))x+=dx*v;if(open(x,y+dy*v*.63))y+=dy*v*.63;if(dx)facing=Math.sign(dx);if(x===ox&&y===oy)target=null}
  let moved=Math.hypot(x-ox,y-oy);step+=moved;
  ctx.setTransform(2,0,0,2,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(scene,0,0,646,364);
- for(const bed of vegetation){
-   const contact=inside(x,y,bed.points)||inside(x,y-5,bed.points);
-   if(contact){bed.px=x;bed.py=y-3;if(x!==ox)bed.side=Math.sign(x-ox)}
-   bed.bend+=((contact?1:0)-bed.bend)*(1-Math.exp(-dt*(contact?15:4)));
-   drawLeaves(ctx,scene,bed,time,false)
- }
  let h=42*depth,f=frames[select.selectedIndex*4+(moved?Math.floor(step/7)%4:0)];
  ctx.save();ctx.translate(x,y);ctx.fillStyle='#19281c50';ctx.beginPath();ctx.ellipse(0,-1,h*.19,h*.045,0,0,7);ctx.fill();ctx.scale(facing,1);ctx.imageSmoothingEnabled=false;if(select.selectedIndex===0){const pose=poses[moved?Math.floor(step/7)%4:0];const scale=h/(pose.bottom-pose.top+1);ctx.drawImage(pose.cell,-pose.cell.width*scale/2,-pose.bottom*scale,pose.cell.width*scale,pose.cell.height*scale)}else ctx.drawImage(f.c,-h*48/112,-h*f.bottom/112,h*96/112,h);ctx.restore();
- for(const bed of vegetation){if(bed.bend>.015)drawLeaves(ctx,scene,bed,time,true)}
  requestAnimationFrame(frame)}requestAnimationFrame(frame)
 }).catch(e=>hint.textContent='Không tải được tài nguyên: '+e.message);
 </script></html>
