@@ -144,18 +144,36 @@ R("[MUTE?'Bật tiếng':'Tắt tiếng'","[REDM()?'Hiệu ứng rung: tắt':'H
 k=k.replace('kp_redm','kptest_redm')
 i=k.rindex('</style>');k=k[:i]+open(D+'khung.css',encoding='utf-8').read()+k[i:]
 i=k.rindex('</script>');k=k[:i]+open(D+'phu.js',encoding='utf-8').read()+k[i:]
+def ve(k):
+    """bản có bản đồ vẽ sẵn (canhve.js): nền tranh, bóng mây, nắng, cỏ rẽ"""
+    def r(a,b):
+        nonlocal k
+        assert k.count(a)==1,(k.count(a),a[:90]);k=k.replace(a,b)
+    r("if(!sc.tex&&okI(im('g_'","if(sc.paint){if(!sc.tex&&paintReady(sc))sc.tex=1}else if(!sc.tex&&okI(im('g_'")
+    r("sc.tex=groundTex(sc);CAM.texOf=sc}","sc.tex=groundTex(sc);CAM.texOf=sc}")
+    r("if(sc.tex){const T=sc.tex,","if(sc.paint){if(sc.tex)paintGround(g,sc,W,H,proj)}else if(sc.tex){const T=sc.tex,")
+    r("cx=CAM.vx=camClamp(CAM.x,sc.W,ha_,ha_,","cx=CAM.vx=(sc.paint?paintClamp:camClamp)(CAM.x,sc.W,ha_,ha_,")
+    r("cy=CAM.vy=Math.max(up_-(vl?4:2.5),","cy=CAM.vy=sc.paint?paintClamp(CAM.y,sc.H,up_,dn_):Math.max(up_-(vl?4:2.5),")
+    r("L.sort((a,b)=>a.y-b.y);CAM.rects=[]","if(sc.paint&&sc.tuft&&sc.tex){tuftStep(sc,dt,now,L);for(const p of sc.tuft)if(Math.abs(p.x-cx)<ha_+1)L.push({t:'tuft',x:p.x,y:p.y,p,h:p.h})}L.sort((a,b)=>a.y-b.y);CAM.rects=[]")
+    r("let s=p.s,X=p.x,Y=p.y,img=e.i,","if(e.t=='tuft'){tuftDraw(g,e.p,p.x,p.y,p.s,now);continue}let s=p.s,X=p.x,Y=p.y,img=e.i,")
+    r("\n wxStep(sc,now,dt);","\n if(sc.paint&&sc.tex)paintLight(g,sc,W,H,now,cx,cy,CS);wxStep(sc,now,dt);")
+    j=open(D+'canhve.js',encoding='utf-8').read().replace('/*LUOI*/{}',open(D+'../ban-thu/canh-ve/luoi.json').read())
+    i=k.rindex('</script>');return k[:i]+j+k[i:]
 R("<title>","<title>[BẢN THỬ VÒNG 2] ")
 assert 'kp_slots' not in k and 'kp_cur' not in k
 open(D+'../ban-thu/index.html','w',encoding='utf-8').write(k)
+VE='--ve' in __import__('sys').argv
+if VE:k=ve(k)
 t=k.replace('<head>',"<head><script>window.ERR=[];addEventListener('error',e=>{if(e.message)ERR.push(e.message+'@'+e.lineno)});addEventListener('unhandledrejection',e=>ERR.push('P:'+(e.reason&&e.reason.message)))</script>",1)
 assert t!=k
 i=t.rindex('</script>');t=t[:i]+open(D+'kiemtra.js',encoding='utf-8').read()+t[i:]
-open(D+'../ban-thu/_kiem-tra.html','w',encoding='utf-8').write(t)
+open(D+('../ban-thu/_kiem-tra-ve.html' if VE else '../ban-thu/_kiem-tra.html'),'w',encoding='utf-8').write(t)
 s=max(re.findall(r'<script>(.*?)</script>',t,re.S),key=len);open(D+'_kt.js','w',encoding='utf-8').write(s)
 
+if VE:open(D+'../ban-thu/canh-ve.html','w',encoding='utf-8').write(k)
 # ---- bản ghép cho Codex: V2 mới nhất + lớp giao diện và học viện của Codex (tệp của Codex, Claude không sửa) ----
 c=k
-if os.path.exists(D+'../ban-thu/codex-art.css'):
+if not VE and os.path.exists(D+'../ban-thu/codex-art.css'):
     a='</style></head>';assert c.count(a)==1
     c=c.replace(a,'</style><link rel="stylesheet" href="codex-art.css">\n<link rel="stylesheet" href="codex-typing-guide.css">\n<script src="codex-typing-guide.js"></script>\n</head>')
     a="['Thi đố phím (thưởng xu)',()=>quiz(()=>{})]";assert c.count(a)==1

@@ -167,3 +167,18 @@ Sau lô 10, báo Codex. Codex ghép thử vào `ban-thu/art-v5/`. Nếu người
 - Có chữ hoặc nền sai: `Remove all text. Background must be flat solid #FF00FF with nothing else.`
 - Sai lưới, sai kích thước: `Redo on an exact [W]x[H] canvas split into equal cells as specified; nothing crosses cell borders.`
 - Giống game khác: `Make it more original; avoid resembling any existing game.`
+
+---
+## Cập nhật 2026-12-30 (Claude): bản đồ để đưa thẳng vào trận
+
+Tranh toàn cảnh giờ chạy được trong trận thật (`ban-thu/canh-ve.html`). Kiểu tranh đúng nhất là 4 tấm `explore-art/m1–m4`: nhìn từ trên chếch xuống, thấy hết đường đi. Tranh có đường chân trời và bầu trời (như Tháp canh) không dùng làm bản đồ đi lại được.
+
+Mỗi lần gửi Gemini **một** tấm, thay phần trong ngoặc:
+
+> One standalone 16:9 game map, original clean HD pixel art, high 3/4 view looking down, NO horizon, NO sky. Whole map visible edge to edge. Winding dirt paths at least 3 character-widths wide, forming 2 loops, entering from the middle of the LEFT edge. At least 8 open flat clearings joined by the paths, one large empty arena far from the entrance for a boss. A character is about 1/15 of the image height: doors, stairs, trees and bridges follow that size. Cliffs show clear side faces; every blocked place reads as blocked (cliff, water, dense trees, ruins). Sun from the top left, soft shadows, warm grass and paths, cool deep shadows, few small details on walkable ground. No characters, monsters, text, UI, grid or light beams. Scene: [SCENE].
+
+Thứ tự nên làm, theo người chơi gặp trước: Sân tập, Vườn rau, Bờ suối, Tháp canh, Cổng làng; rồi Sa Mạc, Đầm Lầy, Hang Núi Đá, Lâu Đài, Hư Không, Thung Lũng Rồng, Cung Điện Băng, Đền Thiên Không, Tháp Rune.
+
+**Hiệu ứng** (nền đen tuyệt đối, một chiêu một tấm):
+
+> One sprite sheet, 8 frames in a 4×2 grid, pure black background, original pixel art game effect, same centre and scale in every frame, nothing crosses its cell. Frames 1-2 gather, 3-4 burst at full size, 5-8 break apart and fade. One clear shape, 3-4 colours, bright core, dark edge. Seen from the same high 3/4 camera: ground rings are flattened ellipses. No character, no text. Effect: [EFFECT].

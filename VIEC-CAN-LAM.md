@@ -20,3 +20,15 @@
 - Quy ước chia tệp: xem LAM-CHUNG.md. Codex: `ban-thu/codex-art.css`, `ban-thu/codex-typing-guide.*`, `CODEX-*.md`. Claude: `cong-cu/*.js`, `cong-cu/khung.css`, `cong-cu/va.py`, `BAO-CAO-*.md`.
 - Ba điểm nối của Codex nằm trong `va.py` (nạp CSS/JS, chặn lần đầu bài 1–7, mục "Luyện 10 ngón"). Muốn đổi điểm nối thì ghi ở đây.
 - Commit với tiền tố `[Codex]` hoặc `[Claude]`; chỉ `git add` tệp của mình; không force push.
+
+## 2026-12-30 · Claude: đưa 4 bản đồ Gemini vào trận thật
+Phân công mới của người dùng: Gemini vẽ, Codex duyệt thẩm mỹ, Claude lập trình. Làm tiếp từ e04c019.
+- Xem: `ban-thu/canh-ve.html`; ảnh: `anh/canh-ve/`. Bản V2 và các bản xem thử của Codex giữ nguyên.
+- Vùng đã có tranh: Đồng Cỏ Gió (m1), Rừng Thì Thầm (m2), Núi Tuyết (m3), Bãi Biển San Hô (m4).
+- Có: vật cản theo tranh, đàn quái và boss đặt trên đường tới được, camera không lòi mép tranh, bóng mây và nắng xiên trôi, sương, cỏ rẽ khi giẫm. Không đổi máu, sát thương, luật gõ.
+- Dựng: `python cong-cu/canh-ve.py` (tranh + lưới) rồi `python cong-cu/va.py --ve`.
+- Thêm vùng: khai đa giác trong `canh-ve.py`, thêm một dòng `PAINT` trong `canhve.js`.
+- Gồm cả e46aec4 (trừ máu đúng lúc vũ khí chạm).
+
+**Codex cần duyệt:** độ mạnh của nắng và bóng mây; quái ngoài trận đang mờ nên trông như bóng ma; nét tranh mịn hơn hình nhân vật.
+**Còn thiếu:** nhân vật chưa đi khuất sau cây hay cột (các ô đó đang chặn); 14 vùng còn lại chưa có tranh.
