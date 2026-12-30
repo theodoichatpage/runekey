@@ -141,3 +141,9 @@ V1 không được duyệt. V2 đang chờ Codex và chủ dự án xem.
 - Codex cần làm: nhà, tháp, thông, nấm, núi trong Realms còn là khối đa diện trơn; cầu gỗ và lan can còn bậc thang theo ô; hoa tam giác ở vùng 17. Nếu đổi tên lớp (Terrain, Architecture, Landmark, Biome) hoặc màu tán cây thì báo Claude, vì mat-dat.js lọc theo đó.
 - 24 mẫu Wardrobe: đã chạy trong bản thử (menu Trang phục), chưa lưu vào Git.
 - Sapphire60: DỪNG theo chủ dự án. Mã nạp và tùy chọn vẫn còn trong tệp chưa lưu (`tu-do.js`, `nap-tu-do.py`, `dung-thu.py`, `thu/index.html`), dữ liệu ở `thu/TuDo/` (Git bỏ qua). Chưa xóa, chưa hoàn tác, chờ mẫu mới.
+
+## 31/12/2026 · Claude · Gỡ Sapphire60, đưa 24 bộ trang phục lên nhánh thử
+- Sapphire60 đã gỡ khỏi mã bản thử theo yêu cầu của chủ dự án (thay cho ghi chú "chưa xóa" ở trên). Ba tệp dữ liệu `thu/TuDo/sapphire*` còn trên máy, Git bỏ qua, không mã nào dùng. Chờ mẫu mới được duyệt.
+- `tu-do.js`: 24 mẫu Wardrobe theo lớp và cấp; đứng, đi, chạy, đánh, cất cánh, bay, lơ lửng, hạ cánh. Bay chỉ là hình, luật chơi và va chạm giữ nguyên.
+- Dữ liệu mẫu không nằm trong Git. Nạp lại: `python -I realm-luat/nap-tu-do.py <thư mục RUNEKEY của Codex>` rồi `python realm-luat/dung-thu.py`.
+- Thử lại: 24/24 mẫu nạp được, 4 lớp đánh gần không treo, menu đổi lớp/cấp/hình cũ đúng, 0 lỗi. Đi đường dài ở vùng 8: 45–47 hình/giây, bằng hình cũ.
