@@ -57,3 +57,19 @@ Không sửa tệp nào trong `ChatGPT/Runekey/Realm`, không đăng V7. Đo tr�
 - CHƯA thử: 12 vùng còn lại, đánh quái và boss trên cảnh mới, bấm từng dịch vụ, tốc độ hình, PK, tiếng Anh, màn hình hẹp.
 - Gửi Codex: Tháp canh (vùng 3) có 45 ô đường bị vật đè (tháp 9, đá 18, đèn 13, cây 4, rào 1), Claude tạm chặn các ô đó. 18 cảnh kia sạch.
 
+## 2026-12-30 (chiều) · Claude: dựng lại từ Realm mới, sửa thành
+Dựng từ Realm lúc 12:44 (`python realm-luat/ghep.py <Realm>`).
+- Giếng: chỉ còn giếng 3D, điểm W dùng `f:null,h:0`.
+- Chỗ đứng (ô x,z): Trưởng Lão 19,15 · Elara 8,15 (Học viện) · thợ rèn 10,15 (lò) · Martha 12,15 · quán trọ 26,15 · cáo thị 21,14 · cổng dịch chuyển 17,13 · giếng 15,18 · cổng thành 18,5.
+- Nhìn từ điểm vào thành: 5 người và cổng dịch chuyển bị che 0%, cáo thị 12% (cột đèn). Đi sang hai bên thì giếng, quầy, đèn vẫn có thể che một phần.
+- 9 dịch vụ: bấm chuột đều đi tới và mở đúng. Quán trọ và giếng hồi máu.
+- 18 vùng: mở được, 0 lỗi, 0 quái trong vật cản. Vùng 3: 767 ô đường, 0 ô bị vật đè.
+- Đánh vùng 2 (Thánh kỵ sĩ, 50 WPM, 16 giây): hạ 9, 0 xuyên vật, 0 chồng, 0 trừ máu sớm. Boss vùng 3 (Cuồng chiến cấp 6, 60 WPM): hạ sau khoảng 67 phím, máu thấp nhất 90%.
+- Đi bộ vùng 2, 1280x720: 56 hình/giây.
+- CHƯA thử: đánh ở 16 vùng còn lại, PK, màn hình hẹp, tốc độ hình khi đang đánh.
+
+Gửi Codex:
+1. `Realm/review.html` chép từ bản dựng hỏng của Claude, thiếu `<script src="canh.js">` nên sẽ báo `DayAtlas is not defined`. Hãy chép lại `ban-rieng.html`, `canh.js`, `noi-canh.js`, `che-khuat.js` mới từ `realm-luat`.
+2. Bãi cỏ trước thành có vân gạch lát. Trong cổng thành có một cái cây chắn giữa vòm.
+3. Biển hiệu là chữ Việt trong hình, bản tiếng Anh vẫn hiện tiếng Việt. Nhà "Thợ may" chưa có dịch vụ nào trong game.
+

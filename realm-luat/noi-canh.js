@@ -22,7 +22,8 @@ const TOWER={paint:(...a)=>CANH.cur.paint(...a),click:(...a)=>CANH.cur.click(...
 /* ===== Thành: người và dịch vụ của làng cũ, đứng trên lưới đi của cảnh mới ===== */
 const THANH=(()=>{const D=DayAtlas[-1],W=90,H=50,VAO=[18,20];
  // A trưởng lão, E học giả, S cửa hàng, B thợ rèn, I quán trọ, W giếng, o cáo thị, P cổng dịch chuyển, G ra ngoài
- const CHO={A:[[8,14]],E:[[13,14]],B:[[11,14]],S:[[24,18]],I:[[24,14]],W:[[15,18]],o:[[20,14]],P:[[16,14]],G:[[18,5]]};
+ // đứng trước đúng nhà theo biển hiệu, chừa giếng (15.5,17.9) và quầy (22.9,17.8) ra khỏi tầm nhìn
+ const CHO={A:[[19,15]],E:[[8,15]],B:[[10,15]],S:[[12,15]],I:[[26,15]],W:[[15,18]],o:[[21,14]],P:[[17,13]],G:[[18,5]]};
  function dung(){const cu=RKRoutes[0];RKRoutes[0]=D;const g=RK.shape(0).grid;RKRoutes[0]=cu;
   const m=g.map((r,y)=>r.map((c,x)=>c||y<5||D.objects.some(o=>Math.hypot(x+.5-o.x,y+.5-o.z)<o.radius+.23)?'T':'.'));
   for(const k in CHO)for(const [x,y] of CHO[k])m[y][x]=k;

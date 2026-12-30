@@ -36,12 +36,16 @@ R("VPROPS.forEach(p=>s.base","[].forEach(p=>s.base");R("VLIFE.forEach(p=>s.base"
 k=k.replace("V.px=6;V.py=10","V.px=18;V.py=20").replace("let V={px:6,py:10","let V={px:18,py:20").replace("'.png',h:1.18,","'.png',h:1.5,")
 # không tự vào trận bằng nhân vật thử của Codex, để màn chọn nhân vật như cũ
 i=k.index('let artCache;');j=k.index('</script>',i);k=k[:i]+k[j:]
+R("s.base.push({f:'c_well.webp',h:1.38,","s.base.push({f:null,h:0,")# giếng 3D đã có trong cảnh
+k=k.replace("Làng Khởi Đầu</div>","${EN2('Thành Bình Minh','Dawn Town')}</div>")
 R("function enterRealm(){","function enterRealm(){return;")
 for f in('atlas','props','field','test'):R('<script src="dawn/%s.js"></script>'%f,'')
-R('<script src="meadow/terrain.js"></script>','<script src="canh.js"></script><script src="meadow/terrain.js"></script>')
+k,n=re.subn(r'(<script src="(?:dawn|meadow)/terrain\.js"></script>)',r'<script src="canh.js"></script>\1',k);assert n==1,'không thấy terrain.js'
+
 R('<script src="forest/models.js"></script>','<script src="forest/models.js"></script><script src="che-khuat.js"></script><script src="noi-canh.js"></script>')
 R("<title>","<title>[Claude thử] ")
 for m in miss:print('RIÊNG TRƯỢT',m)
+assert not miss,'Realm đã đổi, xem các dòng RIÊNG TRƯỢT'
 assert 'kp_slots' not in k
 open(D+'ban-rieng.html','w',encoding='utf-8').write(k)
 # bản kiểm: bắt lỗi + bộ thử của V2
