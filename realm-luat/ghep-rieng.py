@@ -18,10 +18,28 @@ R("if(M.region!==0)stopWalk();B.g=i;","if(M.region!==0)stopWalk();B.g=i;q.ax=M.p
 R("if(!mn&&M.region!=null&&!en&&c>0)continue;","")
 # dữ liệu lưu riêng, không chung với bản của Codex
 k=k.replace('rk_exp_','rk_claude_')
-# che khuất
-R("L.push(he);L.sort((a,b)=>a.y-b.y);","L.push(he);if(wide&&B.map.region===0)L.push(...OCC.list(CAM.x,CAM.y));L.sort((a,b)=>a.y-b.y);")
-R("const p=proj(e.x,e.y);if(wide&&(p.y<","if(e.t=='occ'){OCC.cut(g,e,proj);continue}const p=proj(e.x,e.y);if(wide&&(p.y<")
-R('<script src="forest/models.js"></script>','<script src="forest/models.js"></script><script src="luat-thap.js"></script><script src="che-khuat.js"></script>')
+# 19 cảnh của Codex: đổi cảnh theo vùng, thành thay làng
+exec(open(D+'dung-canh.py',encoding='utf-8').read())
+i=k.index('function camDraw0');j=k.index('\nfunction ',i+10);c=k[i:j]
+c=c.replace("const wide=bt&&B.map.region!=null;","const wide=bt?B.map.region!=null:sc.id=='village';").replace("!wide||B.map.region!==0","!wide||bt&&B.map.region!==0").replace("wide&&B.map.region===0","wide&&(!bt||B.map.region===0)").replace("!Azure.root.visible&&!B.ko","!Azure.root.visible&&!B?.ko")
+c=c.replace("L.push(he);L.sort((a,b)=>a.y-b.y);","L.push(he);if(wide&&RK.frame?.three)L.push(...OCC.list(L));L.sort((a,b)=>a.y-b.y);")
+c=c.replace("const p=proj(e.x,e.y);if(wide&&(p.y<","if(e.t=='occ'){OCC.cut(g,e);continue}const p=proj(e.x,e.y);if(wide&&(p.y<")
+c=c.replace("if(sc.id=='village'){SMOKE","if(sc.id=='village'&&!wide){SMOKE")
+assert c.count('OCC.')==2;k=k[:i]+c+k[j:]
+R("function genMap(z){","function genMap(z){CANH.use(z);")
+R("function villageScene(){","function villageScene(){CANH.use(-1);")
+R("view=='battle'&&B.map.region!=null&&RK.frame","(view=='village'||B.map.region!=null)&&RK.frame")
+k=k.replace("view==='battle'&&B&&B.map&&B.map.region===0","(view==='village'||B&&B.map&&B.map.region===0)")
+R("if(PK||!CV.isConnected","if(PK)TOWER.detach();if(PK||!CV.isConnected")
+k,n=re.subn(r"const VMAP=\[.*?\];","const VMAP=THANH.dung();",k);assert n==1
+R("VPROPS.forEach(p=>s.base","[].forEach(p=>s.base");R("VLIFE.forEach(p=>s.base","[].forEach(p=>s.base")
+k=k.replace("V.px=6;V.py=10","V.px=18;V.py=20").replace("let V={px:6,py:10","let V={px:18,py:20").replace("'.png',h:1.18,","'.png',h:1.5,")
+# không tự vào trận bằng nhân vật thử của Codex, để màn chọn nhân vật như cũ
+i=k.index('let artCache;');j=k.index('</script>',i);k=k[:i]+k[j:]
+R("function enterRealm(){","function enterRealm(){return;")
+for f in('atlas','props','field','test'):R('<script src="dawn/%s.js"></script>'%f,'')
+R('<script src="meadow/terrain.js"></script>','<script src="canh.js"></script><script src="meadow/terrain.js"></script>')
+R('<script src="forest/models.js"></script>','<script src="forest/models.js"></script><script src="che-khuat.js"></script><script src="noi-canh.js"></script>')
 R("<title>","<title>[Claude thử] ")
 for m in miss:print('RIÊNG TRƯỢT',m)
 assert 'kp_slots' not in k

@@ -50,3 +50,10 @@ Không sửa tệp nào trong `ChatGPT/Runekey/Realm`, không đăng V7. Đo tr�
 - Đã ghép: luật gõ, chọn mục tiêu, vật lý theo ô, trừ máu đúng lúc vũ khí chạm, `luat-thap.js`, `che-khuat.js` (rào và đèn phía trước che nhân vật).
 - Đã thử ở zone 3: 4 lớp và boss, không lỗi, không ai đi xuyên vật cản. Chưa thử: các vùng khác, làng, PK, màn hình hẹp.
 - Câu lệnh làm bản đồ cho Codex: `LENH-CODEX-BAN-DO.md`.
+
+## 2026-12-30 · Claude: ghép 19 cảnh ngày của Codex vào bản riêng
+- `ghep.py` nay đọc `day.html`; `dung-canh.py` gói cảnh thành `canh.js`; `noi-canh.js` đổi cảnh theo vùng thật (dùng chung một bộ dựng hình) và đặt dịch vụ trong thành; `che-khuat.js` che theo `objects`/`occluders`.
+- Đã thử: thành và vùng 0, 2, 3, 7, 11, 17 mở được, không lỗi; 9 dịch vụ đều có đường tới.
+- CHƯA thử: 12 vùng còn lại, đánh quái và boss trên cảnh mới, bấm từng dịch vụ, tốc độ hình, PK, tiếng Anh, màn hình hẹp.
+- Gửi Codex: Tháp canh (vùng 3) có 45 ô đường bị vật đè (tháp 9, đá 18, đèn 13, cây 4, rào 1), Claude tạm chặn các ô đó. 18 cảnh kia sạch.
+

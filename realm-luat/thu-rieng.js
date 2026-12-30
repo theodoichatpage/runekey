@@ -9,3 +9,6 @@ window.BOSSR=async(c,lv,wpm,T)=>{await T0(c,lv,3);const M=B.map,q=M.groups.find(
  const w=WATCH(),st=[p+'',q.x+','+q.y];for(let i=0;i<120&&!B.m;i++){if(!B.walk)goTo(q.x,q.y);await W(80);while(DLG)dlgNext()}
  const vao=!!B.m,t0=performance.now(),mx=B.m&&B.m.max;let k=0,hp=100;const ms=12000/wpm;while(vao&&B.m&&!B.ko&&performance.now()-t0<T){while(DLG)dlgNext();const n=B.T&&!B.T.done&&tyNext(B.T);if(n&&n.k){document.body.dispatchEvent(new KeyboardEvent('keydown',{key:n.k,code:n.k==' '?'Space':'Key'+n.k.toUpperCase(),bubbles:true,cancelable:true}));k++}hp=Math.min(hp,S.heroes[c].hp/hs(c).maxhp*100);await W(ms)}
  return{st,vao,phim:k,giay:Math.round((performance.now()-t0)/1000),boss_con:B.m?Math.round(B.m.hp/mx*100):0,thap:Math.round(hp),ko:!!B.ko,...w(),ERR}};
+
+// mở lần lượt từng vùng: thời gian dựng, lỗi, số ô quái nằm trong vật cản
+window.VUNG=async L=>{const R=[];for(const z of L){try{const t=performance.now();await T0('berserk',Math.min(60,(ZONES[z].lv[0]||1)+1),z);const M=B.map;R.push([z,CANH.key,Math.round(performance.now()-t),M.region,M.groups.filter(q=>TOWER.fieldBlocked(q.x,q.y,M)||M.g[q.y][q.x]).length,!!RK.frame?.three,CANH.tt.memory.geometries])}catch(e){R.push([z,'LOI',e.message])}}return{R,ERR}};

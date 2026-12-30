@@ -3,7 +3,7 @@
 import re,os,sys
 sys.stdout.reconfigure(encoding='utf-8')
 D=os.path.dirname(os.path.abspath(__file__))+'/';C=D+'../cong-cu/'
-k=open(sys.argv[1].rstrip('/\\')+'/thap-v7.html',encoding='utf-8').read()
+REALM=sys.argv[1].rstrip('/\\');k=open(REALM+'/day.html',encoding='utf-8').read()
 va=open(C+'va.py',encoding='utf-8').read()
 lines=va[va.index('# ---- 2. phép chiếu'):va.index('def ve(k):')].split('\n')
 # nhóm góc máy, nền đất, làng, cảnh 2D: V7 đã có cảnh 3D riêng nên không lấy
