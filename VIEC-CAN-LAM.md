@@ -90,3 +90,12 @@ Gửi Codex:
 - `realm-luat/xoay/`: ảnh gốc, `cat.py` (tách nền, mốc chân), `paladin2d.webp/json`, `xoay2d.js`. Dựng bằng `python ghep-xoay.py`, ra `ban-xoay.html`.
 - Chỉ đổi hình của kỵ sĩ mặc đồ mặc định. Không đổi luật, không đụng Realm, chưa đăng.
 - Ảnh so sánh: `anh/so-sanh-ky-si-2d-3d.jpg`.
+
+## Nhân vật 2D cho cả 4 lớp (30/12, chủ dự án đã chọn ảnh 2D)
+- Bản thử: `realm-luat/ban-xoay.html` (dựng bằng `python ghep-xoay.py`). Chưa vào `choi/`, chưa đăng.
+- Ảnh gốc Gemini: `realm-luat/xoay/bang-<lớp>*.png`; cắt lại bằng `python xoay/cat.py <lớp>`.
+- Vẽ đúng lưới điểm ảnh của trận đánh (640x360 phóng 2 lần), viền cứng, 36 màu mỗi lớp. Không làm mịn.
+- Hệ phép bay lên, dang tay, phóng gậy; hệ cận chiến lấy đà, nhảy, bổ xuống. Không đổi luật, sát thương, nhịp.
+- Chỉ hiện khi mặc đồ mặc định; đồ khác vẫn dùng hình cũ. Việc sau: các bậc trang bị.
+- Rừng, Chrome GPU 1280x720: 2D 53,7–55,7 FPS, 3D 53,7–55,2 FPS; trần của máy khoảng 55,6.
+- `main92/` là nguồn cảnh V9.2 cho `dong-goi.py`; muốn cập nhật thì thay tệp trong đó.

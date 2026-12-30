@@ -2960,33 +2960,51 @@ function enterRealm(){return;
  UI='vi';document.documentElement.lang='vi';titleDone=true;DLG=null;S=fresh();S.name='Rune';S.cls='paladin';ORDER=[S.cls];S.intro=1;S.seen=[z];S.heroes.paladin.lv=ZONES[z].lv[0]||1;healAll(1);WX.mode='sun';pickZone(z);
 }
 
-/* ===== thử nghiệm: Thánh kỵ sĩ bằng ảnh xoay 2D (chỉ đổi hình, không đụng luật) ===== */
-const X2D=window.X2D=(()=>{const J={"truoc": [0, 0, 96, 126, 58.0, 126.0], "sau": [98, 0, 91, 125, 36.5, 125.0], "buoc": [191, 0, 90, 125, 47.5, 125.0], "chay": [283, 0, 112, 122, 24.5, 122.0], "nhay": [397, 0, 95, 122, 60.0, 122.0], "ngoi": [494, 0, 94, 122, 47.0, 122.0], "nam": [590, 0, 184, 66, 106.5, 66.0], "nga": [776, 0, 119, 106, 64.0, 106.0], "lolung": [897, 0, 96, 124, 45.0, 124.0], "dam": [0, 128, 164, 120, 63.5, 120.0], "dang": [166, 128, 122, 128, 61.5, 128.0], "vay": [290, 128, 75, 128, 39.0, 128.0], "gong": [367, 128, 95, 124, 51.5, 124.0], "be": [464, 128, 90, 119, 46.5, 119.0], "gay": [556, 128, 85, 125, 44.0, 125.0], "thu": [643, 128, 125, 125, 54.0, 125.0], "riu": [770, 128, 97, 125, 56.5, 125.0], "khien": [869, 128, 87, 124, 46.0, 124.0], "quy": [0, 258, 119, 93, 72.0, 93.0], "treo": [121, 258, 67, 126, 30.0, 126.0], "di0": [190, 258, 100, 129, 58.5, 127.0], "di1": [292, 258, 90, 131, 45.5, 128.0], "di2": [384, 258, 99, 129, 57.0, 127.0], "di3": [485, 258, 92, 131, 47.0, 128.0], "ln0": [579, 258, 117, 129, 53.0, 127.0], "ln1": [698, 258, 100, 130, 41.5, 128.0], "ln2": [800, 258, 115, 130, 50.5, 127.0], "ln3": [917, 258, 98, 131, 39.0, 128.0]},A=new Image();A.src='xoay/paladin2d.webp';
+/* ===== nhân vật bằng ảnh xoay 2D (chỉ đổi hình, không đụng luật) ===== */
+const X2D=window.X2D=(()=>{const J={"paladin": {"truoc": [0, 0, 96, 126, 58.0, 126.0], "sau": [98, 0, 91, 125, 36.5, 125.0], "buoc": [191, 0, 90, 125, 47.5, 125.0], "chay": [283, 0, 112, 122, 24.5, 122.0], "nhay": [397, 0, 95, 122, 47.5, 122.0], "ngoi": [494, 0, 94, 122, 47.0, 122.0], "nam": [590, 0, 184, 66, 92.0, 66.0], "nga": [776, 0, 119, 106, 64.0, 106.0], "lolung": [897, 0, 96, 124, 45.0, 124.0], "dam": [0, 128, 164, 120, 63.5, 120.0], "dang": [166, 128, 122, 128, 61.5, 128.0], "vay": [290, 128, 75, 128, 39.0, 128.0], "gong": [367, 128, 95, 124, 51.5, 124.0], "be": [464, 128, 90, 119, 46.5, 119.0], "gay": [556, 128, 85, 125, 44.0, 125.0], "thu": [643, 128, 125, 125, 54.0, 125.0], "riu": [770, 128, 97, 125, 56.5, 125.0], "khien": [869, 128, 87, 124, 46.0, 124.0], "quy": [0, 258, 119, 93, 72.0, 93.0], "treo": [121, 258, 67, 126, 30.0, 126.0], "di0": [190, 258, 99, 130, 58.5, 127.0], "di1": [291, 258, 91, 131, 46.0, 129.0], "di2": [384, 258, 100, 130, 57.0, 127.0], "di3": [486, 258, 91, 131, 46.0, 129.0], "ln0": [579, 258, 117, 129, 53.0, 126.0], "ln1": [698, 258, 99, 130, 41.0, 127.0], "ln2": [799, 258, 115, 130, 51.0, 127.0], "ln3": [916, 258, 97, 131, 38.5, 129.0], "_p": [224, 228, 232, 236, 192, 156, 193, 196, 198, 167, 170, 174, 144, 147, 153, 193, 165, 139, 126, 128, 134, 112, 110, 114, 100, 124, 157, 78, 102, 137, 145, 102, 79, 158, 132, 114, 95, 94, 102, 109, 88, 77, 62, 95, 129, 81, 80, 87, 57, 79, 112, 47, 69, 98, 128, 79, 54, 87, 70, 63, 65, 68, 76, 56, 56, 62, 100, 61, 44, 71, 53, 47, 47, 44, 48, 80, 44, 29, 57, 37, 30, 41, 57, 83, 37, 49, 69, 30, 42, 59, 23, 31, 48, 35, 33, 37, 40, 25, 21, 18, 22, 33, 23, 16, 18, 9, 7, 18]}, "berserk": {"di0": [0, 0, 87, 128, 57.0, 125.0], "di1": [89, 0, 80, 129, 48.0, 127.0], "di2": [171, 0, 81, 128, 51.0, 125.0], "di3": [254, 0, 75, 129, 43.5, 127.0], "ln0": [331, 0, 96, 129, 41.5, 126.0], "ln1": [429, 0, 89, 129, 34.5, 126.0], "ln2": [520, 0, 92, 130, 38.5, 127.0], "ln3": [614, 0, 83, 129, 29.0, 126.0], "truoc": [699, 0, 83, 131, 55.0, 129.0], "thu": [784, 0, 105, 118, 48.0, 116.0], "vung": [891, 0, 81, 141, 40.5, 139.0], "dam": [0, 143, 127, 119, 48.0, 116.0], "nhay": [129, 143, 89, 137, 44.5, 135.0], "bo": [220, 143, 113, 105, 54.5, 102.0], "nga": [335, 143, 83, 120, 49.0, 118.0], "nam": [420, 143, 123, 56, 61.5, 53.0], "_p": [220, 225, 231, 182, 188, 198, 246, 202, 160, 152, 156, 169, 215, 158, 126, 190, 128, 103, 126, 129, 143, 104, 104, 121, 188, 63, 58, 160, 58, 57, 164, 101, 84, 122, 72, 57, 131, 87, 73, 93, 68, 59, 102, 57, 47, 87, 85, 101, 73, 69, 82, 148, 47, 47, 130, 46, 51, 116, 35, 44, 97, 37, 48, 97, 27, 32, 77, 50, 51, 84, 44, 38, 71, 32, 43, 77, 26, 27, 65, 22, 23, 59, 55, 64, 64, 38, 34, 54, 28, 32, 45, 39, 48, 43, 26, 24, 51, 16, 20, 36, 15, 16, 31, 25, 31, 24, 12, 15]}, "mage": {"truoc": [0, 0, 72, 133, 33.5, 133.0], "sau": [74, 0, 67, 132, 31.0, 132.0], "buoc": [143, 0, 76, 132, 36.5, 132.0], "chay": [221, 0, 106, 133, 36.5, 133.0], "nhay": [329, 0, 87, 128, 43.5, 128.0], "ngoi": [418, 0, 75, 132, 42.0, 132.0], "nam": [495, 0, 186, 66, 93.0, 66.0], "nga": [683, 0, 124, 125, 80.5, 125.0], "lolung": [809, 0, 95, 133, 25.0, 133.0], "dam": [0, 135, 138, 130, 47.0, 130.0], "dang": [140, 135, 123, 140, 61.5, 140.0], "vay": [265, 135, 76, 136, 40.5, 136.0], "gong": [343, 135, 80, 135, 39.5, 135.0], "gay": [425, 135, 90, 135, 51.0, 135.0], "khien": [517, 135, 101, 134, 52.0, 134.0], "quy": [620, 135, 128, 102, 39.5, 102.0], "di0": [750, 135, 82, 137, 39.5, 134.0], "di1": [834, 135, 80, 137, 41.5, 135.0], "di2": [916, 135, 84, 136, 39.5, 134.0], "di3": [0, 277, 82, 137, 40.5, 134.0], "ln0": [84, 277, 73, 138, 33.5, 136.0], "ln1": [159, 277, 74, 138, 36.5, 136.0], "ln2": [235, 277, 73, 137, 33.5, 134.0], "ln3": [310, 277, 73, 138, 36.5, 136.0], "_p": [245, 197, 160, 170, 219, 240, 203, 156, 142, 185, 106, 82, 161, 128, 131, 135, 100, 106, 104, 74, 113, 109, 156, 191, 111, 73, 89, 82, 75, 111, 156, 81, 65, 122, 82, 69, 93, 59, 83, 106, 63, 56, 70, 64, 100, 84, 54, 58, 66, 65, 77, 54, 51, 63, 132, 58, 46, 99, 45, 37, 77, 42, 43, 71, 40, 70, 69, 31, 28, 55, 50, 85, 59, 37, 48, 50, 29, 36, 50, 22, 20, 44, 39, 71, 40, 34, 53, 32, 28, 44, 38, 22, 29, 23, 20, 35, 32, 16, 20, 25, 9, 14, 16, 13, 26, 10, 4, 12]}, "sage": {"truoc": [0, 0, 93, 126, 44.5, 126.0], "sau": [95, 0, 81, 125, 43.5, 125.0], "buoc": [178, 0, 102, 126, 53.0, 126.0], "chay": [282, 0, 133, 123, 49.0, 123.0], "nhay": [417, 0, 97, 130, 48.5, 130.0], "ngoi": [516, 0, 77, 120, 55.0, 120.0], "nam": [595, 0, 178, 55, 89.0, 55.0], "nga": [775, 0, 123, 126, 51.5, 126.0], "lolung": [900, 0, 100, 123, 44.0, 123.0], "dam": [0, 132, 151, 121, 62.5, 121.0], "dang": [153, 132, 121, 126, 60.5, 126.0], "vay": [276, 132, 84, 127, 41.5, 127.0], "gong": [362, 132, 103, 126, 51.5, 126.0], "gay": [467, 132, 99, 128, 50.5, 128.0], "khien": [568, 132, 103, 124, 57.0, 124.0], "quy": [673, 132, 129, 93, 76.5, 93.0], "di0": [804, 132, 108, 132, 56.5, 130.0], "di1": [914, 132, 102, 136, 47.5, 133.0], "di2": [0, 270, 109, 131, 58.0, 129.0], "di3": [111, 270, 102, 134, 50.0, 132.0], "ln0": [215, 270, 90, 130, 40.5, 128.0], "ln1": [307, 270, 86, 131, 40.0, 128.0], "ln2": [395, 270, 90, 131, 40.5, 129.0], "ln3": [487, 270, 86, 132, 40.0, 129.0], "_p": [245, 232, 211, 238, 223, 195, 231, 212, 180, 226, 197, 164, 204, 182, 153, 190, 166, 137, 174, 152, 124, 160, 144, 107, 143, 138, 90, 177, 117, 100, 145, 119, 108, 137, 114, 83, 126, 130, 79, 120, 97, 66, 114, 121, 71, 109, 101, 90, 102, 109, 66, 91, 98, 59, 146, 89, 77, 122, 73, 60, 97, 84, 73, 100, 75, 46, 79, 83, 54, 67, 87, 77, 79, 67, 58, 52, 66, 55, 98, 54, 48, 68, 65, 42, 63, 48, 42, 54, 56, 33, 80, 49, 32, 56, 35, 25, 45, 49, 33, 39, 40, 27, 33, 30, 23, 27, 22, 14]}},A={};
+ const anh=k=>{if(!J[k])return null;let a=A[k];if(!a){a=A[k]=new Image();a.src='xoay/'+k+'2d.webp'}return a.complete&&a.naturalWidth?a:null};
  const c=document.createElement('canvas');let x,lx,ly,pha=0,huong='r',ko0=0;
- const on=()=>S.cls==='paladin'&&!window.X2DTAT&&A.complete&&A.naturalWidth>0&&['armor','boots','weapon','helm','shield','gloves','amulet'].every(k=>figPart('paladin',k)==='base');
+ const PHEP={mage:1,sage:1};
+ const on=()=>!!(S.cls&&J[S.cls]&&!window.X2DTAT&&['armor','boots','weapon','helm','shield','gloves','amulet'].every(k=>figPart(S.cls,k)==='base')&&anh(S.cls));
  // chọn dáng: [tên, nhấc khỏi đất]
- function dang(now){if(B&&B.ko){ko0=ko0||now;return[now-ko0<260?'nga':'nam',0]}ko0=0;
+ function dang(now){const K=S.cls,ph=PHEP[K],bk=K=='berserk';if(B&&B.ko){ko0=ko0||now;return[now-ko0<260?'nga':'nam',0]}ko0=0;
   const d=Math.hypot(CAM.hx-(lx??CAM.hx),CAM.hy-(ly??CAM.hy));lx=CAM.hx;ly=CAM.hy;if(d<1.6)pha+=d;
   if(CAM.dir)huong=CAM.dir;
   const u=(now-(CAM.cast||-9e9))/(ADUR[CAM.ck]||900),w=(now-(CAM.sw||-9e9))/300,h=(now-(CAM.mhit||-9e9))/420;
-  if(u>=0&&u<1)return u<.42?['nhay',Math.sin(Math.min(1,u/.42)*1.57)*26]:u<.52?['nhay',26*(1-(u-.42)*10)]:['dam',0];
-  if(w>=0&&w<1)return[w<.3?'thu':'dam',0];
-  if(h>=0&&h<1)return['khien',0];
-  const danh=view=='battle'&&B&&B.m&&!B.dead;
-  if(danh&&d<.02)return['thu',0];
+  if(u>=0&&u<1){
+   // hệ phép: bay lên gom phép, dang tay, rồi phóng gậy và hạ xuống
+   if(ph)return u<.3?['lolung',Math.sin(u/.3*1.57)*34]:u<.5?['dang',34+Math.sin(now/90)*2]:['dam',u<.72?34*(1-(u-.5)/.22):0];
+   // hệ cận chiến: lấy đà, nhảy, bổ xuống
+   if(bk&&u<.16)return['vung',0];
+   return u<.42?['nhay',Math.sin(Math.min(1,u/.42)*1.57)*26]:u<.52?['nhay',26*(1-(u-.42)*10)]:[bk?'bo':'dam',0]}
+  if(w>=0&&w<1)return[w<.3?(ph?'gay':bk?'vung':'thu'):'dam',0];
+  if(h>=0&&h<1)return[bk?'nga':'khien',0];
+  const danh=view=='battle'&&B&&B.m&&!B.dead,cho=ph?'gay':'thu';
+  if(danh&&d<.02)return[cho,0];
   if(now-CAM.mv<130)return[(huong=='u'?'ln':'di')+Math.floor(pha*3.1)%4,0];
-  if(danh)return['thu',0];
-  return[huong=='u'?'sau':huong=='d'?'truoc':'buoc',0]}
+  if(danh)return[cho,0];
+  return[huong=='u'?(bk?'ln3':'sau'):huong=='d'?'truoc':bk?'di1':'buoc',0]}
+ const H=new Map(),ht=document.createElement('canvas'),hx=ht.getContext('2d',{willReadFrequently:true});
+ function hat(K,q,s){const k=K+q.t+s;let c=H.get(k);if(c)return c;const w=Math.max(1,Math.round(q.w*s)),h=Math.max(1,Math.round(q.h*s)),P=J[K]._p;
+  if(ht.width<w||ht.height<h){ht.width=Math.max(ht.width,w);ht.height=Math.max(ht.height,h)}hx.clearRect(0,0,w,h);hx.imageSmoothingEnabled=true;hx.imageSmoothingQuality='high';hx.drawImage(q.A,q.sx,q.sy,q.w,q.h,0,0,w,h);
+  const D=hx.getImageData(0,0,w,h),d=D.data,a=new Uint8Array(w*h);for(let i=0;i<a.length;i++)a[i]=d[i*4+3]>62?1:0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,o=i*4;d[o+3]=a[i]?255:0;if(!a[i])continue;
+   // điểm nằm mép ngoài tối đi làm nét viền; rồi đưa về bảng màu ít màu của lớp
+   const v=!x||!y||x==w-1||y==h-1||!a[i-1]||!a[i+1]||!a[i-w]||!a[i+w]?.5:1,cg=u=>((u-120)*1.18+120)*v,R=cg(d[o]),G=cg(d[o+1]),B_=cg(d[o+2]);let b=0,bd=1e9;
+   for(let p=0;p<P.length;p+=3){const e=R-P[p],f=G-P[p+1],l=B_-P[p+2],t=e*e*.9+f*f*1.6+l*l*.7;if(t<bd){bd=t;b=p}}d[o]=P[b];d[o+1]=P[b+1];d[o+2]=P[b+2]}
+  c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(D,0,0);if(H.size>500)H.delete(H.keys().next().value);H.set(k,c);return c}
  // vẽ vào khung cùng cỡ với hình cũ để bóng đổ và phần che khuất dùng lại được
- function ve(img,now,lat){if(c.width!=img.width||c.height!=img.height){c.width=img.width;c.height=img.height;x=c.getContext('2d')}
-  const [t,up]=dang(now),[sx,sy,w,h,ax,ay]=J[t],z=X2D.cao/130,by=c.height-8;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);
-  X2D.ten=t;return{t,sx,sy,w,h,ax,ay,z,by,up}}
- return{on,J,A,cao:350,ten:'',
+ function ve(img,now){if(c.width!=img.width||c.height!=img.height){c.width=img.width;c.height=img.height;x=c.getContext('2d')}
+  const [t,up]=dang(now),[sx,sy,w,h,ax,ay]=J[S.cls][t],z=X2D.cao/130,by=c.height-8;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);
+  X2D.ten=t;return{t,sx,sy,w,h,ax,ay,z,by,up,A:A[S.cls]}}
+ return{on,J,A,anh,hat,cao:350,ten:'',
   // ảnh cho bóng đổ
-  bong(img,now){if(!on())return img;const q=ve(img,now);x.imageSmoothingEnabled=true;x.drawImage(A,q.sx,q.sy,q.w,q.h,c.width/2-q.ax*q.z,q.by-q.ay*q.z-q.up,q.w*q.z,q.h*q.z);return c},
-  draw(g,img,now){if(!on())return false;const q=ve(img,now),m=g.getTransform(),dn=view=='battle'&&B&&B.m;
-   const trai=dn?CAM.flip:huong=='l',lat=B&&B.ko?trai:trai!==(m.a<0);g.save();if(B&&B.ko){const e=m.a*img.width/2+m.c*q.by+m.e,f=m.b*img.width/2+m.d*q.by+m.f,k=Math.hypot(m.a,m.b);g.setTransform(k,0,0,k,e,f)}else g.translate(img.width/2,q.by-q.up);if(lat)g.scale(-1,1);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-   g.drawImage(A,q.sx,q.sy,q.w,q.h,-q.ax*q.z,-q.ay*q.z,q.w*q.z,q.h*q.z);X2D.px=Math.abs(m.a)*q.z*130;g.restore();return true}}})();
+  bong(img,now){if(!on())return img;const q=ve(img,now);x.imageSmoothingEnabled=true;x.drawImage(q.A,q.sx,q.sy,q.w,q.h,c.width/2-q.ax*q.z,q.by-q.ay*q.z-q.up,q.w*q.z,q.h*q.z);return c},
+  // cùng lưới điểm ảnh với quái: thu nhỏ một lần rồi giữ lại, viền cứng, vẽ đúng ô, không làm mịn
+  draw(g,img,now){if(!on())return false;const q=ve(img,now),m=g.getTransform(),sc=Math.hypot(m.a,m.b)||1,n=window.PXN||(sc*300<165?1:Math.max(2,Math.round(sc*300/135))),
+   s=Math.round(sc*q.z/n*96)/96,c=hat(S.cls,q,s),trai=view=='battle'&&B&&B.m?CAM.flip:huong=='l',y=q.by-q.up,X=img.width/2;
+   g.save();g.setTransform(trai?-1:1,0,0,1,Math.round(m.a*X+m.c*y+m.e),Math.round(m.b*X+m.d*y+m.f));g.imageSmoothingEnabled=false;
+   g.drawImage(c,-Math.round(q.ax*s)*n,-Math.round(q.ay*s)*n,c.width*n,c.height*n);X2D.px=s*130;X2D.n=n;g.restore();return true}}})();
 {const p=Azure.pose;Azure.pose=function(...a){if(X2D.on())a[8]=false;return p(...a)};
  const o=heroPose;heroPose=function(g,img,now,wd,id,hi){return X2D.draw(g,img,now)||o(g,img,now,wd,id,hi)}}
 </script>

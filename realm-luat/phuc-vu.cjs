@@ -5,7 +5,7 @@ const T={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-
 http.createServer((q,r)=>{
  const u=new URL(q.url,'http://x'),n=decodeURIComponent(u.pathname);
  if(n==='/luat-thap.js'){r.writeHead(200,{'content-type':T['.js']});return r.end(fs.readFileSync(path.join(__dirname,'luat-thap.js')))}
- const R=['/ban-rieng.html','/_thu.html','/che-khuat.js','/canh.js','/noi-canh.js','/_xoay.html','/ban-xoay.html','/xoay/paladin2d.webp'].includes(n);// bản riêng của Claude, hình lấy từ thư mục Codex
+ const R=['/ban-rieng.html','/_thu.html','/che-khuat.js','/canh.js','/noi-canh.js','/_xoay.html','/ban-xoay.html'].includes(n)||/^\/xoay\/[a-z]+2d\.webp$/.test(n);// bản riêng của Claude, hình lấy từ thư mục Codex
  if(R){r.writeHead(200,{'content-type':T[path.extname(n)]});return r.end(fs.readFileSync(path.join(__dirname,n)))}
  const f=path.join(D,n==='/'?V:n);
  if(!f.startsWith(D+path.sep)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}
