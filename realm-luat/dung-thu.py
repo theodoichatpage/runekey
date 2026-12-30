@@ -24,7 +24,14 @@ m=re.findall(r'<script src="noi-canh\.js[^"]*"></script>',k);assert len(m)==1
 # Tháp canh (vùng 3) có cảnh riêng; khi dùng bộ Blender thì đi chung đường với các vùng khác
 nc=doc(os.path.join(G,'choi','noi-canh.js'));assert nc.count('=z===3?')==3;nc=nc.replace('=z===3?','=z===3&&!window.ATLAS18?')
 open(os.path.join(O,'noi-canh.js'),'w',encoding='utf-8',newline='\n').write(nc)
-thay(m[0],'<script src="../thu/noi-canh.js?v=%s"></script>'%hashlib.md5(nc.encode()).hexdigest()[:8]+''.join(nap(f) for f in ['atlas18.js','thanh-moi.js','thanh-glb.js','vung-glb.js']))
+thay(m[0],'<script src="../thu/noi-canh.js?v=%s"></script>'%hashlib.md5(nc.encode()).hexdigest()[:8]+''.join(nap(f) for f in ['atlas18.js','thanh-moi.js','thanh-glb.js','khong-khi.js','vung-glb.js']))
+# lưới 180x100: terrain.js đánh số ô theo bề rộng thật thay vì 90 cố định
+t=doc(os.path.join(G,'choi','meadow','terrain.js'));assert t.count('*90+')==5,t.count('*90+');t=t.replace('*90+','*this.W+')
+open(os.path.join(O,'terrain.js'),'w',encoding='utf-8',newline='\n').write(t)
+m=re.findall(r'<script src="meadow/terrain\.js[^"]*"></script>',k);assert len(m)==1;thay(m[0],'<script src="../thu/terrain.js?v=%s"></script>'%hashlib.md5(t.encode()).hexdigest()[:8])
+# cỡ hình: nhân vật nhỏ lại, boss ra dáng trùm; lớp 2D vẽ 720 dòng thay vì 360 để NPC, quái, chữ nét
+thay('h:wide?1.92:bt?1.42:1.56','h:wide?1.6:bt?1.42:1.56');thay('h:q.boss?2.9:','h:q.boss?5.2:');thay('(e.q.boss?.8:.79):1)','(e.q.boss?1:.79):1)')
+thay('innerHeight/360','innerHeight/720')
 i=k.rindex('</script>')+9;k=k[:i]+nap('hiep-si.js')+nap('thu-lv60.js')+k[i:]
 open(os.path.join(O,'game.html'),'w',encoding='utf-8',newline='\n').write(k)
 open(os.path.join(O,'index.html'),'w',encoding='utf-8',newline='\n').write('''<!doctype html><html lang="vi"><meta charset="utf-8"><title>Runekey · bản thử Lv60</title>

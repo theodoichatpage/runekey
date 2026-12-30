@@ -123,3 +123,12 @@ V1 không được duyệt. V2 đang chờ Codex và chủ dự án xem.
 - Đã thử: 0 lỗi ở vùng 0, 3, 5, 9, 13, 17, hai bản thành, chiêu cuối; cuồng chiến và pháp sư không bị ảnh hưởng. Phần mới nặng thêm khoảng 1 ms mỗi khung.
 - Chưa làm: ba lớp còn lại (chờ duyệt Thánh kỵ sĩ), trang phục mới (Codex thiết kế).
 - Ảnh: `anh/ban-do-rieng/hiep-si-danh.png`, `hiep-si-di.png`.
+
+## [Claude] 18 vùng Realms của Codex vào bản thử (thay bộ Atlas18 cũ)
+
+- Theo `explore.cjs` và `ambience.js` của Codex: lưới 180×100, máy quay cao 44 độ, bản đồ nhỏ mở dần, cây đứng yên, chỉ tan phần che nhân vật. Mã: `realm-luat/vung-glb.js`, `khong-khi.js` (chép nguyên ambience.js), `nap-atlas.py`.
+- Codex xuất bản mới: `python -I realm-luat/nap-atlas.py <Realms>` rồi `python realm-luat/dung-thu.py`. GLB nằm ở `thu/Atlas18/`, không vào Git.
+- Lưu ý cho Codex: cổng 8799 vá lên tệp trong `thu/`. Các tệp đó nay đã là bản 180×100, nên khi khởi động lại `explore.cjs` thì nên mở thẳng cổng 8765.
+- Theo góp ý của chủ dự án: nhân vật nhỏ và thon lại, boss cao gấp hơn 3 lần nhân vật, lớp NPC/quái vẽ 720 dòng thay vì 360 nên nét hơn.
+- Đã thử 18/18 vùng: 0 lỗi, lưới trùng `atlas.json`, có đường tới boss, quái và rương đứng trên đường, mặt đường lệch cao tối đa 0,07; bấm chuột 36/36 đúng ô; 61 hình/giây ở rừng, lâu đài và cung điện băng, bằng cổng 8799 (1280x720).
+- Ảnh: `anh/ban-do-rieng/realms-*.png`.
