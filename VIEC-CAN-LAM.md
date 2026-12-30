@@ -78,3 +78,8 @@ Gửi Codex:
 - `dung-canh.py` móc vào dòng tạo biển trong `dawn/props.js`. Nếu Codex đổi tên hay cách vẽ biển, bước dựng sẽ báo lỗi để sửa theo.
 - Đã xem ảnh: vào bằng tiếng Anh, và đổi Anh sang Việt. Không lỗi.
 
+## 2026-12-30 · Đăng bản 19 cảnh lên link chơi (chủ dự án yêu cầu)
+- Bản chơi: thư mục `choi/`, link https://theodoichatpage.github.io/runekey/choi/ . Link cũ `ban-thu/canh-ve.html` tự dẫn sang; bản cũ giữ ở `ban-thu/canh-ve-cu.html`.
+- Đóng gói lại: `python realm-luat/dong-goi.py <Realm> choi`. Không sửa tay trong `choi/`.
+- Lần đầu mở, nhân vật của bản cũ được chép sang; dữ liệu cũ giữ nguyên.
+
