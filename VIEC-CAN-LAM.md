@@ -94,3 +94,13 @@ V1 không được duyệt. V2 đang chờ Codex và chủ dự án xem.
 - Đã thử: 9 NPC/dịch vụ và lối ra đều tới được, bấm chuột lên hai thang và cầu đúng ô, 0 lỗi, 60 hình/giây khi đứng yên (GT 730, 1280x720).
 - CHƯA thử: tốc độ hình khi đi, màn hình hẹp, máy Vega 8, các lớp khác ngoài Thánh kỵ sĩ.
 - CHƯA làm (tạm dừng theo yêu cầu): 18 tuyến riêng, minimap mới, Lâu Đài Bóng Tối, áo choàng, thời trang.
+
+## 2026-12-30 (khuya) · Claude: tích hợp thử Dawn.glb của Codex, tùy chọn riêng, CHƯA duyệt mỹ thuật
+- Xem: http://127.0.0.1:8765/thu/?canh=dawn (hoặc chọn "Thành: Dawn.glb" trên thanh trên). V2 vẫn là mặc định tại http://127.0.0.1:8765/thu/. `main` và `choi/` không đổi.
+- Mã: `realm-luat/thanh-glb.js`. Mô hình: `thu/Dawn.glb`. Có bản mới thì chạy `python realm-luat/dung-thu.py <đường dẫn Dawn.glb>`.
+- Cao độ và lối đi lấy theo số trong `dawn.py` (thang by 10 và by 21, cầu by 7). Đổi các số này trong Blender thì phải sửa `nang`, `D.paths` trong `thanh-glb.js`.
+- Camera (0,4.6,13), ngẩng 0.014 rad, FOV 47.5; nâng theo nhân vật khi lên thang. Màu lấy từ COLOR_0.
+- Hai cây tiền cảnh của nhóm 05 được tách lúc nạp và ẩn khi nhân vật lệch sang bên quá 3,5 ô, nếu không thân cây chắn màn hình.
+- Ảnh: `anh/ban-do-rieng/dawn-spawn.png`, `dawn-thang-1.png`, `dawn-thang-2.png`, `dawn-cau.png`.
+- Đo trên GT 730, 1280x720: khoảng 46 hình/giây khi đi (V2: 60).
+- Góp ý hình cho Codex: chưa có vòm nối hai tháp cổng; lan can cầu là các khối rời; cột đèn (6.9,1) che nhân vật khi lên cầu; bậc thang ít tương phản.

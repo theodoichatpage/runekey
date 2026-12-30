@@ -1,7 +1,7 @@
 /* ===== Thành Bình Minh (concept Codex, bản V2, 30/12/2026) =====
    Ba tầng: quảng trường, cổng mở, thang thứ hai lên cung điện xa. Tọa độ trong tệp là tọa độ bản vẽ; trong game cộng OZ vào z.
    Nạp sau noi-canh.js, trước mã game. Chỉ đổi dữ liệu vùng -1 và thêm hình 3D; NPC và lối ra dùng lại luật cũ. */
-const BINHMINH=(()=>{const D=DayAtlas[-1],T=THREE,{sin,cos,PI}=Math;
+const BINHMINH=(()=>{if(new URLSearchParams(location.search).get('canh')==='dawn')return null;const D=DayAtlas[-1],T=THREE,{sin,cos,PI}=Math;
  const NGA=0xf3e6c8,NGA2=0xdcc9a4,KEM=0xead2ae,VIT=0x13536a,VANG=0xf0b63c,DONG=0xb87a36,DO=0xc23a2e,GO=0x6b4326,NGOC=0x2fb8ae,LUC=0x4f8a3c;
  const OZ=18,KENH={a:27.6,b:2.1},kx=z=>KENH.a+1.05*sin((z+OZ)*.33),TH=1.65,T2=5.55,CX=kx(15.5),CR=3.4,CC=1.9;
  // ---- dữ liệu: đường đi, vật cản, chỗ đứng
