@@ -83,3 +83,10 @@ Gửi Codex:
 - Đóng gói lại: `python realm-luat/dong-goi.py <Realm> choi`. Không sửa tay trong `choi/`.
 - Lần đầu mở, nhân vật của bản cũ được chép sang; dữ liệu cũ giữ nguyên.
 
+
+## 2026-12-30 · Thử Thánh kỵ sĩ bằng ảnh xoay 2D (Claude, chờ chủ dự án chọn)
+
+- Nguồn: Thư viện Gemini của chủ dự án có đủ 5 lớp, mỗi lớp một bảng 20 dáng (2720x1530) và nhiều bậc trang bị. Mới lấy bảng Thánh kỵ sĩ, nhờ Gemini vẽ thêm bảng bước đi (4 pha, mặt trước và sau lưng).
+- `realm-luat/xoay/`: ảnh gốc, `cat.py` (tách nền, mốc chân), `paladin2d.webp/json`, `xoay2d.js`. Dựng bằng `python ghep-xoay.py`, ra `ban-xoay.html`.
+- Chỉ đổi hình của kỵ sĩ mặc đồ mặc định. Không đổi luật, không đụng Realm, chưa đăng.
+- Ảnh so sánh: `anh/so-sanh-ky-si-2d-3d.jpg`.
