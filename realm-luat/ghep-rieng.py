@@ -1,0 +1,36 @@
+# phần chỉ có ở Tháp canh 3D (chạy trong ghep.py)
+miss.clear();D3=C
+# 4 luật boss của V2 cho các vùng 2D cũ
+for s in va.split('\n'):
+    if s.startswith(('R("bx=W-2','R("g[by][bx]=0','R("const f=free.pop()','R("const [x,y]=free.splice(j,1)[0],K')):exec(s)
+# vật lý theo ô: người và quái cùng dùng một luật vật cản
+c=open(C+'chieu.js',encoding='utf-8').read()
+c=c[c.index('/* ===== VÒNG 2: vật lý'):c.index('// cây che người hoặc quái thì mờ dần')]
+def S(a,b):
+    global c
+    assert c.count(a)==1,(c.count(a),a);c=c.replace(a,b)
+S("||!!M.g[y][x]}","||!!(M.region===0?TOWER.fieldBlocked(x,y,M):M.g[y][x])}")
+S("const foot=(q,c)=>q.boss?","const foot=(q,c)=>q.boss&&!(B&&B.map&&B.map.region>0)?")
+i=k.index('// chỗ đứng của từng con trong đàn');j=k.index('// hình một màu của quái',i);k=k[:i]+c+k[j:]
+R("function blocked(x,y){const M=B.map;return x<0||y<0||x>=M.W||y>=M.H||(M.region===0?TOWER.fieldBlocked(x,y,M):M.g[y][x])||M.groups.some(q=>q.n>0&&q.x==x&&q.y==y)}","function blocked(x,y){const M=B.map;return terr(M,x,y)||!!occBy(M,x,y,null)}")
+R("if(M.region!==0)stopWalk();B.g=i;","if(M.region!==0)stopWalk();B.g=i;q.ax=M.px;q.ay=M.py;B.mq=[];q.wq=[];")
+# con nào chắn đường thì phải thấy con đó
+R("if(!mn&&M.region!=null&&!en&&c>0)continue;","")
+# dữ liệu lưu riêng, không chung với bản của Codex
+k=k.replace('rk_exp_','rk_claude_')
+# che khuất
+R("L.push(he);L.sort((a,b)=>a.y-b.y);","L.push(he);if(wide&&B.map.region===0)L.push(...OCC.list(CAM.x,CAM.y));L.sort((a,b)=>a.y-b.y);")
+R("const p=proj(e.x,e.y);if(wide&&(p.y<","if(e.t=='occ'){OCC.cut(g,e,proj);continue}const p=proj(e.x,e.y);if(wide&&(p.y<")
+R('<script src="forest/models.js"></script>','<script src="forest/models.js"></script><script src="luat-thap.js"></script><script src="che-khuat.js"></script>')
+R("<title>","<title>[Claude thử] ")
+for m in miss:print('RIÊNG TRƯỢT',m)
+assert 'kp_slots' not in k
+open(D+'ban-rieng.html','w',encoding='utf-8').write(k)
+# bản kiểm: bắt lỗi + bộ thử của V2
+t=k.replace('<head>',"<head><script>window.ERR=[];addEventListener('error',e=>{if(e.message)ERR.push(e.message+'@'+e.lineno)});addEventListener('unhandledrejection',e=>ERR.push('P:'+(e.reason&&e.reason.message)))</script>",1);assert t!=k
+L_=[(m.start(),m.end()) for m in re.finditer('</script>',t)]
+i=max((e for s,e in L_),default=0)
+m=max(re.finditer(r'<script>(.*?)</script>',t,re.S),key=lambda m:len(m.group(1)));i=m.end(1)
+t=t[:i]+'\n'+open(C+'kiemtra.js',encoding='utf-8').read().replace('const T=RKT()','const T=(CAM.tel||[])')+open(D+'thu-rieng.js',encoding='utf-8').read()+t[i:]
+open(D+'_thu.html','w',encoding='utf-8').write(t)
+m=max(re.findall(r'<script>(.*?)</script>',t,re.S),key=len);open(D+'_thu.js','w',encoding='utf-8').write(m)

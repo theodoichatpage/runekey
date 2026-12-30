@@ -44,3 +44,9 @@ Không sửa tệp nào trong `ChatGPT/Runekey/Realm`, không đăng V7. Đo tr�
 3. **Xem thử, không sửa Realm:** `node realm-luat/phuc-vu.cjs <Realm> 8741`, mở `http://127.0.0.1:8741/?nhanh=1`. Thêm `goc=1` để xem bản chưa có luật.
 4. **Cần ghép sau khi chủ dự án duyệt ảnh:** V7 dựng từ game gốc nên chưa có các sửa của V2 (chọn mục tiêu, không chồng ô, trừ máu lúc vũ khí chạm, luật gõ). 82/87 điểm vá V2 còn khớp chữ, nhưng phần phép chiếu và camera của V2 không dùng cho 3D. Claude sẽ tách phần luật để ghép.
 **Còn thiếu:** nhân vật vẫn vẽ đè lên rào và đèn đứng trước mặt vì lớp hình phẳng nằm trên lớp 3D.
+
+## 2026-12-30 · Claude: bản ghép riêng Tháp canh + luật V2
+- `python realm-luat/ghep.py <Realm>` đọc `thap-v7.html` (không sửa), ghi `realm-luat/ban-rieng.html`. Chạy: `node realm-luat/phuc-vu.cjs <Realm> 8742`, mở `/ban-rieng.html`.
+- Đã ghép: luật gõ, chọn mục tiêu, vật lý theo ô, trừ máu đúng lúc vũ khí chạm, `luat-thap.js`, `che-khuat.js` (rào và đèn phía trước che nhân vật).
+- Đã thử ở zone 3: 4 lớp và boss, không lỗi, không ai đi xuyên vật cản. Chưa thử: các vùng khác, làng, PK, màn hình hẹp.
+- Câu lệnh làm bản đồ cho Codex: `LENH-CODEX-BAN-DO.md`.
