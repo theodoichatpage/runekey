@@ -2425,7 +2425,9 @@ const SKF=.4,KTG=z=>z<5?[5,7,8,9,11][z]:13+(z-5)*1.5;
 const refAtk=(lv,z)=>baseAtk(lv,z)*1.9;
 const unitMin=()=>B.z<5?2:3;
 function unitDone(cl,done){if((B.pw||0)<unitMin()&&!B.ev)return;const n=B.pw;B.pw=0;(B.mq||(B.mq=[])).push({n,cl,done});if(B.mq.length>3){const x=B.mq.shift();B.mq[0].n+=x.n}}
-function flushHit(){if(!B||!B.m||B.ev||B.ko||!B.mq||!B.mq.length||!RDY()||B.freeze>performance.now()&&CAM.uc&&performance.now()<CAM.uc.t+CAM.uc.d)return;const now=performance.now();if(now<(B.nh||0))return;B.nh=now+170;const{n,cl,done}=B.mq.shift(),st=hs(B.act),m=B.m;m.u=(m.u||0)+1;
+// thời điểm vũ khí chạm: cận chiến vung ngắn, phép bay tới mục tiêu
+const IMPACT=c=>c=='berserk'?190:c=='paladin'?170:240;
+function flushHit(){if(!B||!B.m||B.ev||B.ko||!B.mq||!B.mq.length||!RDY()||B.freeze>performance.now()&&CAM.uc&&performance.now()<CAM.uc.t+CAM.uc.d)return;const now=performance.now();if(now<(B.nh||0))return;if(!B.mq[0].at){if(now-(CAM.sw||-9e9)>285&&now-(CAM.cast||-9e9)>(ADUR[CAM.ck]||900)){CAM.sw=now;CAM.swn=(CAM.swn||0)+1}B.mq[0].at=now+IMPACT(S.cls);B.mq[0].m=B.m;return}if(now<B.mq[0].at)return;if(B.mq[0].m!==B.m){B.mq[0].at=0;return}B.nh=now+170;const{n,cl,done}=B.mq.shift(),st=hs(B.act),m=B.m;m.u=(m.u||0)+1;
  const mult=cbMul()*(B.rage?2:1)*(Math.random()*100<4*rk(B.act,'cleave')?2:1),cr=cl&&done||B.sure||Math.random()*100<st.crit;if(cr&&B.sure)B.sure--;const d=Math.round(st.atk*mult*n*(cr?1+st.critx*.4:1)),hh=S.heroes[B.act];
  CAM.bm=cr?2:1;hurtM(d);CAM.bm=0;if(cr){SFX.crit();fx(1,'#ffe066','');if(cl&&done){S.cnt.crits++;qProg('crit')}}
  if(fxHero(B.act,'steal'))hh.hp=Math.min(st.maxhp,hh.hp+d*fxHero(B.act,'steal')/100);if(cr&&rk(B.act,'blood'))hh.hp=Math.min(st.maxhp,hh.hp+st.maxhp*.01*rk(B.act,'blood'));
