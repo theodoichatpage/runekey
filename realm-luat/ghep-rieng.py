@@ -56,3 +56,6 @@ m=max(re.finditer(r'<script>(.*?)</script>',t,re.S),key=lambda m:len(m.group(1))
 t=t[:i]+'\n'+open(C+'kiemtra.js',encoding='utf-8').read().replace('const T=RKT()','const T=(CAM.tel||[])')+open(D+'thu-rieng.js',encoding='utf-8').read()+t[i:]
 open(D+'_thu.html','w',encoding='utf-8').write(t)
 m=max(re.findall(r'<script>(.*?)</script>',t,re.S),key=len);open(D+'_thu.js','w',encoding='utf-8').write(m)
+# cảnh và phần che khuất V9.2 của Codex (đủ 19 cảnh) thay cho bản vừa sinh; muốn cập nhật thì thay tệp trong main92/
+import shutil as _s
+for f in('canh.js','che-khuat.js'):_s.copyfile(D+'main92/'+f,D+f)

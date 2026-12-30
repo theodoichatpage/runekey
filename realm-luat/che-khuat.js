@@ -18,9 +18,109 @@ const OCC=(()=>{let L=null,of=null;const BO=new Set(['tree']);
  function list(E){if(!L||of!==CANH.cur)build();const R=L.filter(o=>E.some(e=>e.y<o.y&&o.y-e.y<6&&Math.abs(e.x-o.x)<o.r+1.3));
   if(Azure.root.visible&&Azure.root.parent){const h=Azure.root.position;if(E.some(e=>e.t!='hero'&&e.y<=h.z&&h.z-e.y<4&&Math.abs(e.x-h.x)<2.2)){A.x=h.x;A.y=h.z;R.push(A)}}return R}
  const m=new THREE.Matrix4(),w=new THREE.Matrix4();
- function ve(g,P,M,W,H){const e=M.elements;for(let i=0;i<P.length;i+=9){const q=[];let ok=1;for(let j=0;j<9;j+=3){const x=P[i+j],y=P[i+j+1],z=P[i+j+2],d=e[3]*x+e[7]*y+e[11]*z+e[15];if(d<.2){ok=0;break}q.push(((e[0]*x+e[4]*y+e[8]*z+e[12])/d+1)*W/2,(1-(e[1]*x+e[5]*y+e[9]*z+e[13])/d)*H/2)}
+ const coords=new Float64Array(6);function ve(g,P,M,W,H){const e=M.elements;for(let i=0;i<P.length;i+=9){const q=coords;let ok=1;for(let j=0;j<9;j+=3){const x=P[i+j],y=P[i+j+1],z=P[i+j+2],d=e[3]*x+e[7]*y+e[11]*z+e[15];if(d<.2){ok=0;break}q[j/3*2]=((e[0]*x+e[4]*y+e[8]*z+e[12])/d+1)*W/2;q[j/3*2+1]=(1-(e[1]*x+e[5]*y+e[9]*z+e[13])/d)*H/2}
    if(!ok)continue;const s=(q[2]-q[0])*(q[5]-q[1])-(q[4]-q[0])*(q[3]-q[1]);if(Math.abs(s)<.05)continue;g.moveTo(q[0],q[1]);if(s<0){g.lineTo(q[4],q[5]);g.lineTo(q[2],q[3])}else{g.lineTo(q[2],q[3]);g.lineTo(q[4],q[5])}g.closePath()}}
- function cut(g,o){const c=CANH.cur.camera,{W,H}=RK.frame;m.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);g.save();g.globalAlpha=1;g.filter='none';g.shadowColor='transparent';g.globalCompositeOperation='destination-out';g.fillStyle='#000';g.beginPath();
-  if(o.ks){Azure.root.updateMatrixWorld();Azure.root.traverse(n=>{if(n.isMesh)ve(g,n.geometry.attributes.position.array,w.multiplyMatrices(m,n.matrixWorld),W,H)})}else ve(g,o.T,m,W,H);
-  g.fill();g.restore()}
- return{list,cut,xoa(){L=null},get L(){return L}}})();
+
+ const cache=new Map();
+ let used=0;
+ const budget=4*1024*1024;
+ function bounds(o){
+  if(o.box)return o.box;
+  const box=new THREE.Box3(),v=new THREE.Vector3();
+  for(let i=0;i<o.T.length;i+=3)box.expandByPoint(v.fromArray(o.T,i));
+  return o.box=box
+ }
+ const tempBox=new THREE.Box3(),eye=new THREE.Vector3();
+// Rasterize the moving knight only, at two samples per axis. Preserve draw order.
+const mask=document.createElement('canvas'),ctx=mask.getContext('2d');
+let image,px,arr=new Float64Array(8192);
+function knight(g,W,H){
+ let count=0,minX=W,minY=H,maxX=0,maxY=0;
+ Azure.root.updateMatrixWorld();
+ Azure.root.traverse(n=>{
+  if(!n.isMesh)return;
+  const positions=n.geometry.attributes.position.array,e=w.multiplyMatrices(m,n.matrixWorld).elements;
+  if(count+positions.length>arr.length){const tmp=new Float64Array((count+positions.length)*2);tmp.set(arr);arr=tmp}
+  for(let i=0;i<positions.length;i+=3){
+   const x=positions[i],y=positions[i+1],z=positions[i+2],d=e[3]*x+e[7]*y+e[11]*z+e[15];
+   const u=W*(1+(e[0]*x+e[4]*y+e[8]*z+e[12])/d),v=H*(1-(e[1]*x+e[5]*y+e[9]*z+e[13])/d);
+   minX=Math.min(minX,u);minY=Math.min(minY,v);maxX=Math.max(maxX,u);maxY=Math.max(maxY,v);
+   arr[count++]=u;arr[count++]=v
+  }
+ });
+ if(!count)return;
+ const left=Math.floor(minX/2)*2-2,top=Math.floor(minY/2)*2-2;
+ const width=Math.ceil((maxX-left)/2)*2+2,height=Math.ceil((maxY-top)/2)*2+2;
+ if(!(width>0&&height>0&&width<=1536&&height<=1536)){
+   g.beginPath();Azure.root.traverse(n=>{if(n.isMesh)ve(g,n.geometry.attributes.position.array,w.multiplyMatrices(m,n.matrixWorld),W,H)});g.fill();return
+ }
+ if(!image||width>mask.width||height>mask.height){
+  mask.width=Math.max(mask.width,Math.ceil(width/64)*64);
+  mask.height=Math.max(mask.height,Math.ceil(height/64)*64);
+  image=ctx.createImageData(mask.width,mask.height);px=new Uint32Array(image.data.buffer)
+ }
+ px.fill(0);
+ const stride=mask.width;
+ for(let i=0;i<count;i+=6){
+  let a=arr[i],b=arr[i+1],c=arr[i+2],d=arr[i+3],f=arr[i+4],h=arr[i+5],u;
+  if(b>d){u=a;a=c;c=u;u=b;b=d;d=u}
+  if(d>h){u=f;f=c;c=u;u=h;h=d;d=u}
+  if(b>d){u=a;a=c;c=u;u=b;b=d;d=u}
+  const end=Math.ceil(h-.5),slope=(f-a)/(h-b);
+  for(let y=Math.ceil(b-.5);y<end;y++){
+   const m=y+.5,x1=a+(m-b)*slope,x2=m<d?a+(m-b)*(c-a)/(d-b):c+(m-d)*(f-c)/(h-d);
+   const row=(y-top)*stride-left;
+   const l=row+Math.ceil(Math.min(x1,x2)-.5),r=row+Math.ceil(Math.max(x1,x2)-.5);
+   if(r>l)px.fill(0xff000000,l,r)
+  }
+ }
+ ctx.putImageData(image,0,0,0,0,width,height);
+ g.imageSmoothingEnabled=true;
+ g.drawImage(mask,0,0,width,height,left*.5,top*.5,width*.5,height*.5)
+}
+
+ function cut(g,o){
+  const c=CANH.cur.camera,{W,H}=RK.frame;
+  m.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);
+  let dst,X,Y,ww,hh,hit,stamp;
+  if(!o.ks&&bounds(o).distanceToPoint(eye.setFromMatrixPosition(c.matrixWorld))>0){
+   const b=bounds(o),e=m.elements;
+   const near=e[15]+e[3]*(e[3]<0?b.max.x:b.min.x)+e[7]*(e[7]<0?b.max.y:b.min.y)+e[11]*(e[11]<0?b.max.z:b.min.z);
+   const box=tempBox.copy(b).applyMatrix4(m);
+   if(near>.2&&(box.max.z< -1||box.min.z>1))return;
+   if(near>.2&&box.min.z>=-1){
+    X=Math.max(0,Math.floor((box.min.x+1)*W*.5)-2);
+    Y=Math.max(0,Math.floor((1-box.max.y)*H*.5)-2);
+    ww=Math.min(W,Math.ceil((box.max.x+1)*W*.5)+2)-X;
+    hh=Math.min(H,Math.ceil((1-box.min.y)*H*.5)+2)-Y;
+    if(ww<=0||hh<=0)return;
+    const t=g.getTransform();
+    if(t.isIdentity&&ww*hh<budget/2){
+     stamp=W+','+H+','+m.elements.map(n=>Math.round(n*1e7)).join(',');
+     hit=cache.get(o);
+     if(hit&&stamp===hit.key){
+      cache.delete(o);cache.set(o,hit);dst=hit.canvas;X=hit.x;Y=hit.y
+     }else if(o.last===stamp){
+      if(hit){used-=hit.area;cache.delete(o)}
+      while(used+ww*hh>budget&&cache.size){
+       const first=cache.keys().next().value;used-=cache.get(first).area;cache.delete(first)
+      }
+      dst=document.createElement('canvas');dst.width=ww;dst.height=hh;
+      const ctx=dst.getContext('2d');ctx.translate(-X,-Y);ctx.beginPath();ve(ctx,o.T,m,W,H);ctx.fill();
+      cache.set(o,{canvas:dst,key:stamp,x:X,y:Y,area:ww*hh});used+=ww*hh
+     }
+     o.last=stamp
+    }
+   }
+  }
+  g.save();g.globalAlpha=1;g.filter='none';g.shadowColor='transparent';g.globalCompositeOperation='destination-out';g.fillStyle='#000';
+  if(o.ks)knight(g,W,H);else if(dst)g.drawImage(dst,X,Y);
+  else{
+   g.beginPath();
+   if(o.ks){Azure.root.updateMatrixWorld();Azure.root.traverse(n=>{if(n.isMesh)ve(g,n.geometry.attributes.position.array,w.multiplyMatrices(m,n.matrixWorld),W,H)})}
+   else {ve(g,o.T,m,W,H)}
+   g.fill()
+  }
+  g.restore()
+ }
+ return{list,cut,xoa(){cache.clear();used=0;L=null},get L(){return L}}})();
