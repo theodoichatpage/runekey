@@ -21,12 +21,15 @@ k=k.replace('V.px=18;V.py=20','V.px=18;V.py=38').replace('let V={px:18,py:20','l
 thay('<title>','<title>[Thử] ')
 k=k.replace('<head>',"<head><base href=\"../choi/\"><script>window.ERR=[];addEventListener('error',e=>e.message&&ERR.push(e.message+'@'+e.filename+':'+e.lineno));addEventListener('unhandledrejection',e=>ERR.push('P:'+(e.reason&&e.reason.message)))</script>",1)
 m=re.findall(r'<script src="noi-canh\.js[^"]*"></script>',k);assert len(m)==1
-thay(m[0],m[0]+''.join(nap(f) for f in ['thanh-moi.js','thanh-glb.js','tuyen-rieng.js'] if os.path.exists(os.path.join(D,f))))
+# Tháp canh (vùng 3) có cảnh riêng; khi dùng bộ Blender thì đi chung đường với các vùng khác
+nc=doc(os.path.join(G,'choi','noi-canh.js'));assert nc.count('=z===3?')==3;nc=nc.replace('=z===3?','=z===3&&!window.ATLAS18?')
+open(os.path.join(O,'noi-canh.js'),'w',encoding='utf-8',newline='\n').write(nc)
+thay(m[0],'<script src="../thu/noi-canh.js?v=%s"></script>'%hashlib.md5(nc.encode()).hexdigest()[:8]+''.join(nap(f) for f in ['atlas18.js','thanh-moi.js','thanh-glb.js','vung-glb.js']))
 i=k.rindex('</script>')+9;k=k[:i]+nap('thu-lv60.js')+k[i:]
 open(os.path.join(O,'game.html'),'w',encoding='utf-8',newline='\n').write(k)
 open(os.path.join(O,'index.html'),'w',encoding='utf-8',newline='\n').write('''<!doctype html><html lang="vi"><meta charset="utf-8"><title>Runekey · bản thử Lv60</title>
 <style>body{margin:0;background:#0c1a22;color:#ffe2a8;font:15px "Segoe UI",sans-serif}header{height:48px;display:flex;align-items:center;justify-content:center;gap:12px}select{font:inherit;background:#15394a;color:#fff;border:1px solid #4d7a88;border-radius:6px;padding:5px 8px}main{height:calc(100dvh - 48px);display:grid;place-items:center}iframe{border:0;width:min(100vw,calc((100dvh - 48px)*16/9));aspect-ratio:16/9}</style>
-<header><b>RUNEKEY</b> bản thử Lv60 <select id="v" aria-label="Vùng"><option value="-1">Thành Bình Minh</option></select><select id="c" aria-label="Cảnh thành"><option value="">Thành: V2</option><option value="dawn">Thành: Dawn.glb (Blender, chưa duyệt)</option></select><select id="l" aria-label="Lớp nhân vật"><option value="paladin">Thánh kỵ sĩ</option><option value="berserk">Cuồng chiến</option><option value="mage">Pháp sư</option><option value="sage">Hiền giả</option></select></header>
+<header><b>RUNEKEY</b> bản thử Lv60 <select id="v" aria-label="Vùng"><option value="-1">Thành Bình Minh</option></select><select id="c" aria-label="Bộ cảnh"><option value="">Cảnh: V2 + vùng cũ</option><option value="dawn">Cảnh: Blender (thành + 18 vùng, chưa duyệt)</option></select><select id="l" aria-label="Lớp nhân vật"><option value="paladin">Thánh kỵ sĩ</option><option value="berserk">Cuồng chiến</option><option value="mage">Pháp sư</option><option value="sage">Hiền giả</option></select></header>
 <main><iframe id="g" title="Runekey"></iframe></main>
 <script>const g=document.getElementById('g'),v=document.getElementById('v'),l=document.getElementById('l'),c=document.getElementById('c');c.value=new URLSearchParams(location.search).get('canh')==='dawn'?'dawn':'';const mo=()=>{g.src='game.html?z='+v.value+'&lop='+l.value+(c.value?'&canh='+c.value:'')};c.onchange=()=>{history.replaceState(0,'',c.value?'?canh='+c.value:'?');mo()};g.onload=()=>{if(v.length<2)g.contentWindow.VUNG_THU.forEach((n,i)=>v.add(new Option((i+1)+' · '+n,i)));g.focus()};v.onchange=l.onchange=()=>{g.contentWindow.travel(+v.value,l.value);g.focus()};mo()</script></html>
 ''')

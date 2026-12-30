@@ -104,3 +104,13 @@ V1 không được duyệt. V2 đang chờ Codex và chủ dự án xem.
 - Ảnh: `anh/ban-do-rieng/dawn-spawn.png`, `dawn-thang-1.png`, `dawn-thang-2.png`, `dawn-cau.png`.
 - Đo trên GT 730, 1280x720: khoảng 46 hình/giây khi đi (V2: 60).
 - Góp ý hình cho Codex: chưa có vòm nối hai tháp cổng; lan can cầu là các khối rời; cột đèn (6.9,1) che nhân vật khi lên cầu; bậc thang ít tương phản.
+
+## 2026-12-30 (22:50) · Claude: nạp Atlas18 (18 vùng Blender của Codex) vào bản thử, CHƯA duyệt mỹ thuật
+- Xem: http://127.0.0.1:8765/thu/?canh=dawn rồi chọn vùng. Bộ cũ và V2 vẫn mặc định ở http://127.0.0.1:8765/thu/. `main` và `choi/` không đổi.
+- Codex xuất bản mới thì chạy: `python -I realm-luat/nap-atlas.py <Atlas18>` rồi `python realm-luat/dung-thu.py`. Đường, boss, vật cản, mặt nước, bản đồ nhỏ tự lấy từ `atlas.json` và GLB, không phải sửa tay.
+- Mã: `realm-luat/vung-glb.js`, `nap-atlas.py`, `atlas18.js` (tệp sinh ra).
+- 18 tệp GLB (43 MB) nằm ở `thu/Atlas18/` trên máy này, KHÔNG đưa vào Git vì nặng và còn đổi. Máy khác phải chạy lệnh nạp ở trên.
+- `Dawn.glb` của thành vẫn là bản 21:49, Codex chưa xuất lại.
+- Đã thử cả 18 vùng: 0 lỗi, có đường tới boss, quái và rương đứng trên đường, lưới trùng `atlas.json`, khoảng 60 hình/giây khi đứng yên (GT 730, 1280x720).
+- Ảnh: `anh/ban-do-rieng/atlas18-diem-vao.png`, `atlas18-boss.png`.
+- Góp ý hình cho Codex: mép đường răng cưa vuông; nhà ở Cổng làng là khối trơn, không cửa; núi xa dựng đứng thành một mảng; các tháp ở Lâu Đài Bóng Tối giống nhau, chưa có hào và cầu rút.
