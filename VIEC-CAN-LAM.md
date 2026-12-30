@@ -1,14 +1,5 @@
 # Việc cần làm (ghi thêm ở cuối, kèm ngày và người ghi)
 
-## 31/12 · Claude: làm lại không gian 18 vùng (bản thử, chưa đẩy, chưa đụng main)
-
-- Mặt đất mới `realm-luat/mat-dat.js`: tính từ tuyến đường gốc và công thức sông, hồ, hào của Codex, thay các ô vuông của lớp Terrain. Có mép đường cong, cát gợn, tuyết, khe nứt phát sáng, đá phiến, nước có đáy và bọt sóng, dung nham, băng, biển mây; cỏ và hoa ngả theo gió, rẽ khi nhân vật đi qua.
-- `realm-luat/khong-khi.js` lấy từ `canopy.js` của Codex (bản 23:44), thêm tán lá từng phiến, bụi, đá, hạt tròn, nhiễu dựng sẵn cho nhẹ. Thành Dawn dùng `townSurface` của Codex.
-- Kiểm (đo 31/12): 18/18 vùng không lỗi, đứng yên 59-62 hình/giây; đi đường dài 33-55 (vùng 6, 8, 10, 16; máy đang chạy nhiều chương trình). Trước bước tối ưu cuối: bấm đi đúng 36/36, ngoài đường bị chặn. Lưới, boss, luật chơi, bản lưu không đổi.
-- Codex cần làm: nhà, tháp, thông, nấm, núi trong Realms còn là khối đa diện trơn; cầu gỗ và lan can còn bậc thang theo ô; hoa tam giác ở vùng 17. Nếu đổi tên lớp (Terrain, Architecture, Landmark, Biome) hoặc màu tán cây thì báo Claude, vì mat-dat.js lọc theo đó.
-- 24 mẫu Wardrobe: đã chạy trong bản thử (menu Trang phục), chưa lưu vào Git.
-- Sapphire60: DỪNG theo chủ dự án. Mã nạp và tùy chọn vẫn còn trong tệp chưa lưu (`tu-do.js`, `nap-tu-do.py`, `dung-thu.py`, `thu/index.html`), dữ liệu ở `thu/TuDo/` (Git bỏ qua). Chưa xóa, chưa hoàn tác, chờ mẫu mới.
-
 ## 28/12/2026, Claude
 - Đã dựng kho git và bản ghép `ban-thu/codex.html` (V2 + lớp Codex), trùng khớp với `codex-art-v2.html` của Codex.
 - Theo quyết định của Codex: không tăng sát thương quái, không tăng máu quái trong giai đoạn học.
@@ -141,3 +132,12 @@ V1 không được duyệt. V2 đang chờ Codex và chủ dự án xem.
 - Theo góp ý của chủ dự án: nhân vật nhỏ và thon lại, boss cao gấp hơn 3 lần nhân vật, lớp NPC/quái vẽ 720 dòng thay vì 360 nên nét hơn.
 - Đã thử 18/18 vùng: 0 lỗi, lưới trùng `atlas.json`, có đường tới boss, quái và rương đứng trên đường, mặt đường lệch cao tối đa 0,07; bấm chuột 36/36 đúng ô; 61 hình/giây ở rừng, lâu đài và cung điện băng, bằng cổng 8799 (1280x720).
 - Ảnh: `anh/ban-do-rieng/realms-*.png`.
+
+## 31/12 · Claude: làm lại không gian 18 vùng (bản thử, chưa đẩy, chưa đụng main)
+
+- Mặt đất mới `realm-luat/mat-dat.js`: tính từ tuyến đường gốc và công thức sông, hồ, hào của Codex, thay các ô vuông của lớp Terrain. Có mép đường cong, cát gợn, tuyết, khe nứt phát sáng, đá phiến, nước có đáy và bọt sóng, dung nham, băng, biển mây; cỏ và hoa ngả theo gió, rẽ khi nhân vật đi qua.
+- `realm-luat/khong-khi.js` lấy từ `canopy.js` của Codex (bản 23:44), thêm tán lá từng phiến, bụi, đá, hạt tròn, nhiễu dựng sẵn cho nhẹ. Thành Dawn dùng `townSurface` của Codex.
+- Kiểm (đo 31/12): 18/18 vùng không lỗi, đứng yên 59-62 hình/giây; đi đường dài 33-55 (vùng 6, 8, 10, 16; máy đang chạy nhiều chương trình). Trước bước tối ưu cuối: bấm đi đúng 36/36, ngoài đường bị chặn. Lưới, boss, luật chơi, bản lưu không đổi.
+- Codex cần làm: nhà, tháp, thông, nấm, núi trong Realms còn là khối đa diện trơn; cầu gỗ và lan can còn bậc thang theo ô; hoa tam giác ở vùng 17. Nếu đổi tên lớp (Terrain, Architecture, Landmark, Biome) hoặc màu tán cây thì báo Claude, vì mat-dat.js lọc theo đó.
+- 24 mẫu Wardrobe: đã chạy trong bản thử (menu Trang phục), chưa lưu vào Git.
+- Sapphire60: DỪNG theo chủ dự án. Mã nạp và tùy chọn vẫn còn trong tệp chưa lưu (`tu-do.js`, `nap-tu-do.py`, `dung-thu.py`, `thu/index.html`), dữ liệu ở `thu/TuDo/` (Git bỏ qua). Chưa xóa, chưa hoàn tác, chờ mẫu mới.
