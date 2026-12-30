@@ -2,7 +2,7 @@
 
 Người dùng yêu cầu làm lại hình ảnh TẤT CẢ bản đồ, bắt đầu từ thành ban đầu, rồi các bản đồ cấp thấp, lên dần tới cấp cao. Codex phụ trách cảnh và duyệt thẩm mỹ, Gemini vẽ hình, Claude lập trình.
 
-## Thứ tự, làm xong bản nào mới sang bản kế
+## Thứ tự, làm liên tục hàng loạt
 | Đợt | Bản đồ (zone) | Cấp | Cảnh phải có |
 |---|---|---|---|
 | 1 | Thành ban đầu (làng) | - | Quảng trường, giếng, tiệm vũ khí của Martha, lò rèn lửa cháy, quán trọ, nhà thầy dạy gõ, cổng ra bản đồ. Nhà thẳng hàng, không xô lệch |
@@ -44,4 +44,4 @@ Người dùng yêu cầu làm lại hình ảnh TẤT CẢ bản đồ, bắt �
 - Claude không sửa thư mục `Realm`; bản ghép luật nằm riêng ở `runekey-claude/realm-luat`.
 
 ## Bắt đầu
-Làm xong việc ban ngày của Tháp canh đang dở, rồi sang đợt 1, chỉ thành ban đầu. Xong thì đưa ảnh cho người dùng xem, được duyệt mới sang đợt 2.
+Làm xong việc ban ngày của Tháp canh đang dở, rồi sang đợt 1, chỉ thành ban đầu. Xong mỗi đợt thì đưa ảnh cho người dùng xem và làm tiếp đợt sau luôn, không dừng chờ; người dùng góp ý chỗ nào thì quay lại sửa chỗ đó.
