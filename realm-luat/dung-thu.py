@@ -25,7 +25,7 @@ m=re.findall(r'<script src="noi-canh\.js[^"]*"></script>',k);assert len(m)==1
 nc=doc(os.path.join(G,'choi','noi-canh.js'));assert nc.count('=z===3?')==3;nc=nc.replace('=z===3?','=z===3&&!window.ATLAS18?')
 open(os.path.join(O,'noi-canh.js'),'w',encoding='utf-8',newline='\n').write(nc)
 thay(m[0],'<script src="../thu/noi-canh.js?v=%s"></script>'%hashlib.md5(nc.encode()).hexdigest()[:8]+''.join(nap(f) for f in ['atlas18.js','thanh-moi.js','thanh-glb.js','vung-glb.js']))
-i=k.rindex('</script>')+9;k=k[:i]+nap('thu-lv60.js')+k[i:]
+i=k.rindex('</script>')+9;k=k[:i]+nap('hiep-si.js')+nap('thu-lv60.js')+k[i:]
 open(os.path.join(O,'game.html'),'w',encoding='utf-8',newline='\n').write(k)
 open(os.path.join(O,'index.html'),'w',encoding='utf-8',newline='\n').write('''<!doctype html><html lang="vi"><meta charset="utf-8"><title>Runekey · bản thử Lv60</title>
 <style>body{margin:0;background:#0c1a22;color:#ffe2a8;font:15px "Segoe UI",sans-serif}header{height:48px;display:flex;align-items:center;justify-content:center;gap:12px}select{font:inherit;background:#15394a;color:#fff;border:1px solid #4d7a88;border-radius:6px;padding:5px 8px}main{height:calc(100dvh - 48px);display:grid;place-items:center}iframe{border:0;width:min(100vw,calc((100dvh - 48px)*16/9));aspect-ratio:16/9}</style>

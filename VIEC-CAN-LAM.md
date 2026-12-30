@@ -114,3 +114,12 @@ V1 không được duyệt. V2 đang chờ Codex và chủ dự án xem.
 - Đã thử cả 18 vùng: 0 lỗi, có đường tới boss, quái và rương đứng trên đường, lưới trùng `atlas.json`, khoảng 60 hình/giây khi đứng yên (GT 730, 1280x720).
 - Ảnh: `anh/ban-do-rieng/atlas18-diem-vao.png`, `atlas18-boss.png`.
 - Góp ý hình cho Codex: mép đường răng cưa vuông; nhà ở Cổng làng là khối trơn, không cửa; núi xa dựng đứng thành một mảng; các tháp ở Lâu Đài Bóng Tối giống nhau, chưa có hào và cầu rút.
+
+## [Claude] Thánh kỵ sĩ: chuyển động và hiệu ứng đánh (bản thử, chờ duyệt)
+
+- Tệp `realm-luat/hiep-si.js`, chỉ nạp trong `thu/`. Thêm `&fx=cu` vào link để xem lại bản cũ. Không đổi sát thương hay luật.
+- Chuyển động: người chúi theo tốc độ, nghiêng khi rẽ, nhún theo bước, bụi chân; áo choàng 9 hàng vải đuổi nhau nên bay trễ nhịp; chém có lấy đà, xoay hông, thu về.
+- Hiệu ứng theo video Gunslinger: vệt chém lửa, tia lửa, đất nứt, số xếp chồng kèm dòng tổng, giọt sáng bay về người khi hạ quái, tối màn hình ở chiêu cuối.
+- Đã thử: 0 lỗi ở vùng 0, 3, 5, 9, 13, 17, hai bản thành, chiêu cuối; cuồng chiến và pháp sư không bị ảnh hưởng. Phần mới nặng thêm khoảng 1 ms mỗi khung.
+- Chưa làm: ba lớp còn lại (chờ duyệt Thánh kỵ sĩ), trang phục mới (Codex thiết kế).
+- Ảnh: `anh/ban-do-rieng/hiep-si-danh.png`, `hiep-si-di.png`.
