@@ -13,17 +13,17 @@ const VUNG=(()=>{if(!DAWN||!window.ATLAS18)return null;
  // độ dốc gốc của mô hình được trải phẳng để mặt đường luôn ở y=0 (công thức của Codex)
  const doc=(i,x,z)=>i===3?Math.max(0,10-.36*Math.hypot(x-43,z-24)):i===11?Math.min(10,Math.max(0,(40-z)*.32)):i===17?Math.max(0,9-.265*Math.hypot(x-45,z-24)):i===1||i===5||i===16?Math.max(0,x-10)*.055:0;
  function dung(C,a){C.vung=new T.Group();C.scene.add(C.vung);
-  DAWN.napGLB('../thu/Atlas18/'+a.file).then(L=>{if(CANH.cur!==C)return;
+  DAWN.napGLB('../thu/Atlas18/'+a.file).then(async L=>{while(CANH.cur===C&&!C.vDon)await new Promise(r=>setTimeout(r,16));if(CANH.cur!==C)return;// chờ khung đầu dựng xong nền và sương
    const nen=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),vat=nen.clone();fadeCover(vat,H);// chỉ tan phần che nhân vật
-   L.forEach(p=>{const v=p.pos;for(let j=0;j<v.count;j++){const x=v.getX(j),z=v.getZ(j);v.setXYZ(j,x*2,(v.getY(j)-doc(a.z,x,z))*1.45,z*2)}
+   MATDAT.doc=doc;MATDAT.loc(a,L);C.tan=MATDAT.tan(a,L);L.forEach(p=>{const v=p.pos;for(let j=0;j<v.count;j++){const x=v.getX(j),z=v.getZ(j);v.setXYZ(j,x*2,(v.getY(j)-doc(a.z,x,z))*1.45,z*2)}
     const g=new T.BufferGeometry();g.setAttribute('position',v);g.setAttribute('normal',p.nor);g.setAttribute('color',p.col);g.setIndex(p.idx);const m=new T.Mesh(g,p.ten.includes('Terrain')?nen:vat);m.name=p.ten;m.castShadow=!p.ten.includes('Terrain');m.receiveShadow=true;C.vung.add(m)});
    // nền kéo dài tới chân trời để không lộ mép bản đồ; vùng trên trời thì để trống
-   if(a.z!==13&&a.z!==16){const uot=HO.has(a.z),m=new T.Mesh(new T.PlaneGeometry(640,520),new T.MeshLambertMaterial({color:'#'+a.mau[uot?2:0]}));m.rotation.x=-Math.PI/2;m.position.set(90,uot?-.8:-.2,50);m.receiveShadow=true;C.vung.add(m)}
-   dress(C,a,T,H);C.vungXong=1}).catch(e=>ERR.push('GLB '+a.file+': '+e.message))}
+   if(a.z!==13&&a.z!==16){const uot=HO.has(a.z),m=new T.Mesh(new T.PlaneGeometry(640,520),new T.MeshLambertMaterial({color:'#'+a.mau[uot?2:0]}));m.rotation.x=-Math.PI/2;m.position.set(90,uot?-1.7:-1.4,50);m.receiveShadow=true;C.vung.add(m)}
+   MATDAT.dung(C,a,H);dress(C,a,T,H);C.vungXong=1}).catch(e=>ERR.push('GLB '+a.file+': '+e.message))}
  const use=CANH.use;CANH.use=z=>{use(z);const a=la();if(a&&!CANH.cur.vung)dung(CANH.cur,a)};
  const paint=TOWER.paint;TOWER.paint=(...q)=>{const a=la();if(!a)return paint(...q);const C=CANH.cur,[,W,Hh]=q;
   if(!C.vMay){C.vMay=1;const m=C.camera,cu=m.updateMatrixWorld;m.updateMatrixWorld=function(f){this.position.set(CAM.x,11.8,CAM.y+10.2);this.rotation.x=-.765;return cu.call(this,f)}}
-  H.value.set(CAM.hx,CAM.hy);C.drift?.();paint(...q);
+  H.value.set(CAM.hx,CAM.hy);C.drift?.();C.matTick?.();paint(...q);
   if(!C.vDon){C.vDon=1;const toi=!!NEN[a.z];// bỏ cảnh cũ, giữ đèn, dấu đích và nhân vật
    for(const o of [...C.scene.children])if(o!==C.vung&&o!==C.mark&&o!==Azure.root&&!o.isLight&&!o.isCamera&&(o.isMesh||o.isGroup||o.isPoints||o.isSprite||o.isLine))C.scene.remove(o);
    C.scene.background=new T.Color('#'+(NEN[a.z]||'a4cdec'));C.scene.fog=new T.Fog(C.scene.background,26,39);
