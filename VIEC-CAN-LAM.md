@@ -99,3 +99,10 @@ Gửi Codex:
 - Chỉ hiện khi mặc đồ mặc định; đồ khác vẫn dùng hình cũ. Việc sau: các bậc trang bị.
 - Rừng, Chrome GPU 1280x720: 2D 53,7–55,7 FPS, 3D 53,7–55,2 FPS; trần của máy khoảng 55,6.
 - `main92/` là nguồn cảnh của Codex (nay là V9.4, bộ Main94) cho `dong-goi.py`; muốn cập nhật thì thay tệp trong đó.
+
+## 30/12: bậc trang bị cho nhân vật 2D (Claude, bản riêng, chưa vào choi/)
+- 4 lớp x 3 bậc, 16 dáng mỗi bậc, ảnh Gemini vẽ lại theo phong cách mới. Tệp: `realm-luat/xoay/<lớp>_b0|b1|b2` + `2d.webp/json`, bảng gốc `bang-*-b*-di|danh.png`, cắt bằng `cat.py <lớp> <bậc>`.
+- Chọn bậc: áo cùng bộ + ít nhất 1 món khác = bậc giữa; từ 4 món cùng bộ của các bộ cao = bậc thần; còn lại là đồ khởi đầu. Màu nhấn đổi theo bộ, cánh và sáng vũ khí vẽ thành lớp riêng.
+- Chỉ đổi hiển thị. Thử: 4 lớp đánh gõ thật, đi trong thành, không lỗi. Chưa đo FPS với bậc mới.
+- Còn: ảnh đại diện, hình trong ô Nhân vật và màn chọn, áo lẻ dưới 2 món cùng bộ chưa đổi dáng áo.
+- Main94 đã ghép ở commit d9bc3e7.
