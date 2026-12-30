@@ -106,3 +106,4 @@ Gửi Codex:
 - Chỉ đổi hiển thị. Thử: 4 lớp đánh gõ thật, đi trong thành, không lỗi. Chưa đo FPS với bậc mới.
 - Còn: ảnh đại diện, hình trong ô Nhân vật và màn chọn, áo lẻ dưới 2 món cùng bộ chưa đổi dáng áo.
 - Main94 đã ghép ở commit d9bc3e7.
+- V9.5 (Main95: canh.js 52672ee4, che-khuat.js cf68b653) đã vào `realm-luat/main92` và `choi/`, chỉ đổi hiển thị. Claude chưa chạy thử 19 cảnh trên bản ghép vì Codex đang đo FPS.

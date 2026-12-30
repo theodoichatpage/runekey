@@ -757,10 +757,16 @@ if(edge<1.27){
  const seen=new Set();
  scene.traverse(node=>{
    const m=node.material;
-   if(!m||seen.has(m)||!node.isMesh||m.transparent)return;
+   if(!m||!node.isMesh||m.transparent)return;
+   if(node!==land&&!layers.includes(node)&&!node.userData.foreground93&&!node.isInstancedMesh&&node!==mark&&!trees.includes(node.parent))node.renderOrder=8;
+   if(seen.has(m))return;
    seen.add(m);
    const prior=m.onBeforeCompile,key=m.customProgramCacheKey();
    const guard=node!==land&&!layers.includes(node)&&!node.userData.foreground93&&!node.isInstancedMesh&&node!==mark&&!trees.includes(node.parent);
+   if(guard){
+    m.blending=T.CustomBlending;m.blendSrc=T.SrcAlphaFactor;m.blendDst=T.OneMinusSrcAlphaFactor;
+    m.blendSrcAlpha=T.One;m.blendDstAlpha=T.OneMinusSrcAlphaFactor;
+   }
    m.customProgramCacheKey=()=>key+(guard?'-pixel-clear93':'-pixel-day');
    m.onBeforeCompile=function(shader,engine){
      prior.call(this,shader,engine);
@@ -768,15 +774,17 @@ if(edge<1.27){
       shader.uniforms.clearHero93=guard93;
       shader.vertexShader='varying vec3 clearPoint93;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nclearPoint93=(modelMatrix*vec4(transformed,1.)).xyz;');
       shader.fragmentShader='varying vec3 clearPoint93;uniform vec3 clearHero93;\n'+shader.fragmentShader.replace('void main() {','void main() {\n'+`
+        float visibility95=1.;
         float f93=(clearPoint93.z-clearHero93.z)/max(.5,cameraPosition.z-clearHero93.z);
         if(f93>0. && f93<1.){
           vec2 relative93=(clearPoint93.xy-mix(clearHero93.xy,cameraPosition.xy,f93))/max(.001,1.-f93);
           relative93.y-=clamp(relative93.y,.08,1.96);
-          float rim93=smoothstep(.91,1.48,length(relative93));
-          if(rim93<=fract(dot(floor(gl_FragCoord.xy),vec2(.75487767,.56984029))))discard;
+          visibility95=smoothstep(.67,1.75,length(relative93));
+          if(visibility95<.001)discard;
         }
       `+ '\n');
      }
+     if(guard)shader.fragmentShader=shader.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\n gl_FragColor.a*=visibility95;');
      shader.fragmentShader=shader.fragmentShader.replace('#include <dithering_fragment>',`
        #include <dithering_fragment>
        vec3 dayColor=clamp((gl_FragColor.rgb-.39)*1.12+.39,0.,1.);
@@ -888,8 +896,16 @@ function paint(g,W,H,sc,now,dt){
    const dz=Math.max(0,a.z-hz),u=Math.min(1,dz/Math.max(.5,camera.position.z-hz));
    const x=hx+(camera.position.x-hx)*u;
    const margin=Math.max(a.x-x,x-b.x,hz+.12-b.z,a.z-camera.position.z,hy+.16+(camera.position.y-hy-.16)*u-b.y);
-   const alpha=.018+.982*T.MathUtils.smoothstep(margin,.85,1.85);
-   if(mesh.userData.attachments)for(const child of mesh.userData.attachments)child.visible=alpha>.55;
+   const target=.018+.982*T.MathUtils.smoothstep(margin,1.02,2.1);
+   const old=mesh.material.opacity;
+   const alpha=lastDraw<0||Math.abs(target-old)<.002?target:target+(old-target)*Math.exp(-dt*(target<old?32:15));
+   if(mesh.userData.attachments)for(const child of mesh.userData.attachments){
+    if(!child.material)continue;
+    const mat=child.material;
+    if(child.userData.base95===undefined){child.userData.base95=mat.opacity;child.userData.blend95=mat.transparent;child.userData.depth95=mat.depthWrite}
+    mat.opacity=child.userData.base95*alpha;mat.transparent=child.userData.blend95||alpha<1;
+    mat.depthWrite=child.userData.depth95&&alpha===1
+   }
    mesh.material.opacity=alpha;mesh.material.transparent=alpha<1;mesh.material.depthWrite=alpha>=1
   }
  }
@@ -909,8 +925,23 @@ function paint(g,W,H,sc,now,dt){
   const alpha=Math.min(1,Math.max(0,(3.9-dz)/2.3),Math.max(0,Math.max(edge-1.4,-dz)*.78));
   tr.visible=alpha>.08&&dz>(Z===7?-30:-35)&&edge<Math.min(29,(Z===7?12:19)-.74*dz)&&dz<7;
   if(tr.visible)tr.rotation.z=.012*sin(clock.value*1.72+tr.position.x*.61+tr.position.z*.87);
-  if(tr.isGroup){tr.visible=tr.visible&&alpha>.5;
-  if(tr.visible)for(const part of tr.children)part.castShadow=dz>-16&&edge<17;
+  if(tr.isGroup){
+   const target=tr.visible?T.MathUtils.smoothstep(alpha,.08,1):0;
+   const prev=tr.userData.fade95??target;
+   const a=tr.userData.fade95=Math.abs(target-prev)<.004?target:target+(prev-target)*Math.exp(-dt*(target<prev?32:15));
+   tr.visible=a>.004;
+   if(tr.userData.draw9){
+    if(tr.visible&&a<1){if(!tr.parent)scene.add(tr)}
+    else if(tr.parent===scene)scene.remove(tr)
+   }
+   if(tr.visible)for(const part of tr.children){
+    part.castShadow=dz>-16&&edge<17;
+    if(a<1&&!part.userData.own95){
+     const m=part.material,n=m.clone();n.onBeforeCompile=m.onBeforeCompile;n.customProgramCacheKey=m.customProgramCacheKey;
+     n.forceSinglePass=true;part.userData.own95=true;part.material=n
+    }
+    if(part.userData.own95){part.material.opacity=a;part.material.transparent=a<1;part.material.depthWrite=a===1}
+   }
   continue}
   tr.castShadow=alpha>.48&&dz>-24;tr.material.transparent=alpha<1;tr.material.opacity=alpha;tr.material.depthWrite=alpha>.94
  }
@@ -921,7 +952,7 @@ function paint(g,W,H,sc,now,dt){
   for(const batch of groups9.values())batch.count=0;
   // Near trunks and leaves write depth before the distant canopy.
   if(!sorted93){sorted93=trees.slice().sort((a,b)=>b.position.z-a.position.z)}
-  for(const tree of sorted93)if(tree.visible){
+  for(const tree of sorted93)if(tree.visible&&tree.userData.fade95===1){
     tree.updateMatrix();
      if(!refresh){
       let box=tree.userData.box93;
@@ -1007,7 +1038,7 @@ function shade(g,x,z,now,img,X,Y,w,h,flip){
  g.filter=lightAtFoot<.48?'brightness(.78) saturate(.86)':'sepia(.24) saturate(1.13) brightness(1.03)';
  g.shadowColor='transparent';g.shadowBlur=0;
 }
-return {paint,click,shade,fieldBlocked,contact,detach(){renderer?.domElement.remove()},scene,camera,height,trees,layers,get land(){return land},get mark(){return mark}}
+return {paint,click,shade,fieldBlocked,contact,detach(){for(const tr of trees)if(!tr.parent)for(const p of tr.children)if(p.userData.own95)p.material.dispose();renderer?.domElement.remove()},scene,camera,height,trees,layers,get land(){return land},get mark(){return mark}}
 })();
 
 
@@ -1542,10 +1573,16 @@ function init(){
  const seen=new Set();
  scene.traverse(node=>{
    const m=node.material;
-   if(!m||seen.has(m)||!node.isMesh||m.transparent)return;
+   if(!m||!node.isMesh||m.transparent)return;
+   if(node!==land&&!layers.includes(node)&&!node.userData.foreground93&&!node.isInstancedMesh&&node!==mark&&!trees.includes(node.parent))node.renderOrder=8;
+   if(seen.has(m))return;
    seen.add(m);
    const prior=m.onBeforeCompile,key=m.customProgramCacheKey();
    const guard=node!==land&&!layers.includes(node)&&!node.userData.foreground93&&!node.isInstancedMesh&&node!==mark&&!trees.includes(node.parent);
+   if(guard){
+    m.blending=T.CustomBlending;m.blendSrc=T.SrcAlphaFactor;m.blendDst=T.OneMinusSrcAlphaFactor;
+    m.blendSrcAlpha=T.One;m.blendDstAlpha=T.OneMinusSrcAlphaFactor;
+   }
    m.customProgramCacheKey=()=>key+(guard?'-pixel-clear93':'-pixel-day');
    m.onBeforeCompile=function(shader,engine){
      prior.call(this,shader,engine);
@@ -1553,15 +1590,17 @@ function init(){
       shader.uniforms.clearHero93=guard93;
       shader.vertexShader='varying vec3 clearPoint93;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nclearPoint93=(modelMatrix*vec4(transformed,1.)).xyz;');
       shader.fragmentShader='varying vec3 clearPoint93;uniform vec3 clearHero93;\n'+shader.fragmentShader.replace('void main() {','void main() {\n'+`
+        float visibility95=1.;
         float f93=(clearPoint93.z-clearHero93.z)/max(.5,cameraPosition.z-clearHero93.z);
         if(f93>0. && f93<1.){
           vec2 relative93=(clearPoint93.xy-mix(clearHero93.xy,cameraPosition.xy,f93))/max(.001,1.-f93);
           relative93.y-=clamp(relative93.y,.08,1.96);
-          float rim93=smoothstep(.91,1.48,length(relative93));
-          if(rim93<=fract(dot(floor(gl_FragCoord.xy),vec2(.75487767,.56984029))))discard;
+          visibility95=smoothstep(.67,1.75,length(relative93));
+          if(visibility95<.001)discard;
         }
       `+ '\n');
      }
+     if(guard)shader.fragmentShader=shader.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\n gl_FragColor.a*=visibility95;');
      shader.fragmentShader=shader.fragmentShader.replace('#include <dithering_fragment>',`
        #include <dithering_fragment>
        vec3 dayColor=clamp((gl_FragColor.rgb-.39)*1.12+.39,0.,1.);
@@ -1676,8 +1715,23 @@ function paint(g,W,H,sc,now,dt){
   const alpha=Math.min(1,Math.max(0,(3.9-dz)/2.3),Math.max(0,Math.max(edge-1.4,-dz)*.78));
   tr.visible=alpha>.08&&dz>-35&&edge<Math.min(29,19-.74*dz)&&dz<7;
   if(tr.visible)tr.rotation.z=.012*sin(clock.value*1.72+tr.position.x*.61+tr.position.z*.87);
-  if(tr.isGroup){tr.visible=tr.visible&&alpha>.5;
-  if(tr.visible)for(const part of tr.children)part.castShadow=dz>-16&&edge<17;
+  if(tr.isGroup){
+   const target=tr.visible?T.MathUtils.smoothstep(alpha,.08,1):0;
+   const prev=tr.userData.fade95??target;
+   const a=tr.userData.fade95=Math.abs(target-prev)<.004?target:target+(prev-target)*Math.exp(-dt*(target<prev?32:15));
+   tr.visible=a>.004;
+   if(tr.userData.draw9){
+    if(tr.visible&&a<1){if(!tr.parent)scene.add(tr)}
+    else if(tr.parent===scene)scene.remove(tr)
+   }
+   if(tr.visible)for(const part of tr.children){
+    part.castShadow=dz>-16&&edge<17;
+    if(a<1&&!part.userData.own95){
+     const m=part.material,n=m.clone();n.onBeforeCompile=m.onBeforeCompile;n.customProgramCacheKey=m.customProgramCacheKey;
+     n.forceSinglePass=true;part.userData.own95=true;part.material=n
+    }
+    if(part.userData.own95){part.material.opacity=a;part.material.transparent=a<1;part.material.depthWrite=a===1}
+   }
   continue}
   tr.castShadow=alpha>.48&&dz>-24;tr.material.transparent=alpha<1;tr.material.opacity=alpha;tr.material.depthWrite=alpha>.94
  }
@@ -1792,7 +1846,7 @@ function shade(g,x,z,now,img,X,Y,w,h,flip){
  g.filter=lightAtFoot<.48?'brightness(.78) saturate(.86)':'sepia(.24) saturate(1.13) brightness(1.03)';
  g.shadowColor='transparent';g.shadowBlur=0;
 }
-return {paint,click,shade,fieldBlocked,contact,detach(){renderer?.domElement.remove()},scene,camera,height,trees,layers,get land(){return land},get mark(){return mark}}
+return {paint,click,shade,fieldBlocked,contact,detach(){for(const tr of trees)if(!tr.parent)for(const p of tr.children)if(p.userData.own95)p.material.dispose();renderer?.domElement.remove()},scene,camera,height,trees,layers,get land(){return land},get mark(){return mark}}
 })();
 
 
