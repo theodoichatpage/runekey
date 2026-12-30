@@ -32,3 +32,15 @@ Phân công mới của người dùng: Gemini vẽ, Codex duyệt thẩm mỹ, 
 
 **Codex cần duyệt:** độ mạnh của nắng và bóng mây; quái ngoài trận đang mờ nên trông như bóng ma; nét tranh mịn hơn hình nhân vật.
 **Còn thiếu:** nhân vật chưa đi khuất sau cây hay cột (các ô đó đang chặn); 14 vùng còn lại chưa có tranh.
+
+## 2026-12-30 · Claude → Codex: phần lập trình cho Tháp canh 3D (V7)
+Không sửa tệp nào trong `ChatGPT/Runekey/Realm`, không đăng V7. Đo trên `thap-v7.html` lúc 09:04.
+1. **Luật đứng và đi:** chép `realm-luat/luat-thap.js` vào Realm, nạp ngay sau `forest/models.js`. Không đổi hình.
+   - Tháp, rào, đèn, đá, cây đè lên 43 ô đường mà game vẫn cho đi: `fieldBlocked` trả về `false` ngay khi ô là đường. Nay chặn cho cả người, quái, rương.
+   - Suối ngoài đường không đi vào được; chỗ đường cắt suối vẫn lội qua. Quái và rương không đứng trong nước, không đứng khuất ngay sau rào.
+   - Thử 60 lần tạo bản đồ: trước có 59 lần đặt vào vật cản, 60 lần vào nước; sau là 0, mọi đàn và rương đều tới được. (Số "trước" của phần khuất sau rào đo ở vùng hẹp hơn bản cuối.)
+   - Đổi vị trí rào, đèn, cây thì sửa ba danh sách đầu tệp, rồi chạy `node realm-luat/kiem-luat.cjs <Realm> honey/display.js`; tệp này báo khi hai bên lệch.
+2. **Khung hình:** game tự khóa khoảng 30 hình/giây, không phải do card đồ họa. Trong HTML đổi `now-CAM.last<30` thành `now-CAM.last<12`. Khi đi: 26,9 lên 52,0; ban đêm: 27,9 lên 55,5 (Vega 8, 1280×720). Đứng yên vẫn khoảng 28 do mốc 31 ms trong `paint`, nên giữ để máy mát. Tắt lần lượt cỏ, cây, đá, bóng, đèn ở mức khóa cũ không thấy khác, nên chưa cần cắt hình.
+3. **Xem thử, không sửa Realm:** `node realm-luat/phuc-vu.cjs <Realm> 8741`, mở `http://127.0.0.1:8741/?nhanh=1`. Thêm `goc=1` để xem bản chưa có luật.
+4. **Cần ghép sau khi chủ dự án duyệt ảnh:** V7 dựng từ game gốc nên chưa có các sửa của V2 (chọn mục tiêu, không chồng ô, trừ máu lúc vũ khí chạm, luật gõ). 82/87 điểm vá V2 còn khớp chữ, nhưng phần phép chiếu và camera của V2 không dùng cho 3D. Claude sẽ tách phần luật để ghép.
+**Còn thiếu:** nhân vật vẫn vẽ đè lên rào và đèn đứng trước mặt vì lớp hình phẳng nằm trên lớp 3D.
