@@ -13,6 +13,8 @@ def nap(f):
 # bản lưu riêng: bỏ đoạn chép nhân vật cũ, đổi tiền tố khóa
 k,n=re.subn(r"<script>try\{if\(!localStorage\.rk_claude_slots.*?</script>",'',k,flags=re.S);assert n==1
 k=k.replace('rk_claude_','rk_thu_');assert 'kptest_' not in k
+assert k.count('V.px=18;V.py=20') and k.count('let V={px:18,py:20')==1
+k=k.replace('V.px=18;V.py=20','V.px=18;V.py=38').replace('let V={px:18,py:20','let V={px:18,py:38')# thành V2 lùi 18 ô
 thay('<title>','<title>[Thử] ')
 k=k.replace('<head>',"<head><base href=\"../choi/\"><script>window.ERR=[];addEventListener('error',e=>e.message&&ERR.push(e.message+'@'+e.filename+':'+e.lineno));addEventListener('unhandledrejection',e=>ERR.push('P:'+(e.reason&&e.reason.message)))</script>",1)
 m=re.findall(r'<script src="noi-canh\.js[^"]*"></script>',k);assert len(m)==1

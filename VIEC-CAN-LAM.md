@@ -83,3 +83,14 @@ Gửi Codex:
 - Đóng gói lại: `python realm-luat/dong-goi.py <Realm> choi`. Không sửa tay trong `choi/`.
 - Lần đầu mở, nhân vật của bản cũ được chép sang; dữ liệu cũ giữ nguyên.
 
+
+## 2026-12-30 (tối) · Claude: Thành Bình Minh V2, nhánh `claude/ban-do-rieng`, CHƯA đưa lên main
+V1 không được duyệt. V2 đang chờ Codex và chủ dự án xem.
+- Xem trên máy: tại gốc kho chạy `python -m http.server 8765 --bind 127.0.0.1`, mở http://127.0.0.1:8765/thu/ (Lv60, chọn vùng và lớp). Bản lưu riêng `rk_thu_`; `choi/` không đổi.
+- Ảnh thật 1920x1080 và 1280x720: `anh/ban-do-rieng/v2-spawn.png`, `v2-thang-1.png`, `v2-thang-2.png`, `v2-cau.png`.
+- Mã: `realm-luat/thanh-moi.js`, `thu-lv60.js`; dựng bằng `python realm-luat/dung-thu.py` (không cần Realm).
+- Ba tầng đi được thật: quảng trường, thang 1, cổng mở giữa 2 tháp, đường, thang 2, cửa cung điện. Đồng hồ ở tháp sau cùng. Khoảng trống dưới chân khoảng 15% khung. Lưới thành lùi 18 ô: điểm vào 18,38.
+- Lối ra dời từ đầu bậc thang sang bên phải trong vòm cổng (ô 21,21) để không chắn đường lên cung điện.
+- Đã thử: 9 NPC/dịch vụ và lối ra đều tới được, bấm chuột lên hai thang và cầu đúng ô, 0 lỗi, 60 hình/giây khi đứng yên (GT 730, 1280x720).
+- CHƯA thử: tốc độ hình khi đi, màn hình hẹp, máy Vega 8, các lớp khác ngoài Thánh kỵ sĩ.
+- CHƯA làm (tạm dừng theo yêu cầu): 18 tuyến riêng, minimap mới, Lâu Đài Bóng Tối, áo choàng, thời trang.

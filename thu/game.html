@@ -815,7 +815,7 @@ body #dlg{z-index:9000!important}body #spell{z-index:8900!important}
 @media(max-width:700px){.fgs{min-height:130px;padding:6px 10px!important}}
 .fgs{margin:10px 0 6px!important}
 .lgrun::after{padding:1.5px!important;inset:2px!important;border-radius:2px!important}.pslot,.bcell{background-size:111% 111%!important}.pslot.r1,.bcell.r1,.pslot.r2,.bcell.r2,.pslot.r3,.bcell.r3,.pslot.r4,.bcell.r4{filter:none}
-</style><script>if(location.search.includes('qa'))addEventListener('error',e=>{let o=document.createElement('output');o.textContent='FAIL '+e.message+' '+e.filename+':'+e.lineno;document.body?.append(o)})</script><script src="canh.js?v=a1decb55"></script><script src="meadow/terrain.js?v=b376d88f"></script><script src="tower/three.min.js?v=bc138621"></script><script src="grove/world.js?v=1e68bb63"></script><script src="dawn/knight.js?v=b919983c"></script><script src="dawn/actor.js?v=04fefaec"></script><script src="forest/models.js?v=74caec96"></script><script src="che-khuat.js?v=b21951e2"></script><script src="noi-canh.js?v=00a7ad5b"></script><script src="../thu/thanh-moi.js?v=82143c40"></script></head><body><div id="app"></div>
+</style><script>if(location.search.includes('qa'))addEventListener('error',e=>{let o=document.createElement('output');o.textContent='FAIL '+e.message+' '+e.filename+':'+e.lineno;document.body?.append(o)})</script><script src="canh.js?v=a1decb55"></script><script src="meadow/terrain.js?v=b376d88f"></script><script src="tower/three.min.js?v=bc138621"></script><script src="grove/world.js?v=1e68bb63"></script><script src="dawn/knight.js?v=b919983c"></script><script src="dawn/actor.js?v=04fefaec"></script><script src="forest/models.js?v=74caec96"></script><script src="che-khuat.js?v=b21951e2"></script><script src="noi-canh.js?v=00a7ad5b"></script><script src="../thu/thanh-moi.js?v=26da6467"></script></head><body><div id="app"></div>
 <script>
 // ================= GIAO DIỆN ĐA NGÔN NGỮ
 let NOLS=0;try{localStorage.rk_thu_t='1';localStorage.removeItem('rk_thu_t')}catch(e){NOLS=1;const o={};Object.defineProperties(o,{getItem:{value:k=>k in o?o[k]:null},setItem:{value:(k,v)=>{o[k]=''+v}},removeItem:{value:k=>{delete o[k]}},clear:{value:()=>{for(const k in o)delete o[k]}}});try{Object.defineProperty(window,'localStorage',{value:o,configurable:true})}catch(e){}}
@@ -1596,17 +1596,17 @@ function useGate(){const z=B.z,nx=z+1<ZONES.length&&z+1<S.unlocked?z+1:-1;openGa
 // thua trận: gục xuống, tối màn hình, bảng kết quả, về làng hồi đầy máu
 function koStart(m){stopWalk();const lost=Math.floor(S.gold*.2),me=B;B.dead=true;B.ko=performance.now();B.lost=lost;CAM.txt=[];CAM.shake=performance.now()+350;const x=$('#emo');if(x)x.remove();upd();const w=$('.bwrap');if(w)w.classList.add('koed');[300,220,150,90].forEach((f,i)=>setTimeout(()=>snd(f,.28,'triangle',.08),i*170));
  setTimeout(()=>{if(B!==me)return;const d=document.createElement('div');d.id='koui';d.innerHTML=`<div class="panel kobox"><img class=kopic src="${ASSET}emo_${S.cls}_ko.webp" alt=""><h1>Thua trận</h1><p>${m.name} cấp ${m.lv||''} đã hạ gục ngươi.</p><p>Mất <b>${lost}</b> xu. Dân làng sẽ khiêng ngươi về và chữa lành vết thương.</p><button onclick="koEnd()">Về làng (Enter)</button></div>`;document.body.appendChild(d)},1300)}
-function koEnd(){const d=$('#koui');if(!d)return;d.remove();S.gold-=B&&B.lost||0;ORDER.forEach(k=>S.heroes[k].hp=hs(k).maxhp);V.px=18;V.py=20;flee()}
+function koEnd(){const d=$('#koui');if(!d)return;d.remove();S.gold-=B&&B.lost||0;ORDER.forEach(k=>S.heroes[k].hp=hs(k).maxhp);V.px=18;V.py=38;flee()}
 addEventListener('keydown',e=>{if(!(B&&B.ko))return;e.preventDefault();e.stopImmediatePropagation();if(e.key=='Enter'||e.key==' ')koEnd()},true);
 
 /* ===== Walkable village ===== */
 const VNPC={A:[ELDER,'talkElder()'],E:[TEACH,'talkTeacher()'],S:[SHOPK,"openTab('shop')"],B:[SMITH,"openTab('smith')"],I:[INN,'rest()']};
-let V={px:18,py:20,dir:'u',mv:0,walk:null};
+let V={px:18,py:38,dir:'u',mv:0,walk:null};
 function vAt(x,y){return(VMAP[y]||'')[x]||'T'}
 function vBlocked(x,y){const c=vAt(x,y);return c!='.'&&c!='G'&&c!='p'}
 let SHEET=0;function openTab(t){tab=t;if(S.name){SHEET=1;view='village'}else view='town';render()}
 function closeSheet(){SP=null;SHEET=0;render()}
-function goVillage(){SHEET=0;if(S.cls){const h=S.heroes[S.cls];h.hp=Math.min(h.hp,hs(S.cls).maxhp)}stopWalk();B=null;view='village';closeWarp();if(vBlocked(V.px,V.py)){V.px=18;V.py=20}save();render()}
+function goVillage(){SHEET=0;if(S.cls){const h=S.heroes[S.cls];h.hp=Math.min(h.hp,hs(S.cls).maxhp)}stopWalk();B=null;view='village';closeWarp();if(vBlocked(V.px,V.py)){V.px=18;V.py=38}save();render()}
 function vStep(dx,dy){if(DLG||SP)return false;V.dir=dx<0?'l':dx>0?'r':dy<0?'u':'d';V.mv++;const nx=V.px+dx,ny=V.py+dy,c=vAt(nx,ny);
  if(VNPC[c]){vStop();renderVillage();eval(VNPC[c][1]);return false}
  if(c=='W'){vStop();renderVillage();healAll(1);save();renderVillage();say([['⛲','Giếng làng',EN2('Nước giếng mát lạnh. Máu của ngươi đã hồi đầy!','The well water is cool. Your health is fully restored!')]]);return false}
@@ -2959,7 +2959,7 @@ function enterRealm(){return;
  const index=Number(args.get('map')||0),z=RKRoutes[index]?.zone??3;
  UI='vi';document.documentElement.lang='vi';titleDone=true;DLG=null;S=fresh();S.name='Rune';S.cls='paladin';ORDER=[S.cls];S.intro=1;S.seen=[z];S.heroes.paladin.lv=ZONES[z].lv[0]||1;healAll(1);WX.mode='sun';pickZone(z);
 }
-</script><script src="../thu/thu-lv60.js?v=60cd97f0"></script>
+</script><script src="../thu/thu-lv60.js?v=a0e1e828"></script>
 <style>
 #app.vbat2 .bwrap:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 47%,#04232c24 78%,#03162366),linear-gradient(0deg,#061e2666,transparent 18%,transparent 85%,#07273822);z-index:2}
 #app.vbat2 .bwrap .vhud,#app.vbat2 .bfight,#app.vbat2 #kbw.kbl,#app.vbat2 .atlasKey button,#app.vbat2 .bzone{background:linear-gradient(135deg,#0a2632f5,#102731e6)!important;border:1px solid #f5d695ad!important;border-image:none!important;border-radius:14px!important;box-shadow:0 4px 16px #04172255,inset 0 0 0 3px #87d2cb0c!important;font:600 14px 'Segoe UI',sans-serif!important;color:#fff0ce!important}
