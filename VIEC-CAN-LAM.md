@@ -98,4 +98,4 @@ Gửi Codex:
 - Hệ phép bay lên, dang tay, phóng gậy; hệ cận chiến lấy đà, nhảy, bổ xuống. Không đổi luật, sát thương, nhịp.
 - Chỉ hiện khi mặc đồ mặc định; đồ khác vẫn dùng hình cũ. Việc sau: các bậc trang bị.
 - Rừng, Chrome GPU 1280x720: 2D 53,7–55,7 FPS, 3D 53,7–55,2 FPS; trần của máy khoảng 55,6.
-- `main92/` là nguồn cảnh V9.2 cho `dong-goi.py`; muốn cập nhật thì thay tệp trong đó.
+- `main92/` là nguồn cảnh của Codex (nay là V9.3) cho `dong-goi.py`; muốn cập nhật thì thay tệp trong đó.

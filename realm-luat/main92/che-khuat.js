@@ -4,10 +4,17 @@
    Hiệp sĩ 3D của Codex cũng theo cách này, để quái đứng sau lưng không đè lên người. */
 const OCC=(()=>{let L=null,of=null;const BO=new Set(['tree']);
  function build(){const C=CANH.cur,D=CANH.D,O=[],ô=new Map(),v=new THREE.Vector3();of=C;
-  (D.occluders||[]).forEach(i=>{const o=D.objects[i];if(!o||BO.has(o.type))return;const q={t:'occ',x:o.x,y:o.z,r:o.radius,T:[]};O.push(q);
+  (D.occluders||[]).forEach(i=>{const o=D.objects[i];if(!o||BO.has(o.type))return;const q={t:'occ',owner:o,x:o.x,y:o.z,r:o.radius,T:[]};O.push(q);
    for(let a=Math.floor(o.x-o.radius-1);a<=o.x+o.radius+1;a++)for(let b=Math.floor(o.z-o.radius-1);b<=o.z+o.radius+1;b++){const k=a+','+b;ô.has(k)?ô.get(k).push(q):ô.set(k,[q])}});
+  const byOwner=new Map(O.map(q=>[q.owner,q]));
   const bo=new Set([C.land,C.mark,...C.layers,...C.trees]);C.scene.updateMatrixWorld();
-  (function di(n){if(bo.has(n)||n===Azure.root)return;const p=n.isMesh&&!n.material.transparent&&n.geometry.attributes.position;
+  (function di(n){if(bo.has(n)||n===Azure.root)return;
+  const owner=n.userData.snow93;
+  if(owner){
+   const q=byOwner.get(owner);
+   if(q){q.mesh=n;const xyz=n.geometry.attributes.position.array;for(let i=0;i<xyz.length;i++)q.T.push(xyz[i])}
+   return
+  }const p=n.isMesh&&!n.material.transparent&&n.geometry.attributes.position;
    if(p&&!n.isInstancedMesh){const I=n.geometry.index,N=I?I.count:p.count,t=new Float32Array(9);
     for(let i=0;i<N;i+=3){for(let j=0;j<3;j++){v.fromBufferAttribute(p,I?I.getX(i+j):i+j).applyMatrix4(n.matrixWorld);t[j*3]=v.x;t[j*3+1]=v.y;t[j*3+2]=v.z}
      const x=(t[0]+t[3]+t[6])/3,z=(t[2]+t[5]+t[8])/3,c=ô.get(Math.floor(x)+','+Math.floor(z));if(!c)continue;let b=null,bd=1e9;for(const q of c){const d=Math.hypot(x-q.x,z-q.y)-q.r;if(d<bd&&d<.8){bd=d;b=q}}if(b)b.T.push(...t)}}
@@ -15,13 +22,14 @@ const OCC=(()=>{let L=null,of=null;const BO=new Set(['tree']);
   L=O.filter(q=>q.T.length);L.forEach(q=>q.T=new Float32Array(q.T))}
  const A={t:'occ',ks:1,x:0,y:0};
  // chỉ lấy vật có người hoặc quái đứng ngay phía sau
- function list(E){if(!L||of!==CANH.cur)build();const R=L.filter(o=>E.some(e=>e.y<o.y&&o.y-e.y<6&&Math.abs(e.x-o.x)<o.r+1.3));
+ function list(E){const c=CANH.cur.camera;m.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);if(!L||of!==CANH.cur)build();const R=L.filter(o=>(!o.mesh||o.mesh.material.opacity>.55)&&E.some(e=>e.y<o.y&&o.y-e.y<6&&Math.abs(e.x-o.x)<o.r+1.3));
   if(Azure.root.visible&&Azure.root.parent){const h=Azure.root.position;if(E.some(e=>e.t!='hero'&&e.y<=h.z&&h.z-e.y<4&&Math.abs(e.x-h.x)<2.2)){A.x=h.x;A.y=h.z;R.push(A)}}return R}
  const m=new THREE.Matrix4(),w=new THREE.Matrix4();
  const coords=new Float64Array(6);function ve(g,P,M,W,H){const e=M.elements;for(let i=0;i<P.length;i+=9){const q=coords;let ok=1;for(let j=0;j<9;j+=3){const x=P[i+j],y=P[i+j+1],z=P[i+j+2],d=e[3]*x+e[7]*y+e[11]*z+e[15];if(d<.2){ok=0;break}q[j/3*2]=((e[0]*x+e[4]*y+e[8]*z+e[12])/d+1)*W/2;q[j/3*2+1]=(1-(e[1]*x+e[5]*y+e[9]*z+e[13])/d)*H/2}
    if(!ok)continue;const s=(q[2]-q[0])*(q[5]-q[1])-(q[4]-q[0])*(q[3]-q[1]);if(Math.abs(s)<.05)continue;g.moveTo(q[0],q[1]);if(s<0){g.lineTo(q[4],q[5]);g.lineTo(q[2],q[3])}else{g.lineTo(q[2],q[3]);g.lineTo(q[4],q[5])}g.closePath()}}
 
  const cache=new Map();
+ let serial93=0,cam93=new THREE.Matrix4(),width93=0,height93=0;
  let used=0;
  const budget=4*1024*1024;
  function bounds(o){
@@ -49,6 +57,7 @@ function knight(g,W,H){
   }
  });
  if(!count)return;
+ if((CANH.key===7||CANH.key===11)&&B?.m&&!CAM.rects.some(r=>r.x-r.w*.4<maxX*.5+12&&r.x+r.w*1.4>minX*.5-12&&r.y-r.h*.4<maxY*.5+12&&r.y+r.h*1.4>minY*.5-12))return;
  const left=Math.floor(minX/2)*2-2,top=Math.floor(minY/2)*2-2;
  const width=Math.ceil((maxX-left)/2)*2+2,height=Math.ceil((maxY-top)/2)*2+2;
  if(!(width>0&&height>0&&width<=1536&&height<=1536)){
@@ -81,7 +90,7 @@ function knight(g,W,H){
 
  function cut(g,o){
   const c=CANH.cur.camera,{W,H}=RK.frame;
-  m.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);
+
   let dst,X,Y,ww,hh,hit,stamp;
   if(!o.ks&&bounds(o).distanceToPoint(eye.setFromMatrixPosition(c.matrixWorld))>0){
    const b=bounds(o),e=m.elements;
@@ -94,9 +103,20 @@ function knight(g,W,H){
     ww=Math.min(W,Math.ceil((box.max.x+1)*W*.5)+2)-X;
     hh=Math.min(H,Math.ceil((1-box.min.y)*H*.5)+2)-Y;
     if(ww<=0||hh<=0)return;
-    const t=g.getTransform();
-    if(t.isIdentity&&ww*hh<budget/2){
-     stamp=W+','+H+','+m.elements.map(n=>Math.round(n*1e7)).join(',');
+    if((CANH.key===7||CANH.key===11)&&Azure.root.visible&&Azure.root.parent&&B?.m){
+     let overlaps=false;
+     for(const r of CAM.rects){
+      const pad=Math.max(12,r.w*.36);
+      if(r.x-pad<X+ww&&r.x+r.w+pad>X&&r.y-pad<Y+hh&&r.y+r.h+pad>Y){overlaps=true;break}
+     }
+     if(!overlaps)return
+    }
+
+    if(ww*hh<budget/2&&((CANH.key===7||CANH.key===11)||g.getTransform().isIdentity)){
+     if(W!==width93||H!==height93||cam93.elements.some((a,i)=>Math.abs(a-m.elements[i])>1e-7)){
+      width93=W;height93=H;cam93.copy(m);serial93++
+     }
+     stamp=serial93;
      hit=cache.get(o);
      if(hit&&stamp===hit.key){
       cache.delete(o);cache.set(o,hit);dst=hit.canvas;X=hit.x;Y=hit.y
@@ -113,7 +133,7 @@ function knight(g,W,H){
     }
    }
   }
-  g.save();g.globalAlpha=1;g.filter='none';g.shadowColor='transparent';g.globalCompositeOperation='destination-out';g.fillStyle='#000';
+  g.save();g.globalAlpha=o.mesh?o.mesh.material.opacity:1;g.filter='none';g.shadowColor='transparent';g.globalCompositeOperation='destination-out';g.fillStyle='#000';
   if(o.ks)knight(g,W,H);else if(dst)g.drawImage(dst,X,Y);
   else{
    g.beginPath();
