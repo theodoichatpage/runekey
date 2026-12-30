@@ -24,7 +24,7 @@ m=re.findall(r'<script src="noi-canh\.js[^"]*"></script>',k);assert len(m)==1
 # Tháp canh (vùng 3) có cảnh riêng; khi dùng bộ Blender thì đi chung đường với các vùng khác
 nc=doc(os.path.join(G,'choi','noi-canh.js'));assert nc.count('=z===3?')==3;nc=nc.replace('=z===3?','=z===3&&!window.ATLAS18?')
 open(os.path.join(O,'noi-canh.js'),'w',encoding='utf-8',newline='\n').write(nc)
-thay(m[0],'<script src="../thu/noi-canh.js?v=%s"></script>'%hashlib.md5(nc.encode()).hexdigest()[:8]+''.join(nap(f) for f in ['atlas18.js','thanh-moi.js','thanh-glb.js','khong-khi.js','vung-glb.js']))
+thay(m[0],'<script src="../thu/noi-canh.js?v=%s"></script>'%hashlib.md5(nc.encode()).hexdigest()[:8]+''.join(nap(f) for f in ['atlas18.js','thanh-moi.js','thanh-glb.js','khong-khi.js','mat-dat.js','vung-glb.js']))
 # lưới 180x100: terrain.js đánh số ô theo bề rộng thật thay vì 90 cố định
 t=doc(os.path.join(G,'choi','meadow','terrain.js'));assert t.count('*90+')==5,t.count('*90+');t=t.replace('*90+','*this.W+')
 open(os.path.join(O,'terrain.js'),'w',encoding='utf-8',newline='\n').write(t)

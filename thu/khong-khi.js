@@ -23,6 +23,8 @@ function fadeCover(material,hero){
    diffuseColor.a*=1.-maskHero;`)
  }
 }
+// nhiễu dựng sẵn 256×256, thay bốn phép băm mỗi lần tra (GPU yếu chạy nhanh hơn nhiều)
+const NHIEU={value:(()=>{const D=new Uint8Array(65536*4);let h=9781;for(let i=0;i<D.length;i++){h=Math.imul(h^h>>>15,0x2c1b3c6d)+0x9e3779b9|0;D[i]=(h>>>11)&255}const t=new THREE.DataTexture(D,256,256);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t})()}
 const rkNoise=`
 uniform float rkT;
 varying vec3 rkP;
@@ -30,7 +32,7 @@ varying vec3 rkN;
 float rh(vec2 p){
  vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);
 }
-float rn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rh(i),rh(i+vec2(1,0)),f.x),mix(rh(i+vec2(0,1)),rh(i+1.),f.x),f.y);}
+uniform sampler2D uNhieu;float rn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return texture2D(uNhieu,(i+f+.5)/256.).r;}
 `
 function detail(mat,time,z,mode){
  const water=[2,6,9,12,14].includes(z),wood=z===7||z===9,night=[9,10,12,13,14,17].includes(z)
@@ -38,7 +40,7 @@ function detail(mat,time,z,mode){
  mat.customProgramCacheKey=()=>'rk'+z+mode
  mat.onBeforeCompile=function(s,...args){
  prior.call(this,s,...args)
- s.uniforms.rkT=time
+ s.uniforms.rkT=time;s.uniforms.uNhieu=NHIEU
  s.vertexShader=(mode==='crown'?'attribute float aLa;varying float vLa;\n':'')+'uniform float rkT;varying vec3 rkP; varying vec3 rkN;\n'+s.vertexShader.replace('#include <project_vertex>',`
  ${mode==='crown'?'vLa=aLa;':''}vec4 rp=vec4(transformed,1.);
  #ifdef USE_INSTANCING
@@ -69,6 +71,7 @@ function detail(mat,time,z,mode){
  ${z===8||z===6?'diffuseColor.rgb*=.96+.075*sin(pp.y*10.+rn(pp*.52)*6.+pp.x*1.7);':''}
  ${[0,3,4,12,15,16,17].includes(z)?`vec2 tile=pp*vec2(.79,1.42);tile.x+=.5*mod(floor(tile.y),2.);
  vec2 distTile=abs(fract(tile)-.5);if(rkP.y>-.04)diffuseColor.rgb*=.94+.12*rh(floor(tile))-.17*smoothstep(.445,.495,max(distTile.x,distTile.y));`:''}
+ ${z===13?`if(rkP.y>-.04&&rkP.y<.012){vec2 o=pp*.5;vec2 oi=floor(o),of=abs(fract(o)-.5);float me=max(of.x,of.y),cheo=of.x+of.y;diffuseColor.rgb*=.78+.4*rh(oi)+.35*(rn(pp*.7)-.5);diffuseColor.rgb*=1.-.45*smoothstep(.455,.485,me);diffuseColor.rgb+=vec3(.1,.55,.75)*smoothstep(.03,.0,abs(cheo-.42))*step(.62,rh(oi+7.))*(.45+.35*sin(rkT*1.4+rh(oi)*20.));diffuseColor.rgb+=vec3(.5,.45,.9)*smoothstep(.03,.0,abs(rn(pp*.55+30.)-.5))*.16;}`:''}
  ${z===11||z===15?'diffuseColor.rgb+=vec3(.68,.93,1.)*step(.986,grit)*pow(max(0.,sin(rkT*2.+pp.x*5.+pp.y*9.)),8.);':''}
  ${water||mode==='town'?`if(${mode==='town'?'diffuseColor.g>diffuseColor.r*1.6&&diffuseColor.b>diffuseColor.r*1.6':'rkP.y<-.69'}&&abs(rkN.y)>.75){
  vec2 flow=pp*vec2(.84,3.4)+vec2(-.51,.33)*rkT;
@@ -76,7 +79,7 @@ function detail(mat,time,z,mode){
  float glint=smoothstep(.72,.886,swell)*smoothstep(.33,.68,rn(pp*1.4+rkT*.25));
  diffuseColor.rgb=diffuseColor.rgb*(.55+.75*swell)+vec3(${z===14?'1.,.19,.015':z===9?'.34,.65,.32':'.42,.85,1.'})*(.075*swell+glint*.8);
  }`:''}`:''}
- ${mode==='crown'||mode==='plant'?`${mode==='crown'?`diffuseColor.rgb*=vLa<.01?vec3(.42,.56,.62):mix(vec3(.74,.86,.86),vec3(1.5,1.38,.95),clamp(vLa*.62+rkN.y*.5-.02,0.,1.));`:''}if(${mode==='crown'?'false':'diffuseColor.g>diffuseColor.r*1.12&&diffuseColor.g>diffuseColor.b*1.02'}){vec3 lp=floor(rkP*18.)/18.;vec2 lq=vec2(lp.x+lp.z*.55,lp.y*1.1-lp.z*.5);float la=rh(floor(lq*vec2(6.,7.)));float cum=rn(lq*2.6);float tang=floor((la*.5+cum*.75)*4.)/4.;diffuseColor.rgb*=mix(vec3(.52,.7,.78),vec3(1.42,1.3,.92),tang);diffuseColor.rgb+=vec3(.12,.13,.03)*step(.9,la)*step(.5,cum);}`:''}
+ ${mode==='crown'||mode==='plant'?`${mode==='crown'?`diffuseColor.rgb*=vLa<.01?vec3(.42,.56,.62):mix(vec3(.74,.86,.86),vec3(1.5,1.38,.95),clamp(vLa*.62+rkN.y*.5-.02,0.,1.));`:''}if(${mode==='crown'?'false':[3,11,15].includes(z)?'max(diffuseColor.r,diffuseColor.g)>.02&&rkP.y>.6&&diffuseColor.b>diffuseColor.r*1.05||diffuseColor.g>diffuseColor.r*1.12':'diffuseColor.g>diffuseColor.r*1.12&&diffuseColor.g>diffuseColor.b*1.02'}){vec3 lp=floor(rkP*18.)/18.;vec2 lq=vec2(lp.x+lp.z*.55,lp.y*1.1-lp.z*.5);float la=rh(floor(lq*vec2(6.,7.)));float cum=rn(lq*2.6);float tang=floor((la*.5+cum*.75)*4.)/4.;diffuseColor.rgb*=mix(vec3(.52,.7,.78),vec3(1.42,1.3,.92),tang);diffuseColor.rgb+=vec3(.12,.13,.03)*step(.9,la)*step(.5,cum);}`:''}
  ${mode==='wood'?'diffuseColor.rgb*=.7+.45*rn(vec2(atan(rkN.z,rkN.x)*5.,rkP.y*1.6))+.12*rh(floor(rkP.xy*14.));':''}
  ${mode==='grass'?'diffuseColor.rgb*=mix(vec3(.34,.46,.42),vec3(1.4,1.28,.96),smoothstep(-.12,.42,rkP.y));':''}
  `)
@@ -122,7 +125,7 @@ function dress(C,a,T,hero){
  const bloom=[0xffdb8a,0xfca27a,0xffe5ee,0xddadff,0xff7c64,0xfff4db,0xff9670,0xbea0ff,0xffcc63,0xb0ff89,0xaf91ff,0xdaffff,0xd85b86,0xa49aff,0xff7035,0x76deff,0xffdb91,0x80fff5][z]
  const leaf=forest?[0x174940,0x387052,0x699444,0x9ab954]:z===5?[0x689340,0x92b447,0xc6c45e,0xeace77]:[0x396b47,0x679840,0x9fb953,0xc2cf6e]
  function put(kind,x,y,d,w,h,b,c,lean=0,angle=r()*6.28){
- const key=kind+':'+(x>>5)+':'+(d>>5)
+ const o=kind==='crown'||kind==='wood'?4:5,key=kind+':'+(x>>o)+':'+(d>>o)
  if(!bank.has(key))bank.set(key,[])
  dummy.position.set(x,y+h*.5,d);dummy.rotation.set(0,angle,lean);dummy.scale.set(w,h,b);dummy.updateMatrix()
  bank.get(key).push([dummy.matrix.clone(),c])
@@ -202,7 +205,7 @@ function dress(C,a,T,hero){
  for(const [key,arr] of bank){
  const kind=key.split(':')[0]
  if(!mats[kind]){
- const mat=mats[kind]=new T.MeshLambertMaterial({side:T.DoubleSide})
+ const mat=mats[kind]=new T.MeshLambertMaterial(kind==='crown'||kind==='wood'||kind==='stone'?{side:T.FrontSide,shadowSide:T.DoubleSide}:{side:T.DoubleSide})
  if(kind==='crown'||kind==='wood')fadeCover(mat,hero)
  detail(mat,time,z,kind)
  }
@@ -214,7 +217,10 @@ function dress(C,a,T,hero){
  const motes=new T.BufferGeometry(),positions=new Float32Array((ice?1100:350)*3)
  for(let j=0;j<positions.length;j+=3){positions[j]=r()*42-21;positions[j+1]=r()*10;positions[j+2]=r()*36-23}
  const attr=new T.BufferAttribute(positions,3);motes.setAttribute('position',attr)
- const dust=new T.Points(motes,new T.PointsMaterial({color:ice?0xffffff:bloom,size:.077,transparent:true,opacity:.84,depthWrite:false,blending:T.AdditiveBlending}))
+ const hat=new T.PointsMaterial({color:ice?0xffffff:bloom,size:ice?.1:.062,transparent:true,opacity:.84,depthWrite:false,blending:T.AdditiveBlending})
+ // hạt gần máy quay không phình thành ô vuông; bông tuyết to nhỏ khác nhau, viền tròn
+ hat.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <logdepthbuf_vertex>','gl_PointSize=min(gl_PointSize*(.55+.9*fract(position.x*.37+position.z*.71)),'+(ice?'9.':'4.')+');\n#include <logdepthbuf_vertex>');s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat rd=length(gl_PointCoord-.5);if(rd>.5)discard;diffuseColor.a*=smoothstep(.5,.2,rd);')}
+ const dust=new T.Points(motes,hat);dust.frustumCulled=false
  C.vung.add(dust)
  if(forest||green||ice){
   const cv=document.createElement('canvas');cv.width=128;cv.height=256

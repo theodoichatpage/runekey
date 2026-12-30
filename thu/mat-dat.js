@@ -7,7 +7,7 @@ const MATDAT=(()=>{const T=THREE,{sin,cos,hypot,abs,min,max,floor}=Math;
  // độ sâu nước (đơn vị ô lưới gốc 90×50), dương là nước
  const NUOC={2:(x,z)=>3.7-abs(x-36-10*sin(z*.19)),6:(x,z)=>22-hypot(x-46,z-6),9:(x,z)=>(.1-sin(x*.35)-cos(z*.43))*2.2,12:(x,z)=>min(x-13,72-x,z-11,39-z),14:(x,z)=>3-abs(z-25-7*sin(x*.19)),15:()=>3};
  const NN=`float rh(vec2 p){vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
- float rn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rh(i),rh(i+vec2(1,0)),f.x),mix(rh(i+vec2(0,1)),rh(i+1.),f.x),f.y);}
+ uniform sampler2D uNhieu;float rn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return texture2D(uNhieu,(i+f+.5)/256.).r;}
  `,CHUNG=`uniform sampler2D uTruong;uniform float uT;uniform vec2 uNguoi;
  vec2 truong(vec2 p){return texture2D(uTruong,p/vec2(180.,100.)).rg;}
  float cao(vec2 p){return texture2D(uTruong,p/vec2(180.,100.)).a;}
@@ -37,20 +37,20 @@ const MATDAT=(()=>{const T=THREE,{sin,cos,hypot,abs,min,max,floor}=Math;
    const G=new Map();for(const [k,...q] of D){const g=tim(k);let b=G.get(g);if(!b)G.set(g,b=[1e9,1e9,1e9,-1e9,-1e9,-1e9,la(q[0])]);for(const i of q){const P=[v.getX(i),v.getY(i)-VUNGdoc(a.z,v.getX(i),v.getZ(i)),v.getZ(i)];for(let j=0;j<3;j++){b[j]=min(b[j],P[j]);b[j+3]=max(b[j+3],P[j])}}}
    for(const b of G.values())O.push([b[0]+b[3],b[1]*1.45,b[2]+b[5],(b[3]-b[0])*2,(b[4]-b[1])*1.45,(b[5]-b[2])*2,X[b[6]].getHex()]);p.idx=N}return O}
  let VUNGdoc=()=>0;
- function dung(C,a,H){const z=a.z,k=K[z],G=new T.Group(),mau=n=>({value:new T.Color('#'+a.mau[n])}),U={uT:{value:0},uNguoi:H,uTruong:{value:null},uDat:mau(0),uDuong:mau(1),uNhan:mau(2),uToiM:mau(3),uSang:mau(4),uTam:{value:new T.Vector2()}},dem=[9,10,12,13,14,17].includes(z),rung=z===7||z===9;C.vung.add(G);
+ function dung(C,a,H){const z=a.z,k=K[z],G=new T.Group(),mau=n=>({value:new T.Color('#'+a.mau[n])}),U={uNhieu:NHIEU,uT:{value:0},uNguoi:H,uTruong:{value:null},uDat:mau(0),uDuong:mau(1),uNhan:mau(2),uToiM:mau(3),uSang:mau(4),uTam:{value:new T.Vector2()}},dem=[9,10,12,13,14,17].includes(z),rung=z===7||z===9;C.vung.add(G);
   const TOI=rung?'vec3(.34,.56,.63)':dem?'vec3(.67,.72,.86)':'vec3(.63,.76,.88)',SANG=rung?'vec3(1.56,1.38,.86)':'vec3(1.19,1.12,.99)';let Px=0,Pz=0;
   C.matTick=()=>{U.uT.value=performance.now()*.001;U.uTam.value.set(CAM.x,CAM.y);const s=.66;for(const o of G.children)if(o.userData.theo)o.position.set(floor(CAM.x/s)*s,o.userData.y||0,floor(CAM.y/s)*s-10)};
   if(k.k==='may'){// vùng trên trời: biển mây trôi bên dưới
    const m=new T.Mesh(new T.PlaneGeometry(150,120).rotateX(-Math.PI/2),new T.ShaderMaterial({uniforms:U,depthWrite:false,vertexShader:'varying vec2 p;void main(){vec4 w=modelMatrix*vec4(position,1.);p=w.xz;gl_Position=projectionMatrix*viewMatrix*w;}',
     fragmentShader:NN+`varying vec2 p;uniform float uT;uniform vec3 uDat,uDuong,uNhan,uSang;void main(){vec2 q=floor(p*7.)/7.;vec2 w=vec2(uT*.35,uT*.12);float n=rn(q*.11+w*.1)*.5+rn(q*.27+w*.2)*.3+rn(q*.7-w*.13)*.14+rn(q*1.7+w*.3)*.06;float s=n-(rn((q+vec2(-1.2,1.2))*.11+w*.1)*.5+rn((q+vec2(-1.2,1.2))*.27+w*.2)*.3+rn((q+vec2(-1.2,1.2))*.7-w*.13)*.14+.03);
-     float b=floor(smoothstep(.34,.62,n)*7.+rh(q*7.)*.6)/7.;vec3 c=${z===16?'mix(vec3(.16,.42,.72),vec3(.93,.95,1.),b);c=mix(c*vec3(.72,.82,1.),c*vec3(1.1,1.04,.94),smoothstep(-.09,.09,s))':'mix(uDat*.7,mix(uNhan,uSang,.18)*.8,b*b);c*=.75+.7*smoothstep(-.09,.09,s);vec2 g=floor(p*3.);c+=uSang*step(.9965,rh(g))*(.55+.45*sin(uT*2.+rh(g+7.)*40.))*(1.-b)'};gl_FragColor=vec4(c,1.);
+     float b=floor(smoothstep(.34,.62,n)*7.+rh(q*7.)*.6)/7.;vec3 c=${z===16?'mix(vec3(.16,.42,.72),vec3(.93,.95,1.),b);c=mix(c*vec3(.72,.82,1.),c*vec3(1.1,1.04,.94),smoothstep(-.09,.09,s))':'mix(uDat*1.1,uNhan*.75,b);c=mix(c,mix(uNhan,uSang,.45),b*b*b*.55);c*=.8+.45*smoothstep(-.09,.09,s);vec2 g=floor(p*3.);c+=uSang*step(.9965,rh(g))*(.55+.45*sin(uT*2.+rh(g+7.)*40.))*(1.-b)'};gl_FragColor=vec4(c,1.);
      #include <colorspace_fragment>
      }`}));m.userData={theo:1,y:-11};m.renderOrder=-2;m.frustumCulled=false;G.add(m);return}
   U.uTruong.value=truong(a);
   // ----- đất -----
   const NEN={co:`float la=rh(floor(q*vec2(9.,5.)));float t=rn(q*.31)*.55+rn(q*1.3)*.3+la*.22;t=floor(t*6.)/6.;c=uDat*mix(vec3(.62,.78,.8),vec3(1.3,1.18,.86),t);c=mix(c,uDuong*.72,.35*smoothstep(.62,.8,rn(q*.19+9.)));`,
    cat:`float so=sin(q.y*3.1+q.x*.9+rn(q*.42)*7.5);float g=rn(q*.2);c=${z===8?'mix(uDat,uDuong,.45)':'uDat'}*mix(vec3(.86,.85,.88),vec3(1.09,1.05,.98),smoothstep(-.7,.9,so)*.65+g*.35);c*=1.-.1*smoothstep(.82,1.,so);c*=.96+.08*rh(q*11.);c=mix(c,uDat*vec3(.8,.72,.66),.6*step(.991,rh(floor(q*7.))));`,
-   tuyet:`float t=rn(q*.24)*.6+rn(q*.9)*.4;c=mix(vec3(.5,.68,.88),vec3(.93,.97,1.),smoothstep(.2,.68,t));c*=.95+.07*sin(q.y*1.7+q.x*.6+rn(q*.4)*6.);c+=vec3(.5,.6,.7)*step(.991,rh(floor(q*9.)))*pow(max(0.,sin(uT*1.7+rh(floor(q*9.)+3.)*40.)),6.);`,
+   tuyet:`float t=rn(q*.24)*.6+rn(q*.9)*.4;c=mix(vec3(.5,.68,.88),vec3(.93,.97,1.),smoothstep(.2,.68,t));c*=.95+.07*sin(q.y*1.7+q.x*.6+rn(q*.4)*6.);c+=vec3(.5,.6,.7)*step(.996,rh(floor(q*20.)))*pow(max(0.,sin(uT*1.7+rh(floor(q*20.)+3.)*40.)),6.);`,
    da:`vec2 v=q*.62;vec2 o=floor(v),fv=fract(v);float d1=9.,d2=9.;float id=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 e=vec2(x,y);vec2 s=e+vec2(rh(o+e),rh(o+e+19.))-fv;float d=dot(s,s);if(d<d1){d2=d1;d1=d;id=rh(o+e+5.);}else d2=min(d2,d);}float ke=1.-smoothstep(.02,.11,sqrt(d2)-sqrt(d1));c=uDat*${z===10?'1.7':'1.25'}*(.72+.5*id+.35*(rn(q*1.4)-.5)+.12*rh(q*7.));c=mix(c,uDat*.35,ke*.8);${z===14?'c+=vec3(1.,.22,.03)*ke*smoothstep(.52,.75,rn(q*.16+3.))*(.7+.4*sin(uT*1.6+q.x*.5));':z===10||z===17||z===12?'c+=uSang*ke*smoothstep(.62,.82,rn(q*.14+3.))*(.35+.25*sin(uT*1.2+q.x*.4));':''}`,
    bang:`float t=rn(q*.3);c=uDat*(.8+.4*t);`}[k.k];
   const pp=new T.PlaneGeometry(73.26,54.12,111,82).rotateX(-Math.PI/2),dat=new T.MeshLambertMaterial();dat.customProgramCacheKey=()=>'dat'+z;
@@ -72,7 +72,7 @@ const MATDAT=(()=>{const T=THREE,{sin,cos,hypot,abs,min,max,floor}=Math;
    n.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader='varying vec2 vQ;\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position;vQ=(modelMatrix*vec4(position,1.)).xz;');
     s.fragmentShader='varying vec2 vQ;uniform vec3 uSang;\n'+NN+CHUNG+s.fragmentShader.replace('#include <color_fragment>',`vec2 q=floor(vQ*20.)/20.;float w=truong(q).y;if(w<-1.2)discard;vec2 lay=vec2(rn(q*.8+uT*.3),rn(q*.8-uT*.26+7.))-.5;vec2 e=q+lay*.9;
      ${lava?`float v=rn(e*.7+vec2(uT*.12,0.))*.6+rn(e*1.9-vec2(uT*.09,.05*uT))*.4;vec3 c=mix(${sau},${nong},smoothstep(.3,.62,v));c=mix(c,vec3(.12,.03,.03),smoothstep(.5,.36,v)*.92);c=mix(c,${bot},smoothstep(.62,.78,v));c+=vec3(1.,.5,.1)*(1.-smoothstep(0.,.9,w))*.6;diffuseColor.rgb=c*1.35;`
-     :bang?`float v=rn(q*.35)*.6+rn(q*1.2)*.4;vec3 c=mix(${sau},${nong},floor(v*7.)/7.);float n1=abs(rn(q*.5+3.)-.5),n2=abs(rn(q*1.3+11.)-.5);c=mix(c,${bot},(1.-smoothstep(0.,.018,n1))*.8+(1.-smoothstep(0.,.02,n2))*.3);float r=truong(q).x;c=mix(c,vec3(.9,.96,1.),smoothstep(.5,.7,rn(q*.22+20.)+.25*(1.-smoothstep(0.,2.5,r))));c+=vec3(.55,.75,.9)*smoothstep(.72,.8,rn(vec2(q.x+q.y*.8+uT*.25,q.y*.12)*.6))*.28;c+=step(.993,rh(floor(q*7.)))*pow(max(0.,sin(uT*2.+rh(floor(q*7.)+2.)*30.)),8.);diffuseColor.rgb=c*nang(q,vec3(.7,.8,.95),vec3(1.12,1.08,1.));`
+     :bang?`float v=rn(q*.35)*.6+rn(q*1.2)*.4;vec3 c=mix(${sau},${nong},floor(v*7.)/7.);float n1=abs(rn(q*.5+3.)-.5),n2=abs(rn(q*1.3+11.)-.5);c=mix(c,${bot},(1.-smoothstep(0.,.018,n1))*.8+(1.-smoothstep(0.,.02,n2))*.3);float r=truong(q).x;c=mix(c,vec3(.9,.96,1.),smoothstep(.5,.7,rn(q*.22+20.)+.25*(1.-smoothstep(0.,2.5,r))));c+=vec3(.55,.75,.9)*smoothstep(.72,.8,rn(vec2(q.x+q.y*.8+uT*.25,q.y*.12)*.6))*.28;c+=step(.9965,rh(floor(q*20.)))*pow(max(0.,sin(uT*2.+rh(floor(q*20.)+2.)*30.)),8.);diffuseColor.rgb=c*nang(q,vec3(.7,.8,.95),vec3(1.12,1.08,1.));`
      :`float sau=smoothstep(.1,${z===6?'11.':'5.'},w);vec3 c=mix(${nong},${sau},floor(sau*9.+rh(q*20.)*.7)/9.);
      float v1=rn(e*1.5+vec2(uT*.35,uT*.1)),v2=rn(e*1.5+vec2(-uT*.2,uT*.27)+31.);float vang=smoothstep(.055,.0,abs(v1-v2));c+=${bot}*vang*mix(${z===9||z===12?'.1,.05':'.42,.13'},sau);// lưới nắng dưới nước
      float song=rn(q*vec2(.5,2.6)+vec2(uT*.4,-uT*.55));c+=${bot}*smoothstep(.74,.84,song)*${z===9||z===12?'.12':'.38'}*smoothstep(1.,3.,w);
