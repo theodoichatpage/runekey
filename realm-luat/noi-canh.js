@@ -1,17 +1,19 @@
 /* ===== Nối 19 cảnh 3D vào game theo vùng thật =====
    Trong game cảnh 3D luôn là region 0. Mỗi lần đổi vùng chỉ thay dữ liệu đường và cảnh ở chỗ này,
    nên luật, quái, đồ rơi và bản lưu không biết gì về việc đổi cảnh. */
+const BIEN={vi:['HỌC VIỆN','MARTHA','QUÁN TRỌ','THỢ MAY'],en:['ACADEMY','MARTHA','INN','TAILOR'],L:[],ui:null,
+ ve(){if(this.ui===UI)return;this.ui=UI;for(const [c,m,v] of this.L){c.fillStyle='#412421';c.fillRect(4,4,120,26);c.fillStyle='#ffe6a2';c.fillText((this[UI]||this.vi)[v],64,24);m.needsUpdate=true}}};
 const CANH=(()=>{let cur=null,key=null,gl=null,D=null;
  const sao=n=>Object.fromEntries(Object.entries(TowerMesh).filter(([k])=>!n||k==='Meadow'||k.startsWith('Ridge')).map(([k,v])=>[k,v.map(a=>a.slice())]));
  function don(){if(!cur)return;cur.detach();Azure.root.removeFromParent();const tex=new Set();
   cur.scene.traverse(o=>{o.geometry?.dispose();for(const m of [].concat(o.material||[])){for(const v of Object.values(m))if(v?.isTexture)tex.add(v);m.dispose()}o.shadow?.map?.dispose()});
   if(cur.scene.background?.isTexture)tex.add(cur.scene.background);tex.forEach(t=>t.dispose());cur=null}
- function use(z){if(key===z)return;don();key=z;D=z===3?CANH_D3:DayAtlas[z];RKRoutes[0]=z===3?CANH_R3:D;RK.art=null;RK.frame=null;RK.target=null;OCC.xoa();
+ function use(z){if(key===z)return;don();BIEN.L=[];BIEN.ui=null;key=z;D=z===3?CANH_D3:DayAtlas[z];RKRoutes[0]=z===3?CANH_R3:D;RK.art=null;RK.frame=null;RK.target=null;OCC.xoa();
   const t=performance.now();cur=z===3?CANH_T(RKRoutes,sao()):CANH_F(D,z,RKRoutes,sao(1));CANH.ms=performance.now()-t}
- return{use,gl(){return gl=gl||new THREE.WebGLRenderer({antialias:false,alpha:false,powerPreference:'high-performance'})},
+ return{use,bien(c,m,v){BIEN.L.push([c,m,v]);BIEN.ui=null},gl(){return gl=gl||new THREE.WebGLRenderer({antialias:false,alpha:false,powerPreference:'high-performance'})},
   bam(x,z){if(view==='village')return THANH.bam(x,z);RK.click(B.map,x,z)},
   get cur(){return cur},get key(){return key},get D(){return D},get tt(){return gl&&gl.info}}})();
-const TOWER={paint:(...a)=>CANH.cur.paint(...a),click:(...a)=>CANH.cur.click(...a),shade:(...a)=>CANH.cur.shade(...a),contact:(...a)=>CANH.cur.contact(...a),fieldBlocked:(...a)=>CANH.cur.fieldBlocked(...a),detach(){CANH.cur?.detach()}};
+const TOWER={paint(...a){const p=CANH.cur.paint(...a);BIEN.ve();return p},click:(...a)=>CANH.cur.click(...a),shade:(...a)=>CANH.cur.shade(...a),contact:(...a)=>CANH.cur.contact(...a),fieldBlocked:(...a)=>CANH.cur.fieldBlocked(...a),detach(){CANH.cur?.detach()}};
 {const im=RK.image;RK.index=z=>z===3||DayAtlas[z]?0:-1;RK.image=()=>{const a=new Image();a.src='dawn/ref/M'+String(CANH.key+1).padStart(2,'0')+'.png';return a}}
 // ô đường bị vật đè (chỉ Tháp canh có) thì chặn hẳn, cả người lẫn quái
 {const sh=RK.shape;RK.shape=function(id){const r=sh.call(this,id);if(CANH.key!==3)return r;const g=r.grid,D=CANH.D,[sx,sy]=D.spawn;

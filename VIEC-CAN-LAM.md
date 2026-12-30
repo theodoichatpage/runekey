@@ -73,3 +73,8 @@ Gửi Codex:
 2. Bãi cỏ trước thành có vân gạch lát. Trong cổng thành có một cái cây chắn giữa vòm.
 3. Biển hiệu là chữ Việt trong hình, bản tiếng Anh vẫn hiện tiếng Việt. Nhà "Thợ may" chưa có dịch vụ nào trong game.
 
+### Biển hiệu theo ngôn ngữ (bản riêng)
+- `BIEN` trong `noi-canh.js` giữ canvas và texture của 4 biển, đổi `UI` thì viết lại chữ, không dựng lại cảnh. Anh: ACADEMY, MARTHA, INN, TAILOR.
+- `dung-canh.py` móc vào dòng tạo biển trong `dawn/props.js`. Nếu Codex đổi tên hay cách vẽ biển, bước dựng sẽ báo lỗi để sửa theo.
+- Đã xem ảnh: vào bằng tiếng Anh, và đổi Anh sang Việt. Không lỗi.
+
