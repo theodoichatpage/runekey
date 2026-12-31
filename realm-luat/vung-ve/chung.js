@@ -26,6 +26,10 @@ function dungVungB(d,c,props,draw){
    const stair=k>=(c.cauGo||0),points=deckLine(line)
    for(let i=0;i<points.length-1;i++){
     const [x,z]=points[i],[u,v]=points[i+1],r=Math.atan2(u-x,v-z),y=height(x,z)
+    if(c.daBuoc&&stair){
+     if(i%3===0)for(let j=-1;j<=1;j++)put(stone,i%2?0xb0a389:0x978d81,x+1.53*j*Math.cos(r),y-.02,z-1.53*j*Math.sin(r),1.91,.52,1.62,0,r)
+     continue
+    }
     put(slab,stair?(i%2?0xc7ac89:0xead2aa):(i%3?0xaf6937:0xd29049),x,y+.04,z,5.15,.16,.37,0,r)
     if(!stair)for(const side of [-2.57,2.57]){
      const a=x+side*Math.cos(r),b=z-side*Math.sin(r)
