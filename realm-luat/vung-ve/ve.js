@@ -37,6 +37,7 @@ function datVung(d,p,chart,images){
   const props=chart.moc.map(([name,a,b,width])=>{
    const x=scale(a,0)+.5,z=scale(b,1)+.5
    const mesh=new T.Group()
+   mesh.scale.y=p.tyLe?.[name]||1
    mesh.position.set(x,height(x,z)-.08,z)
    scene.add(mesh)
    const image=new Image()
