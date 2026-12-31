@@ -153,3 +153,205 @@ const RKForest = (() => {
  }
  return {build,rise,draw}
 })();
+
+// Primary trail ends at the arena. All additional trails meet a junction on the network.
+const RKExpedition=(()=>{
+ const plans={
+ 0:[[18,20,12,24,11,32,19,37,30,35,36,26,46,22,56,24,63,32,74,32],
+ [18,20,26,20,32,26,30,35],[12,24,6,16,8,8],[26,20,34,11,46,10,51,15,46,22],[56,24,62,15,74,12,82,20,74,32],[63,32,52,41,42,40,36,26]],
+ 1:[[18,20,28,20,32,13,43,13,47,21,41,28,41,36,52,39,63,34,67,24,80,22],
+ [18,20,13,25,7,25,7,38,23,38,28,31,28,20],[28,31,41,28],[47,21,58,21,58,10,71,7,79,12,80,22],[58,21,67,24],[63,34,72,42,83,39]],
+ 2:[[18,20,14,20,7,20,6,28,11,34,20,34,29,29,36,36,49,36,55,28,50,21,57,15,70,17,79,10],
+ [18,20,24,14,30,15,29,29],[30,15,39,8,47,9,50,21],[36,36,31,43,20,44,20,34],[55,28,66,35,81,31,84,22,70,17]],
+ 4:[[18,20,18,10,19,5,30,6,36,12,35,22,43,27,52,23,60,29,62,38,75,38],
+ [18,20,10,24,5,34,19,40,30,35,35,22],[18,20,26,27,30,35],[36,12,47,8,57,12,52,23],[60,29,71,19,82,22,84,33,75,38],[43,27,41,39,52,42,62,38]],
+ 5:[[18,20,9,27,12,35,26,40,39,37,44,27,38,19,41,10,53,7,65,13,70,23,82,26],
+ [18,20,30,17,38,19],[30,17,24,7,11,6],[39,37,50,42,60,34,56,24,44,27],[60,34,72,38,82,26],[56,24,65,13]],
+ 6:[[18,20,25,24,30,19,30,12,41,12,46,20,42,28,50,36,63,36,70,27,67,16,77,10],
+ [18,20,10,19,6,26,13,33,23,33,25,24],[23,33,32,42,43,41,50,36],[30,19,38,23,42,28],[46,20,55,16,60,8,67,16],[70,27,82,28,84,38,76,43]],
+ 8:[[18,20,11,24,8,33,15,41,29,41,34,33,31,22,36,14,48,9,59,13,56,24,64,29,78,29],
+ [18,20,31,22],[34,33,45,35,56,24],[45,35,52,43,70,41,78,29],[59,13,70,7,81,13,78,29],[11,24,6,12,11,6]],
+ 9:[[18,20,22,27,13,27,13,37,26,37,31,31,39,31,39,41,58,41,58,27,68,27,68,13,80,13],
+ [18,20,8,20,8,11,13,11],[22,27,31,27,31,14,39,14,39,31],[39,14,44,8,58,8,58,27],[68,27,76,34,83,34,83,24,80,13]],
+ 10:[[18,20,27,23,28,34,38,40,51,36,54,28,46,23,46,10,59,7,66,16,62,26,73,35],
+ [18,20,10,17,5,25,11,36,28,34],[27,23,35,12,46,10],[38,40,39,28,46,23],[54,28,62,26],[66,16,78,13,84,23,73,35]],
+ 12:[[18,20,28,23,33,17,33,8,47,8,47,21,58,21,65,15,78,15],
+ [18,20,9,22,6,34,18,40,30,35,28,23],[30,35,42,35,47,21],[42,35,51,42,65,42,71,31,58,21],[71,31,82,29,78,15],[33,17,40,18,47,21]],
+ 13:[[18,20,25,20,32,12,43,12,50,20,47,30,56,38,68,34,73,23,82,16],
+ [18,20,10,24,10,35,20,40,31,33,25,20],[31,33,40,39,47,30],[50,20,61,19,66,9,76,6,82,16],[61,19,68,34],[73,23,84,32,82,41]],
+ 14:[[18,20,23,27,17,35,26,41,38,38,43,31,38,21,42,12,55,7,63,14,61,26,76,31],
+ [18,20,9,22,5,30,17,35],[23,27,31,18,38,21],[43,31,50,37,59,40,76,31],[63,14,73,9,83,17,76,31],[50,37,61,26]],
+ 15:[[18,20,27,26,35,20,42,20,48,26,48,37,61,37,69,29,69,18,78,10],
+ [18,20,9,24,9,36,21,40,27,26],[21,40,36,42,48,37],[35,20,34,10,43,6,53,11,48,26],[53,11,62,8,69,18],[69,29,80,37,85,23,78,10]],
+ 16:[[18,20,11,27,13,36,26,42,35,34,34,22,46,16,56,20,58,30,68,36,80,33],
+ [18,20,26,17,34,22],[35,34,46,29,58,30],[46,16,42,7,57,6,68,13,73,23,80,33],[56,20,68,13],[11,27,5,19,6,10]],
+ 17:[[18,20,26,25,34,13,47,7,61,10,72,18,75,30,67,40,51,43,38,38,34,28,41,20,53,17,62,24,58,32,48,32,46,26],
+ [18,20,9,24,8,36,23,41,38,38],[26,25,34,28],[34,13,41,20],[61,10,53,17],[75,30,62,24],[67,40,58,32],[72,18,82,11,85,6]]
+ };
+ const features={
+  0:['target','flag','dummy'],1:['crop','mill','hay'],2:['reed','rock','bush'],4:['tent','flag','campfire'],5:['mill','hay','fence'],6:['palm','coral','wreck'],8:['remnant','palm','rock'],9:['root','cap','lily'],10:['gem','torch','cliff'],12:['column','torch','keep'],13:['isle','meteor','gem'],14:['rib','cliff','dragon'],15:['gem','throne','cliff'],16:['marble','cloud','sun'],17:['obelisk','gem','dial']
+ };
+ const waters={1:[['river',36,1.55,0]],5:[['river',52,1.8,0]],6:[['sea',16,0,0],['pool',33,30,7],['pool',61,25,8]],8:[['pool',21,12,5],['pool',44,23,7]],9:[['river',14,2,0],['pool',21,11,6],['pool',45,20,7],['pool',70,30,9]],10:[['river',49,2.1,0]],12:[['river',52,2.2,0]],15:[['pool',39,31,7],['pool',63,20,5]],16:[['river',49,1.7,0]]};
+ function build(atlas){
+
+ const snow=atlas[11];
+ snow.paths.push([1.42,24,28,20,34,12,36,8,41,16,45,30,43,39,37,35,31],
+ [1.37,39,37,49,42,61,41,70,35,67,24],[1.27,70,35,80,39,85,33,77,24]);
+
+ for(const p of snow.paths)for(let i=1;i<p.length;i+=2)if(p[i+1]===3){
+  if(p[i]===18)p[i]=19;
+  if(p[i]===15)p[i+1]=2
+ }
+ const oldOcclusion=new Set(snow.occluders.map(i=>snow.objects[i]));
+ snow.objects=snow.objects.filter(o=>(o.z===6&&[15,23].includes(o.x))||!snow.paths.some(([r,...p])=>{
+  for(let i=2;i<p.length;i+=2){
+   const [a,b,c,d]=p.slice(i-2,i+2),u=c-a,v=d-b,x=o.x-a-.5,z=o.z-b-.5;
+   const t=Math.max(0,Math.min(1,(x*u+z*v)/(u*u+v*v)));
+   if(Math.hypot(x-u*t,z-v*t)<r+o.radius+.23)return true
+  }
+  return false
+ }));
+ snow.occluders=snow.objects.flatMap((o,i)=>oldOcclusion.has(o)?[i]:[]);
+ snow.expanded=true;
+ const town=atlas[-1];
+ town.paths.push([1.55,10,29,6,35,13,40,23,39,30,35,35,31],
+ [1.5,27,20,29,26,39,26,42,20,35,15]);
+ for(const [key,roads] of Object.entries(plans)){
+  const z=+key,d=atlas[z],end=roads[0].slice(-2);
+  d.boss=end;d.paths=roads.map((p,i)=>[i?1.37:1.58,...p]);
+  for(let j=-2;j<=2;j++)d.paths.push([1.16,end[0]-3,end[1]+j,end[0]+3,end[1]+j]);
+  if(waters[z])d.water=waters[z];
+  const lines=[];
+  for(const [r,...p] of d.paths)for(let i=2;i<p.length;i+=2){
+   const [x,y,X,Y]=p.slice(i-2,i+2),a=X-x,b=Y-y;
+   lines.push([x+.5,y+.5,a,b,a*a+b*b,r])
+  }
+  const clear=(x,y,r)=>lines.every(([u,v,a,b,l,w])=>{
+   const t=Math.max(0,Math.min(1,((x-u)*a+(y-v)*b)/l));
+   return Math.hypot(x-u-t*a,y-v-t*b)>r+w+.38
+  });
+  const keep=new Set(d.occluders.map(i=>d.objects[i]));
+  d.objects=d.objects.filter(o=>clear(o.x,o.z,o.radius));
+  d.occluders=d.objects.flatMap((o,i)=>keep.has(o)?[i]:[]);
+  const kinds=features[z];
+  for(let i=0,n=0;i<130&&n<15;i++){
+   const t=kinds[n%3],orig=d.objects.find(o=>o.type===t);
+   const radius=orig?.radius||1.3,x=31+(i*17.9)%54,y=5+(i*7.27)%39;
+   if(!clear(x,y,radius)||d.objects.some(o=>Math.hypot(o.x-x,o.z-y)<o.radius+radius+1))continue;
+   if(d.water.some(([k,a,b,c])=>k==='sea'?y<a:k==='river'?Math.abs(x-a)<b+1:Math.hypot(x-a,y-b)<c)&&!['lily','coral','isle','meteor'].includes(t))continue;
+   d.objects.push({...orig,type:t,x,z:y,radius,height:orig?.height||2,v:orig?.v||0});n++
+  }
+  d.hills=roads[0].flatMap((a,i)=>i%4===2?[[a,roads[0][i+1],9+((z+i)%5),(.42+((z+i)%4)*.32)*([1,2,6,9].includes(z)?.28:1)]]:[]);
+  d.expanded=true
+ }
+ }
+ function rise(d,x,y){
+  let h=0;
+  for(const [a,b,r,s] of d.hills){let f=Math.max(0,1-((x-a)**2+(y-b)**2)/(r*r));h+=s*f*f}
+  return h
+ }
+ function bridges(d,water,height,put,slab,merge){
+  if(!d.water.length)return;
+  const stone=[12,13,14,15,16,17].includes(d.zone),placed=new Set();
+  for(const [r,...p]of d.paths.slice(0,-5))for(let i=2;i<p.length;i+=2){
+   const [a,b,c,e]=p.slice(i-2,i+2),u=c-a,v=e-b,l=Math.hypot(u,v),n=Math.ceil(l/.47),yaw=Math.atan2(-v,u);
+   for(let j=0;j<=n;j++){
+    const x=a+.5+u*j/n,y=b+.5+v*j/n,k=Math.round(x*10)+','+Math.round(y*10);
+    if(water(x,y)>.55||placed.has(k)||(d.zone===2&&Math.abs(y-20.5)<2))continue;
+    placed.add(k);
+    const h=height(x,y);
+    put(slab,stone?(j%2?0x858298:0x9897a7):(j%3?0x97623f:0xc38a57),x,h+.065,y,l/n+.025,.16,2*r+.88,0,yaw);
+    for(const side of [-1,1]){
+     const m=side*(r+.47)/l,X=x-v*m,Y=y+u*m;
+     put(slab,stone?0xcab788:0x643c29,X,h+.24,Y,l/n+.037,.24,.17,0,yaw);
+     if(j%5===1)put(slab,stone?0x747181:0x493026,X,h+.36,Y,.26,1.05,.26,0,yaw)
+    }
+   }
+  }
+  if(placed.size)merge(true,{type:'span'})
+ }
+
+// Silhouettes behind the playable space. All parts merge into the existing static mesh batches.
+function skyline(zone,{put,slab,log,stone,loop,T}){
+ const box=(c,x,y,z,w,h,d,a=0)=>put(slab,c,x,y,z,w,h,d,a);
+ const drum=(c,x,y,z,w,h)=>put(log,c,x,y,z,w,h,w);
+ const peak=new T.CylinderGeometry(.025,.54,1,8);
+ const jewel=(c,x,y,z,w,h,a=0)=>put(stone,c,x,y,z,w,h,w,a);
+ const gilt=0xe3ae4e,ivory=0xede1c4,blue=0x344b84;
+ function spire(x,z,h,w,c,roof){
+  drum(c,x,h*.5-1,z,w,h+2);
+  for(const k of [.28,.71,.94,1])drum(k===1?gilt:c,x,h*k,z,w*1.12,.19);
+  for(let j=-1;j<=1;j++)box(0x283452,x+w*.31*j,h*.83,z+w*(j?.39:.5),.28,1.04,.19);
+  put(peak,roof,x,h+w*.59,z,w*1.2,w*1.2,w*1.2);
+  drum(gilt,x,h+w*1.22,z,.11,1.74);jewel(gilt,x,h+w*1.43,z,.41,.65)
+ }
+ function arcade(x,z,w,h,c,cap){
+  for(let s of [-1,1]){
+   const a=x+s*w/2;box(c,a,h*.5-1,z,1.25,h+2,1.64);
+   for(let j=0;j<4;j++)box(j===3?cap:c,a,h*j/3,z,1.59,.28,1.87)
+  }
+  for(let i=0;i<19;i++){
+   const a=(i+.5)*Math.PI/19;
+   box(i===9?cap:c,x+w*.5*Math.cos(a),h+w*.5*Math.sin(a),z,i===9?1.54:1.04,w*.083,1.55,a)
+  }
+ }
+ if([-1,12,15,16].includes(zone)){
+  const dark=zone===12,c=dark?0x514962:zone===15?0x99dbf4:ivory,roof=dark?0x4a275d:zone===15?0x2e9ec9:blue;
+  const mid=zone===-1?18:20;
+  for(let i=-3;i<=3;i++){
+   const a=mid+i*5.3,h=9-Math.abs(i)*1.38;
+   box(c,a,h*.5-1,-6,5.36,h+2,5);
+   for(let k=-1;k<=1;k++){box(roof,a+k*1.35,h-1.5,-3.47,.74,1.65,.17);box(gilt,a+k*1.35,h-2.37,-3.42,.93,.16,.22)}
+   for(let j=0;j<5;j++)box(roof,a,h+j*.46,-6,5.55,.57,5.6-j*1.03);
+   if(i)spire(a+Math.sign(i)*2.1,-3,h+1.6+(i%2?1.15:0),3.1,c,roof)
+  }
+  arcade(mid,-1.8,6,4,c,gilt);
+  if(zone===-1){
+  put(loop,gilt,mid,8.8,-2.9,4.5,4.5,4.5);
+  put(log,roof,mid,8.8,-3.13,4.1,.21,4.1,0,0,Math.PI/2);
+  for(let j=0;j<12;j++)box(gilt,mid+1.74*Math.sin(j*.524),8.8+1.74*Math.cos(j*.524),-2.94,.14,.44,.12,-j*.524);
+  box(gilt,mid+.5,9.15,-2.8,1.61,.13,.16,.62);box(gilt,mid-.32,9.4,-2.8,.14,1.51,.17,.54)
+  }else{
+   const c=dark?0xb94996:zone===15?0x50cdea:gilt;
+   put(loop,c,mid,8.5,-2.9,3.65,3.65,3.65);
+   for(let i=0;i<8;i++)box(c,mid+1.26*Math.sin(i*.785),8.5+1.26*Math.cos(i*.785),-2.93,.31,1.85,.35,-i*.785);
+   jewel(ivory,mid,8.5,-2.6,1.38,2.17)
+  }
+ }
+ if(zone===4){
+  arcade(18.5,10,6.8,4.5,0x948980,0xd9c39a);
+  for(const x of [13.8,23.2])spire(x,10,7,3.95,0x887f70,0xa14a31)
+ }
+ if([0,1,2,3,5,6,8,9,10,11,14].includes(zone)){
+  const colors={3:0x9e6638,6:0x625942,8:0xb66736,10:0x464052,11:0x8299b4,14:0x523936};
+  for(let i=0;i<35;i++){
+   const x=-13+i*3.4,z=-7-4*Math.cos(i*2.61),h=(5+3*Math.sin(i*.79)+2*Math.cos(i*3.5))*([8,10,11,14].includes(zone)?1.48:.66);
+   if((zone===6||zone===5)&&i%10<7)continue;
+   const c=colors[zone]||0x64665b;
+   jewel(c,x,h*.23,z,8,h*1.75,.28*Math.sin(i));
+   if(zone===8){for(let k=0;k<4;k++)drum(k%2?0xc77942:0xb66134,x,h*(.28+k*.22),z,6.8-k*.38,h*.245)}
+   else if(zone!==10&&zone!==14)jewel(zone===11?0xeaf8ff:zone===3?0xbb6524:0x698736,x,h*.82,z,6.8,h*.58)
+  }
+ }
+ if(zone===3)for(const x of [35,57,74])spire(x,-2,9+(x%4),4,0x837668,0x673e38);
+ if(zone===11){arcade(58,1,7,5.1,0xb0c3ce,ivory);spire(63,1,7,2.85,0xb0c3ce,blue)}
+ if(zone===8||zone===9)arcade(20,2,7,4.3,zone===8?0xcd8c55:0x697659,gilt);
+ if(zone===13){
+  for(let i=0;i<9;i++){
+   const x=2+i*10,z=-6-6*Math.sin(i*4),y=2+2*Math.sin(i*2);
+   jewel(0x463457,x,y-2,z,9,7);drum(0x766383,x,y+1,z,7.6,.7);
+   if(i%2)arcade(x,z,3.3,4,0x796891,0xc587fc);
+   else jewel(0xc15aff,x,y+3,z,1.27,5)
+  }
+ }
+ if(zone===17){
+  for(let i=0;i<6;i++){
+   drum(i%2?0x3c3e5d:0x545479,18,1.6*i,-1,10-i*.7,1.67);
+   drum(0x6bbdda,18,1.6*i+.75,-1,10.3-i*.7,.14)
+  }
+  jewel(0x58dafa,18,11.1,-1,2.4,5.2)
+ }
+ peak.dispose()
+}
+ return {build,rise,bridges,skyline}
+})();

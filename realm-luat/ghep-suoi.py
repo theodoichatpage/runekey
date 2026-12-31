@@ -102,11 +102,15 @@ R("(guard?'-pixel-clear93':'-pixel-day')","(guard?'-pixel-clear93':'-pixel-day')
 R("nursery[i%3===2&&i!==14?'oak':'tree_maple_2'].clone()","nursery.tree_maple_2.clone()");R("if(i%3===2&&i!==14)tr.scale.set(h*.56,h*.76,h*.56);\n  else if(","if(")
 MOI('3','(x,z)=>z>17.5&&z<44.5?Math.abs(x-creek(z))-1.1:9','mix(${MT.CA},')
 dau=c[:K];i=dau.index('\n')+1;dau=dau[:i]+'window.RKRelics?.paths(DayAtlas[11]);\n'+dau[i:] # nhánh đường của phe-tich.js, chỉ Núi Tuyết
-dau=dau.replace("window.RKRelics?.paths(DayAtlas[11]);","window.RKRelics?.paths(DayAtlas[11]);\nRKForest.build(DayAtlas[7]);",1)
-s0=s0.replace("return a*(sin(x*.34","return (Z===7?RKForest.rise(x,z):0)+a*(sin(x*.34",1)
+dau=dau.replace("window.RKRelics?.paths(DayAtlas[11]);","window.RKRelics?.paths(DayAtlas[11]);\nRKForest.build(DayAtlas[7]);\nRKExpedition.build(DayAtlas);",1)
+s0=s0.replace("return a*(sin(x*.34","return (Z===7?RKForest.rise(x,z):D.hills?RKExpedition.rise(D,x,z):0)+a*(sin(x*.34",1)
 s0=s0.replace("if(t==='tree'||Z2","if(Z===7)RKForest.draw(t,{B,C,O,K,fire,scene,T,motions,x,y,z,height});\n  if(t==='tree'||Z2",1)
-s0=s0.replace('if(!M.g[z][x])return false;', 'if(Z===7)return !!M.g[z][x];\n if(!M.g[z][x])return false;',1)
+s0=s0.replace('if(!M.g[z][x])return false;', 'if(Z===7||D.expanded)return !!M.g[z][x];\n if(!M.g[z][x])return false;',1)
 s0=s0.replace("for(const mesh of foreground93){","for(const mesh of foreground93){\n   if(mesh.userData.foreground93.type==='span')continue;",1)
+s0=s0.replace(" border(Z,waterAt);"," if(D.expanded)RKExpedition.bridges(D,waterAt,height,put,slab,merge);\n border(Z,waterAt);",1)
+s0=s0.replace(" border(Z,waterAt);"," RKExpedition.skyline(Z,{put,slab,log,stone,loop,T});merge();\n border(Z,waterAt);",1)
+s=s.replace(" merge();\n for(let j=0;j<640;j++){"," RKExpedition.skyline(3,{put,slab,log,stone,loop,T});\n merge();\n for(let j=0;j<640;j++){",1)
+dau=dau.replace("return RKRoutes[0]})(),CANH_D3","RKRoutes[0].paths.push([1.23,30,32,25,36,19,41,10,39,6,33,6,26],[1.24,46,43,55,43,66,40,74,37,78,30]);\nreturn RKRoutes[0]})(),CANH_D3",1)
 open('canh-suoi.js','w',encoding='utf-8',newline='\n').write(dau+s0+s);s=s0
 # trang chơi thử: vào thẳng Bờ Suối bằng nhân vật giả, không ghi bản lưu nào
 t=open('_xoay.html',encoding='utf-8').read()
