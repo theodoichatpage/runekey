@@ -167,8 +167,6 @@ const RKExpedition=(()=>{
  [18,20,10,24,5,34,19,40,30,35,35,22],[18,20,26,27,30,35],[36,12,47,8,57,12,52,23],[60,29,71,19,82,22,84,33,75,38],[43,27,41,39,52,42,62,38]],
  5:[[18,20,9,27,12,35,26,40,39,37,44,27,38,19,41,10,53,7,65,13,70,23,82,26],
  [18,20,30,17,38,19],[30,17,24,7,11,6],[39,37,50,42,60,34,56,24,44,27],[60,34,72,38,82,26],[56,24,65,13]],
- 6:[[8,42,8,40,16,39,19,32,17,25,18,20,25,24,30,19,30,12,41,12,46,20,42,28,50,36,63,36,70,27,67,16,77,10],
- [8,40,8,32],[18,20,10,20,6,16,6,10,23,10,30,12],[19,32,23,33,25,24],[23,33,32,42,43,41,50,36],[30,19,38,23,42,28],[46,20,55,16,60,8,67,16],[70,27,82,28,84,38,76,43]],
  8:[[18,20,11,24,8,33,15,41,29,41,34,33,31,22,36,14,48,9,59,13,56,24,64,29,78,29],
  [18,20,31,22],[34,33,45,35,56,24],[45,35,52,43,70,41,78,29],[59,13,70,7,81,13,78,29],[11,24,6,12,11,6]],
  9:[[18,20,22,27,13,27,13,37,26,37,31,31,39,31,39,41,58,41,58,27,68,27,68,13,80,13],
@@ -213,10 +211,10 @@ const RKExpedition=(()=>{
  }));
  snow.occluders=snow.objects.flatMap((o,i)=>oldOcclusion.has(o)?[i]:[]);
  snow.expanded=true;
- DawnQuay.build(atlas[-1]);
+ DawnQuay.build(atlas[-1]);loadCoral(atlas[6]);
  for(const [key,roads] of Object.entries(plans)){
   const z=+key,d=atlas[z],end=roads[0].slice(-2);
-  if(z===6)d.spawn=[8,42];
+
   d.boss=end;d.paths=roads.map((p,i)=>[i?1.37:1.58,...p]);
   for(let j=-2;j<=2;j++)d.paths.push([1.16,end[0]-3,end[1]+j,end[0]+3,end[1]+j]);
   if(waters[z])d.water=waters[z];
@@ -241,7 +239,7 @@ const RKExpedition=(()=>{
    d.objects.push({...orig,type:t,x,z:y,radius,height:orig?.height||2,v:orig?.v||0});n++
   }
   d.hills=roads[0].flatMap((a,i)=>i%4===2?[[a,roads[0][i+1],9+((z+i)%5),(.42+((z+i)%4)*.32)*([1,2,6,9].includes(z)?.28:1)]]:[]);
-  if(z===6||z===13)RKIslandField(d);
+  if(z===13)RKIslandField(d);
   d.expanded=true
  }
  }
@@ -251,13 +249,12 @@ const RKExpedition=(()=>{
   return h
  }
  function bridges(d,water,height,put,slab,merge){
-  if(!d.water.length)return;
+  if(d.zone===6||!d.water.length)return;
   const stone=[12,13,14,15,16,17].includes(d.zone),placed=new Set();
   for(const [r,...p]of d.paths.slice(0,-5))for(let i=2;i<p.length;i+=2){
    const [a,b,c,e]=p.slice(i-2,i+2),u=c-a,v=e-b,l=Math.hypot(u,v),n=Math.ceil(l/.47),yaw=Math.atan2(-v,u);
    for(let j=0;j<=n;j++){
     const x=a+.5+u*j/n,y=b+.5+v*j/n,k=Math.round(x*10)+','+Math.round(y*10);
-    if(d.zone===6&&x<24.1&&Math.abs(y-10.5)<1.2)continue;
     if(water(x,y)>.55||placed.has(k)||(d.zone===2&&Math.abs(y-20.5)<2))continue;
     placed.add(k);
     const h=height(x,y);
@@ -437,7 +434,7 @@ function skyline(zone,{put,slab,log,stone,loop,T}){
   arcade(18.5,10,6.8,4.5,0x948980,0xd9c39a);
   for(const x of [13.8,23.2])spire(x,10,7,3.95,0x887f70,0xa14a31)
  }
- if([0,1,2,3,5,6,8,9,10,11,14].includes(zone)){
+ if([0,1,2,3,5,8,9,10,11,14].includes(zone)){
   const colors={3:0x9e6638,6:0x625942,8:0xb66736,10:0x464052,11:0x8299b4,14:0x523936};
   for(let i=0;i<35;i++){
    const x=-13+i*3.4,z=-7-4*Math.cos(i*2.61),h=(5+3*Math.sin(i*.79)+2*Math.cos(i*3.5))*([8,10,11,14].includes(zone)?1.48:.66);
@@ -497,8 +494,7 @@ function driftingLight(z,T,scene){
 }
 // Signed shoreline shared by the scene, bridges, vegetation and the navigation map.
 function RKIslandField(d){
- const islands=d.zone===6?
- [[8,37,8,10],[6,12,5,8],[24,10,4,5],[16,21,10,6],[21,34,7,5],[33,42,6,5],[32,15,6,7],[44,15,5,7],[42,28,6,5],[53,37,8,5],[67,32,6,8],[58,11,5,5],[67,17,5,5],[78,10,7,6],[83,31,5,7],[76,43,5,4]]:
+ const islands=
  [[17,20,8,6],[13,36,9,6],[29,32,5,6],[37,12,9,6],[49,23,6,7],[56,38,7,5],[64,11,5,6],[69,31,5,7],[81,14,6,7],[82,39,5,6]];
  const width=360,height=200,data=new Uint8Array(width*height);
  for(let j=0;j<height;j++)for(let i=0;i<width;i++){
@@ -515,33 +511,34 @@ function RKIslandField(d){
   if(x<0||x>=90||z<0||z>=50)return -4;
   return (data[Math.floor(z*4)*width+Math.floor(x*4)]-128)/32
  }};
- if(d.zone===6){
-  d.objects=d.objects.filter(o=>!(o.x<16&&o.z>27)&&!(o.x<25&&Math.abs(o.z-10.5)<4)).filter(o=>o.type!=='palm'||d.coast.at(o.x,o.z)>.35);
-  for(const [a,b,w,h] of islands)for(let j=0;j<4;j++){
-   const x=a+w*.64*Math.cos(j*1.8+a),z=b+h*.72*Math.sin(j*1.8+a);
-   const near=d.paths.some(([r,...p])=>{
-    for(let i=2;i<p.length;i+=2){
-     const u=p[i]-p[i-2],v=p[i+1]-p[i-1],X=x-p[i-2]-.5,Y=z-p[i-1]-.5;
-     const t=Math.min(1,Math.max(0,(u*X+v*Y)/(u*u+v*v)));
-     if(Math.hypot(X-u*t,Y-v*t)<r+1.4)return true
-    }
-    return false
-   });
-   if(x<16&&z>27||x<25&&Math.abs(z-10.5)<3.3)continue;
-   if(Math.hypot(x-10.5,z-23)<4)continue;
-   if(!near&&d.coast.at(x,z)>.3&&!d.objects.some(o=>Math.hypot(x-o.x,z-o.z)<2.1))
-    d.objects.push({type:'palm',radius:.57,height:3.3+.58*Math.sin(x),x,z,v:1})
-  }
-  d.occluders=d.objects.flatMap((o,i)=>o.height>=1.25?[i]:[])
+}
+function loadCoral(d){
+ const {shore}=CoralChart,paths=chartLines(CoralChart,1.6),spawn=[8,42],boss=[78,7]
+ const objects=CoralChart.objects.filter(o=>clearance(paths,o.x,o.z)>o.radius+.21)
+ const decks=CoralChart.cau.map((p,i)=>[i===3?'stair':'timber',deckLine(p)])
+ CoralChart.decks=decks
+ const land=shore.split('')
+ for(let k=0;k<4500;k++){
+  const x=k%90+.5,z=(k/90|0)+.5
+  if(clearance(paths,x,z)<.1)land[k]='1'
+  if(decks.some(([t,p])=>t!=='stair'&&p.slice(3,-3).some(([a,b])=>Math.hypot(a-x,b-z)<1.65)))land[k]='0'
  }
+ Object.assign(d,{paths,spawn,boss,objects,expanded:true,hills:[],water:[['coast']],occluders:objects.map((_,i)=>i)})
+ const data=new Uint8Array(4500)
+ for(let k=0;k<data.length;k++){
+  let s=4
+  for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++){
+   const n=k+i+90*j
+   if(land[n]&&land[n]!==land[k]&&Math.abs(n%90-k%90)<5)s=Math.min(s,Math.hypot(i,j)-.5)
+  }
+  data[k]=Math.min(255,128+Math.round((land[k]==='1'?32:-32)*s))
+ }
+ d.coast={data,width:90,height:50,at(x,z){
+  return x>=0&&x<90&&z>=0&&z<50?(data[Math.floor(z)*90+Math.floor(x)]-128)/32:-4
+ }}
 }
-
-// Coral coast: the crest of the arch and the player projection share this height.
-function coralRise(x,z){
- const q=(x-14.5)/8.5;
- return Math.abs(q)<1&&Math.abs(z-10.5)<4.5?3.55*(1-q*q)**2:0
-}
-const coralHuts=[[78,5],[83,23],[71,40],[63,5]];
+function coralRise(){return 0}
+const coralHuts=[[79.2,4.3],[80.1,33.8]];
 function coralCoast({put,T,stone,slab,log,merge,height,scene,motions}){
  const {sin,cos,PI}=Math;
  const box=(c,x,y,z,w,h,d,a=0)=>put(slab,c,x,y,z,w,h,d,a);
@@ -564,7 +561,7 @@ function coralCoast({put,T,stone,slab,log,merge,height,scene,motions}){
   }
  }
  // Cave mouth at (8,32). Deep blue nested stone tunnel with a recessed pool.
- const cx=8.5,cz=32.5;
+ const cx=13.05,cz=37.5;
  for(let j=0;j<5;j++){
   let r=3.32-j*.21;
   for(let i=0;i<=16;i++){
@@ -574,45 +571,52 @@ function coralCoast({put,T,stone,slab,log,merge,height,scene,motions}){
   }
   for(let s of [-1,1])rock(0x756858,cx+s*r,.27,cz-j*.93,1.92,2.83,2.1)
  }
- for(let i=0;i<5;i++)rock([0x101929,0x112a39,0x134458,0x126477,0x18a9ae][i],cx,.12,28+i*.24,8-i*1.08,8-i*1.51,1.11);
+ for(let i=0;i<5;i++)rock([0x101929,0x112a39,0x134458,0x126477,0x18a9ae][i],cx,.12,cz-4.5+i*.24,8-i*1.08,8-i*1.51,1.11);
  for(let j=0;j<18;j++){
-  const side=j%2?1:-1,x=cx+side*(4.12+(j%5)*.69),z=31.5+2.08*cos(j*4),h=4.5+2*sin(j*1.36);
+  const side=j%2?1:-1,x=cx+side*(4.12+(j%5)*.69),z=cz-1+2.08*cos(j*4),h=4.5+2*sin(j*1.36);
   rock(limestone[j%5],x,h*.29,z,3.42,h*1.63,3.55,.21*sin(j));foliage(x,h*.98,z,1.74,j)
  }
  for(let s of [-1,1]){
-  palm(cx+s*5.1,3.58,32.45,s===1?3.1:4.15);
+  palm(cx+s*5.1,3.58,cz,s===1?3.1:4.15);
   for(let j=0;j<14;j++){
-   const x=cx+s*(3.15+Math.abs(sin(j))*2.6),z=33.7+j*.29;
+   const x=cx+s*(3.15+Math.abs(sin(j))*2.6),z=cz+1.2+j*.29;
    rock(limestone[j%5],x,.27,z,1.24,.38+1.3*Math.abs(sin(j*3)),1.19);
    if(j%2===0)foliage(x,.83,z,.77,j)
   }
  }
  for(let j=0;j<11;j++){
   let x=cx-2.8+j*.56;
-  rock(0x85796f,x,3.63-.18*(x-cx)**2,32.52,.36,1.05+.52*cos(j*4),.39);
-  if(j%3===1)for(let k=0;k<5;k++)rock(greens[k%4],x+.04*k,4-k*.27,33.34,.21,.4,.23)
+  rock(0x85796f,x,3.63-.18*(x-cx)**2,cz,.36,1.05+.52*cos(j*4),.39);
+  if(j%3===1)for(let k=0;k<5;k++)rock(greens[k%4],x+.04*k,4-k*.27,cz+.84,.21,.4,.23)
  }
  merge(true,{type:'cave'});
- // An actual vaulted crossing with graduated voussoirs and broken parapets.
- for(let j=0;j<=40;j++){
-  const x=6+j*.425,z=10.5,y=height(x,z),slope=Math.atan((height(x+.2,z)-height(x-.2,z))/.4);
-  box(j%4?sand:0xd4b68b,x,y-.09,z,.54,.28,4.25,slope);
-  const depth=Math.max(.3,y+.78-2.72*Math.sqrt(Math.max(0,1-((x-14.5)/4.88)**2)));
-  for(let s of [-1,1]){
-   box(limestone[j%5],x,y-.16-depth*.49,z+s*1.77,.51,depth+.08,.74,slope*.36);
-   if(j%7!==0)box(0xb8a68d,x,y+.24,z+s*2.02,.48,.41,.48,slope);
-   if(j%7===3)foliage(x,y+.41,z+s*2.2,.77,j)
+ // Planks follow the fitted image-space deck rather than a second route.
+ // The north-west natural arch is a landmark over open water, not a road.
+ for(let i=0;i<=36;i++){
+  const a=PI*i/36,x=17.1+7.15*cos(a),y=6.75*sin(a)
+  for(let j=-2;j<=2;j++)rock(limestone[(i+j+5)%5],x,y+.17*sin(i+j),7+j*.82,2.55,2.36,1.74,a)
+  if(i%2===1)foliage(x,y+1.28,7.74,1.78,i)
+ }
+ merge(true,{type:'arch'})
+ for(const [type,deck]of CoralChart.decks){
+  const arch=type==='arch',pier=type==='pier',half=arch?1.87:pier?2:1.5
+  for(let j=1;j<deck.length;j++){
+   const [x0,z0]=deck[j-1],[x1,z1]=deck[j],x=(x0+x1)/2,z=(z0+z1)/2
+   const yaw=Math.atan2(z0-z1,x1-x0),len=Math.hypot(x1-x0,z1-z0),h=height(x,z)
+   put(slab,arch?limestone[j%5]:j%3?0xb87544:0xd39a58,x,h-.04,z,len+.095,.24,half*2,0,yaw)
+   for(const side of [-1,1]){
+    const X=x+side*half*sin(yaw),Z=z+side*half*cos(yaw)
+    if(arch){
+     const bottom=Math.max(-.48,2.58*Math.sqrt(Math.max(0,1-((x-18.4)/6)**2))-.3)
+     const depth=Math.max(.39,h-bottom)
+     rock(limestone[j%5],X,h-depth*.5,Z,.94,depth+.62,1.06,.13*sin(j))
+     if(j%4===1)foliage(X,h+.27,Z,.84,j)
+    }else{
+     if(j%6===1)put(log,0x563120,X,h-.21,Z,.2,2.37,.2)
+     if(!pier)put(slab,0x744124,X,h+.78,Z,len+.06,.12,.12,0,yaw)
+    }
+   }
   }
- }
- for(let j=0;j<25;j++){
-  let a=Math.PI*(j+.5)/25;
-  const x=14.5+5.05*cos(a),y=2.5*sin(a);
-  box(j%3?0xc7b89e:0x948979,x,y,10.5,.62,.67,4.55,a);
- }
- for(let s of [-1,1])for(let j=0;j<13;j++){
-  const x=14.5+s*(5.66+(j%4)*.87),z=13.26+.7*sin(j);
-  rock(limestone[j%5],x,.17,z,1.38,1.3+.73*cos(j*4),1.53);
-  if(j%2)foliage(x,.91,z,.83,j)
  }
  merge(true,{type:'span'});
  // Reef shelves, fishing huts on stilts and wooden landing piers.
@@ -624,19 +628,13 @@ function coralCoast({put,T,stone,slab,log,merge,height,scene,motions}){
   box(0xffd682,x+.95,2.31,z+1.37,.31,.54,.31);
   for(let j=0;j<6;j++)box(0xb67b40,x,.52-j*.076,z+2.2+j*.27,1.87,.12,.29)
  }
- for(let j=0;j<135;j++){
-  let x=2+(j*21.321)%84,z=4+(j*7.133)%40;
-  const edge=DayAtlas[6].coast.at(x,z);
-  if(edge>-.28||edge< -1.65||Math.abs(z-10.5)<3&&x<25)continue;
-  for(let i=0;i<4;i++)rock([0xce4262,0xf47e54,0x774398,0xf4ac5c][(i+j)%4],x+i*.17,.19,z+.18*sin(i),.21,.45+.38*sin(i*5),.17,i*.38)
- }
  merge();
  const glow=new T.Mesh(new T.PlaneGeometry(4.6,3.2),new T.ShaderMaterial({
  transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{pulse:{value:0}},
  vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:'varying vec2 v;uniform float pulse;void main(){vec2 p=v-vec2(.5,.17);float a=max(0.,1.-length(p*vec2(2.,1.35)));gl_FragColor=vec4(.05,.88,1.,a*a*(.9+.1*sin(pulse*3.)));}'
  }));
- glow.position.set(cx,1.56,31.1);scene.add(glow);
+ glow.position.set(cx,1.56,cz-1.4);scene.add(glow);
  const cave=scene.children.find(m=>m.userData.foreground93?.type==='cave');
  motions.push(t=>{glow.visible=cave?.visible;glow.material.uniforms.pulse.value=t});
 }
@@ -770,3 +768,26 @@ const DawnQuay=(()=>{
  }
  return {canal,crossings,build,rise,prop,draw}
 })();
+
+// Coordinates in the signed-off drawings refer to the whole frame, including the margins.
+function chartLines(c,width=1.55){
+ return [...c.duong,...c.cau].map((p,j)=>[j<c.duong.length?width:1.36,...p.map((v,i)=>v*(i%2?.5:.9)-.5)])
+}
+function deckLine(p){
+ const deck=[]
+ for(let i=2;i<p.length;i+=2){
+  const x=p[i-2]*.9,z=p[i-1]*.5,dx=p[i]*.9-x,dz=p[i+1]*.5-z,n=Math.ceil(Math.hypot(dx,dz)/.35)
+  for(let j=deck.length?1:0;j<=n;j++)deck.push([x+dx*j/n,z+dz*j/n])
+ }
+ return deck
+}
+function clearance(paths,x,z){
+ let r=Infinity
+ for(const [w,...p]of paths)for(let i=2;i<p.length;i+=2){
+  const a=p[i-2],b=p[i-1],u=p[i]-a,v=p[i+1]-b,X=x-.5-a,Z=z-.5-b
+  const t=Math.min(1,Math.max(0,(u*X+v*Z)/(u*u+v*v||1)))
+  r=Math.min(r,Math.hypot(X-u*t,Z-v*t)-w)
+ }
+ return r
+}
+const CoralChart={"hinh":"vung-06-11.png","o":[0,0,735,357],"duong":[[9,86,17,84,23,78,25,71,22,62,21,56,17,50,13,42,11.5,34,9,29],[31,51,33,48,36,42,41,37,44,31,43,23,39,18,35,15],[31,51,33,57,36,63,41,66,47,69],[56,25,60,28,66,31,68,34],[56,25,56,18,62,14,68,14,72,19,80,19,87,15],[73,41,76,46,76.5,53,73,59,66,60,58,62,55,69,54,75,58,80,63,81],[14.5,80,17,84]],"cau":[[21,56,31,51],[46,25,56,25],[47,69,54,69],[68,34,73,41],[68,61,77,74,88,78]],"nuoc":"tat ca phan khong phai cat/da la bien","moc":[["vom da",19,14,20,28],["hang da phat sang",14.5,71,14,22],["xac tau dam",50,50,12,18],["choi dong bac",88,11,16,24],["choi dong nam",89,68,17,30],["da bien nam",30,88,12,16]],"shore":"000000000000000000111111000000000000000000000000000000000000000000000000000000000000000000000000000000000000111111000011000000000000000000000000000000000000111110000000001111000100000000000000000000000000000011110000000000000000000000000111000000111111100000011111111110000000000111000000000000000001111000000000000000000000000111000000111111110000011111110100000000001110000000000000000000010000000000111100000000000111000000011111111000111111110000000000011100000000111111100000000000000000111000000000001111000000011111111111111111110000000000111000011100111111111100001100000000000000000001111111111001111111111111111111111000000000110000111000011111111111111111000000000000000111111111111111111111111111111111111100000011100001110000011111111111111111110000000000001111111111111111111100000000000000000010000111100001110000011111111000001111111000000000011111111111111111111000000000000000000010000111100011100000001110000000001111111100000000011111111111111111111100000000000000011100000111100011100000000000000000001111111000000000000111111111111111000000000000000000000000000111000111100000000000000000001111111000000000000111111111111100000000000000000000000000000111000111100000000000000000000101111000000000000111111111111100110000000000000000011000000111000111100000000100000000000101111111000000001111111111111001110000000000000011111100000111111111100000001110000000001111111111100000000100000111111111111000000000000111111100000001111111000000011100000011111111111111100000000000000001111111110000000000001111111000000000111111000000010000000111111111111111000000000000000000111111100000000000000111100000000000001111000000000000001111111111111111000000000000000000011111000000000000000000000000000000001111000000000000011111111111111000000000000000000000011111100000000000000000000000000000001111001000000000111111111111110000000000000000000000011111110000000000000000000000000000001111001000000001111111111110000000000000000000000000111111111000000000000000000000000000001111100000000001111111111110000000000000000000000001111111111000000000000000000000000010001111100000000000111111111110000000000000000000000011111111111000000000000000000000000111111111111000000000000001111111000000000000000000000011111111111000000000000000000000001111111111111100000000000000111111000000000000000000000111111111111100000000000000000000011111111111111110000000000000111110000000000000000000000111111111111100000000000000000000011111111111111110000000000011111110000000000000000000001111111111111100000000011000000000111111111111111111100000000111111110000000000000000000011111111111111100000000111111110000111111111111111111110000000111111111000000000000000011111111000111111000000000111111111000111111111111111111110000000011111111100000000000001111111110000011110000000000011111110000111111111111111111111000000011111111110000000000011111111111000000000000000000011111110000111111111111111111111100000011111111111000000000011111111111100000000000000000111111110000111111111111111111111100000011111111111000000000001111111111110000000000000001111111111000111111111111111111111110000001110001111000000000001111111111100000000000000011111111111100111111111110001111111110000000000000011000000000001111111100000000000000011111111111111100111111111100000111111110000000000000000000000000011111111000000000000000001111111111111000111111111000000111111110000000000000000000000000111111111000000000000000000011111111111111111111111000000011111110000000000000000000000000111111111100000000000000000000111111111111111111111000000011111100000000000000111000000000011111111100000000111110000000011111111111111111111100000111111000000000000001111100000000001111111100000000000000000000000000000111111111111111111111110000001100000001111100000000000011111000000000000000000000000000000011111111111111111110000000011110000000011000011000000000000000011000000000011111100000000111111111111111111100000000111110000000000000111100000000000000011100000000000001111111111111111111111111100000000001111110000000000001111100000000000000111100000000000001111111111111111111111111100000000001111110110000000000111000000000000000011000000000000011111111111111111111111111100000000000111100000000000000000000000000000000000000000000000111111111111111111111111111110000000000011000000000000000000000000000000000000000000000001111111111111111111111111111111100000000000000000000000000000000000000000000000000000000011111111111111111111111111111111100000000000000000000000000000000000000000000000000000000011111111111111010","objects":[{"type":"wreck","x":45.43,"z":25.78,"height":7.55,"radius":3.5,"v":0},{"type":"rock","x":26.17,"z":45.73,"height":7.83,"radius":1.8059999999999998,"v":1},{"type":"rock","x":30.74,"z":46.58,"height":4.84,"radius":1.204,"v":2},{"type":"rock","x":82.96,"z":15.95,"height":6.98,"radius":3.01,"v":3},{"type":"rock","x":5.19,"z":25.36,"height":6.55,"radius":2.279,"v":0},{"type":"rock","x":61.23,"z":44.87,"height":5.98,"radius":1.634,"v":1},{"type":"rock","x":69.38,"z":45.87,"height":3.99,"radius":1.505,"v":2},{"type":"rock","x":73.33,"z":25.64,"height":3.42,"radius":1.1609999999999998,"v":3},{"type":"palm","x":5.31,"z":15.24,"height":6.98,"radius":0.44,"v":0},{"type":"palm","x":28.27,"z":7.98,"height":6.7,"radius":0.44,"v":1},{"type":"palm","x":58.4,"z":7.98,"height":7.69,"radius":0.44,"v":2},{"type":"palm","x":69.01,"z":7.83,"height":8.4,"radius":0.44,"v":3},{"type":"palm","x":87.28,"z":6.41,"height":6.27,"radius":0.44,"v":0},{"type":"palm","x":34.07,"z":29.77,"height":6.84,"radius":0.44,"v":1},{"type":"palm","x":55.19,"z":38.32,"height":7.26,"radius":0.44,"v":2},{"type":"palm","x":9.63,"z":32.05,"height":6.55,"radius":0.44,"v":3},{"type":"palm","x":3.33,"z":39.6,"height":8.26,"radius":0.44,"v":0},{"type":"palm","x":9.88,"z":49,"height":5.98,"radius":0.44,"v":1},{"type":"palm","x":81.85,"z":49.57,"height":6.41,"radius":0.44,"v":2},{"type":"palm","x":80,"z":33.05,"height":5.84,"radius":0.44,"v":3},{"type":"palm","x":87.04,"z":38.75,"height":5.84,"radius":0.44,"v":0},{"type":"coral","x":21.48,"z":15.53,"height":1.99,"radius":0.46,"v":1},{"type":"coral","x":17.65,"z":18.38,"height":1.99,"radius":0.46,"v":2},{"type":"coral","x":40.62,"z":21.51,"height":1.99,"radius":0.46,"v":3},{"type":"coral","x":42.72,"z":2.99,"height":1.99,"radius":0.46,"v":0},{"type":"coral","x":47.78,"z":3.7,"height":1.99,"radius":0.46,"v":1},{"type":"coral","x":39.01,"z":41.17,"height":1.99,"radius":0.46,"v":2},{"type":"coral","x":44.32,"z":43.73,"height":1.99,"radius":0.46,"v":3},{"type":"coral","x":49.75,"z":46.3,"height":1.99,"radius":0.46,"v":0},{"type":"coral","x":84.57,"z":20.09,"height":1.99,"radius":0.46,"v":1},{"type":"coral","x":29.38,"z":33.05,"height":1.99,"radius":0.46,"v":2},{"type":"coral","x":51.36,"z":17.81,"height":1.99,"radius":0.46,"v":3},{"type":"coral","x":57.53,"z":11.11,"height":1.99,"radius":0.46,"v":0},{"type":"coral","x":59.63,"z":28.63,"height":1.99,"radius":0.46,"v":1},{"type":"coral","x":55.8,"z":23.08,"height":1.99,"radius":0.46,"v":2},{"type":"coral","x":6.05,"z":40.74,"height":1.99,"radius":0.46,"v":3},{"type":"coral","x":64.57,"z":25.78,"height":1.99,"radius":0.46,"v":0}]};
