@@ -80,3 +80,17 @@ Sửa trong `realm-luat/ghep-suoi.py`, tìm "tầm đánh rộng hơn".
 - Máy quay đứng thì nền 3D vẽ lại mỗi 31 ms, người và quái vẫn vẽ mỗi khung. Tắt để so: `&giu=0`. Tắt cây đá V4: `&alpine=0`. Về cảnh cũ: `&vat=0`.
 - FPS vẽ thật, 73 quái, đang gõ đánh, 1280x720, Vega 8, máy rảnh: cảnh mới 54,9 (p95 18,3 ms), tắt giữ nền 55,0 (18,2), cảnh cũ 55,2 (18,3). Màn hình tối đa khoảng 55. Lúc máy bận chương trình khác, cảnh trước V4 từng xuống 29,8 (p95 84,4).
 - Lưới va chạm vùng 9 đến 17 không đổi.
+
+## Phế tích, đường mòn, cỡ quái, trang soát tỷ lệ (31/12)
+- `realm-luat/phe-tich.js` (Codex, db68ceb): 8 nhánh đường và cổng, tháp đổ ở Núi Tuyết. Đường vẽ ở `TUYET.duong` trong `vat-moi.js`. Tắt để so: `&relics=0`. Mọi nhánh đi được, quái và boss đều tới được.
+- Cỡ quái theo loài: bảng `CO` trong `ghep-suoi.py`, tính bằng số lần chiều cao người (người cao 2,016 ô). Boss cao 3,6 ô. Chỉ đổi hình vẽ, không đổi máu, sát thương, ô đứng.
+- Vật cao che cả quái ở xa phía sau, mọi vùng: dòng "vật cao che cả quái" trong `ghep-suoi.py`.
+- Vào thẳng một vùng: thêm `&vung=11` (0 đến 17).
+- Trang soát tỷ lệ: `ban-suoi.html?qa=1&lop=mage&cap=60&vung=11`, mã ở `realm-luat/qa.js`. Số cạnh tên là chiều cao so với người. NPC người lớn đang là 0,74.
+- Ảnh NPC và vật phẩm mới luôn lấy từ `choi/kiem-phim-assets/`, kể cả khi máy chủ chạy với thư mục Realm.
+- FPS sau khi đổi cỡ quái, đang gõ đánh, 1280x720, Vega 8: Rừng 56 quái 52,3 (p95 33,3 ms); Núi Tuyết 41 quái 48,1 (p95 35,0 ms). Trước khi đổi cỡ, cùng chỗ ở Núi Tuyết: 57,7 (p95 20,1 ms).
+
+## Câu mở đầu cho Claude ở máy khác
+> Tải https://github.com/theodoichatpage/runekey, chuyển sang nhánh handoff/bo-suoi-4huong-3112, đọc LAM-TIEP-MAY-KHAC.md và MAY-THU-HAI.md rồi làm tiếp. Không đẩy vào main, không ép đẩy.
+
+Quy ước của chủ dự án: trả lời tiếng Việt; mọi thứ là pixel art; font chỉ dùng XFVN Bynex; Codex lo hình và duyệt, Claude lập trình; không đổi luật gõ, sát thương, va chạm, bản lưu khi chưa được yêu cầu.
