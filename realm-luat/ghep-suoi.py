@@ -105,6 +105,9 @@ dau=c[:K];i=dau.index('\n')+1;dau=dau[:i]+'window.RKRelics?.paths(DayAtlas[11]);
 dau=dau.replace("window.RKRelics?.paths(DayAtlas[11]);","window.RKRelics?.paths(DayAtlas[11]);\nRKForest.build(DayAtlas[7]);\nRKExpedition.build(DayAtlas);",1)
 import runpy
 dau=runpy.run_path("vung-ve/ghep.py")["ghep"](dau)
+dau+='\nObject.assign(CANH_D3,DayAtlas[3]);Object.assign(CANH_R3,DayAtlas[3]);\n'
+s=s.replace('function CANH_T(RKRoutes,TowerMesh){','function CANH_T(RKRoutes,TowerMesh){if(CANH_D3.paint)return CANH_F(CANH_D3,3,RKRoutes,TowerMesh);',1)
+s0=s0.replace("D.style==='forest'?","D.style==='autumn'?'vec3(1.52,.72,.26)':D.style==='forest'?",1)
 s0=s0.replace('const Z2=Z===2,','const Z2=Z===2&&!D.paint,',1)
 s0=s0.replace("return a*(sin(x*.34","return (Z===7?RKForest.rise(x,z):D.hills?RKExpedition.rise(D,x,z):0)+a*(sin(x*.34",1)
 s0=s0.replace("if(t==='tree'||Z2","if(Z===7)RKForest.draw(t,{B,C,O,K,fire,scene,T,motions,x,y,z,height});\n  if(t==='tree'||Z2",1)

@@ -20,7 +20,7 @@ function test(){
 global.window={};global.location={search:''};eval(read('phe-tich.js'));window.RKRelics.paths(atlas[11]);eval(read('vung-xa.js').slice(read('vung-xa.js').indexOf('const RKForest'))+';RKForest.build(atlas[7]);RKExpedition.build(atlas);global.DawnQuay=DawnQuay')
 eval(read('vung-xa.js').slice(read('vung-xa.js').indexOf('function chartLines'))+';const DayAtlas=atlas;'+read('canh-suoi.js').split('RKExpedition.build(DayAtlas);')[1].split('const CANH_R3=')[0])
 for(d of Object.values(atlas)){if(d.zone<0)continue;RKRoutes[0]=d;process.stdout.write(d.zone+' ');test()}
-let c=read('canh-suoi.js');d=eval(c.slice(c.indexOf('const CANH_R3='),c.indexOf('function CANH_F'))+';({...CANH_R3,objects:CANH_D3.objects})');RKRoutes[0]=d;
+let c=read('canh-suoi.js');d=eval('const DayAtlas=atlas;'+c.slice(c.indexOf('const CANH_R3='),c.indexOf('function CANH_F'))+';({...CANH_R3,objects:CANH_D3.objects})');RKRoutes[0]=d;
 const CANH={key:3,D:d},link=read('noi-canh.js')
 eval(link.slice(link.indexOf('{const sh=RK.shape'),link.indexOf('const THANH=')))
 process.stdout.write('3 ');test()

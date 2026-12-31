@@ -89,3 +89,22 @@ function nhaB({B,O},roof=0xb6531e,open=false){
   for(let i=0;i<5;i++)O(j?0xffaa32:0xcd2815,j*1.65+.46*Math.sin(i*3),1.47,.54+.42*Math.cos(i*3),.53,.52,.58)
  }
 }
+// Lấp khoảng trống quanh lối đi, chừa hành lang nhìn về từng công trình.
+function rungB(d,c,n=180){
+ let seed=12347+d.zone
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ for(let i=0,count=0;i<1700&&count<n;i++){
+  const x=rand()*92-1,z=rand()*51-1,h=3.6+rand()*4.7
+  if(clearance(d.paths,x,z)<1.6||d.coast?.at(x,z)<.6)continue
+  if(d.props.some(([,a,b,w])=>Math.abs(x-a)<w*.51+1.8&&z>b-2&&z<b+12))continue
+  if(d.objects.some(o=>Math.hypot(x-o.x,z-o.z)<2.2))continue
+  d.objects.push({type:'tree',x,z,height:h,radius:.43,v:0});count++
+ }
+}
+function vomB({B,O},color=0xc8b495){
+ for(const a of [-1,1])for(let j=0;j<6;j++)B(j%2?color:0xa08b79,a*2,.35+j*.69,0,1.08,.66,1.47)
+ for(let j=0;j<=10;j++){
+  const r=j*Math.PI/10
+  B(j%2?color:0xe1d1b5,2*Math.cos(r),4+2*Math.sin(r),0,1.1,.64,1.55,r)
+ }
+}
