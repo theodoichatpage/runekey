@@ -609,7 +609,7 @@ function init(){
  const b=s.getContext('2d'),grad=b.createLinearGradient(0,0,0,512);
  grad.addColorStop(0,'#'+D.sky);grad.addColorStop(.19,'#'+D.fog);grad.addColorStop(.6,'#fff1b7');b.fillStyle=grad;b.fillRect(0,0,8,512);sky=Z2?BS.troi(T,D):new T.CanvasTexture(s);sky.colorSpace=T.SRGBColorSpace;
  for(const [name,[pos,colors]] of Object.entries(TowerMesh)){
-  if(name!=='Meadow'&&!name.startsWith('Ridge'))continue;
+  if(name!=='Meadow'&&(!name.startsWith('Ridge')||Z2&&N>=3))continue;
   if(name==='Meadow')for(let i=0;i<pos.length;i+=3){pos[i+1]=height(pos[i],pos[i+2]);if(Z2&&N>=4){const e=-waterAt(pos[i],pos[i+2]);if(e>0)pos[i+1]-=(Math.abs(pos[i+2]-29.5)<2.6?.05:.34)*Math.min(1,e*.8)}}
   const geo=new T.BufferGeometry(),meadow=name==='Meadow';
   geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.computeVertexNormals();
@@ -747,7 +747,7 @@ if(edge<1.27&&${Z2?'false':'true'}){
       const x=p.getX(j),y=p.getY(j),z=p.getZ(j),d=.043*sin(x*14+i)*cos(z*12-y*13);
       p.setXYZ(j,x*(1+2*d),y+d+.047*sin(i)*x,z*(1+d))
     }
-    leaf.geometry=geo;
+    leaf.geometry=geo;if(Z2){const o=tr.position;BS.cay({T,tr,i,che:[2,3.5,5,6.5].some(k=>dist(o.x,o.z-k)<1.6)})}
    }
  });
  if(Z===7){
@@ -760,7 +760,7 @@ if(edge<1.27&&${Z2?'false':'true'}){
     return group
   })
  }}
- dressing();if(Z2)BS.init({T,scene,camera,renderer,height,waterAt,D});
+ dressing();if(Z2){BS.bui({T,scene,height,mat:colorsOfFall[0],geo:nursery.tree_maple_2.children[1].geometry});BS.init({T,scene,camera,renderer,height,waterAt,D})}
  // Quantize the lit result in display space, keeping all other maps untouched.
  const seen=new Set();
  scene.traverse(node=>{
@@ -777,7 +777,7 @@ if(edge<1.27&&${Z2?'false':'true'}){
    }
    m.customProgramCacheKey=()=>key+(guard?'-pixel-clear93':'-pixel-day');
    m.onBeforeCompile=function(shader,engine){
-     prior.call(this,shader,engine);
+     prior.call(this,shader,engine);if(Z2&&N>=3)BS.xa(shader);
      if(guard){
       shader.uniforms.clearHero93=guard93;
       shader.vertexShader='varying vec3 clearPoint93;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nclearPoint93=(modelMatrix*vec4(transformed,1.)).xyz;');
@@ -799,6 +799,7 @@ if(edge<1.27&&${Z2?'false':'true'}){
        float luma=dot(dayColor,vec3(.299,.587,.114));
        ${N<12?'':Z2?'dayColor=mix(vec3(luma),dayColor,1.04)*mix(vec3(.96,1.,1.05),vec3(1.03,1.005,.95),smoothstep(.2,.75,luma));':'dayColor=mix(vec3(luma),dayColor,1.12);'}
        ${N<12?'':'dayColor+=vec3(-.018,.002,.028)*(1.-smoothstep(.13,.55,luma));'}
+       ${Z2&&N>=3?BS.XA:''}
        gl_FragColor.rgb=floor(dayColor*23.+.5)/23.;
      `);
    };

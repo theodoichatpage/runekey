@@ -5,9 +5,9 @@ const T={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-
 http.createServer((q,r)=>{
  const u=new URL(q.url,'http://x'),n=decodeURIComponent(u.pathname);
  if(n==='/luat-thap.js'){r.writeHead(200,{'content-type':T['.js']});return r.end(fs.readFileSync(path.join(__dirname,'luat-thap.js')))}
- const R=['/ban-rieng.html','/_thu.html','/che-khuat.js','/canh.js','/noi-canh.js','/_xoay.html','/ban-xoay.html','/ban-suoi.html','/canh-suoi.js','/suoi-12.js'].includes(n)||/^\/xoay\/[a-z_0-9]+2d\.webp$/.test(n);// bản riêng của Claude, hình lấy từ thư mục Codex
+ const R=['/ban-rieng.html','/_thu.html','/che-khuat.js','/canh.js','/noi-canh.js','/_xoay.html','/ban-xoay.html','/ban-suoi.html','/canh-suoi.js','/suoi-12.js','/nui-suoi.js','/nui-suoi.png'].includes(n)||/^\/xoay\/[a-z_0-9]+2d\.webp$/.test(n);// bản riêng của Claude, hình lấy từ thư mục Codex
  const CT=/^\/kiem-phim-assets\/((?:skill|wpic|emo)_[a-z0-9_]*archer[a-z0-9_]*\.webp)$/.exec(n);if(CT){const f=path.join(__dirname,'xoay','cung',CT[1]);if(fs.existsSync(f)){r.writeHead(200,{'content-type':'image/webp'});return r.end(fs.readFileSync(f))}}
- if(n==='/suoi.js'||n==='/do-khung.js'){r.writeHead(200,{'content-type':T['.js'],'cache-control':'no-store'});return r.end(fs.readFileSync(path.join(D,'..','Pixel2027',n)))}// phần nước và bộ đo của Codex, đọc thẳng bản mới nhất
+ if(n==='/suoi.js'||n==='/do-khung.js'){r.writeHead(200,{'content-type':T['.js'],'cache-control':'no-store'});const f=path.join(D,'..','Pixel2027',n);return r.end(fs.existsSync(f)?fs.readFileSync(f):'')}// phần nước và bộ đo của Codex, đọc thẳng bản mới nhất
  if(R){r.writeHead(200,{'content-type':T[path.extname(n)]});return r.end(fs.readFileSync(path.join(__dirname,n)))}
  const f=path.join(D,n==='/'?V:n);
  if(!f.startsWith(D+path.sep)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}
