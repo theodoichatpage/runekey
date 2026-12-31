@@ -266,5 +266,6 @@ U("if(E)CAM.lastE=E;","if(E)CAM.lastE=E;\n if(A)for(const q of CAM.fx){if(!q.run
 for a,b in((r"V\.px=18;V\.py=20","V.px=52;V.py=25"),(r"let V=\{px:18,py:20","let V={px:52,py:25")):
     t,n=re.subn(a,b,t);assert n,a
 U("if(c=='G'){vStop();V.py=ny+1;","if(c=='G'){vStop();V.px=nx-dx;V.py=ny-dy;")
+exec(compile(open("quai-chieu/ghep.py",encoding="utf-8").read(),"quai-chieu/ghep.py","exec"))
 TEN='ban-chinh.html' if CHINH else 'ban-suoi.html'
 open(TEN,'w',encoding='utf-8',newline='\n').write(t);print(TEN,len(t))

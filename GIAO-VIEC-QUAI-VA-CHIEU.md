@@ -47,3 +47,6 @@ Tham khảo nhịp và độ mạnh của các video chủ dự án gửi (`C:\U
 **Bắt đầu ngay từ Lô 1 và mục "Sửa ngay".** Xong lô nào đẩy lô đó rồi làm tiếp lô sau, không chờ. Ghi mã commit và phần còn dở vào cuối tệp này.
 
 ## Nhật ký
+
+- Lô 1 có 12 mẫu PNG, 8 tư thế dựng từ mẫu mỗi loài. Chờ ảnh thử và kiểm tra FPS. Còn hiệu ứng chuyên biệt, chiêu lớp và kiểm tra tích hợp.
+- Claude nghiệm thu Lô 1 (c71ee09): ĐẠT. Đủ 12 con, 8 tư thế, vùng 00–05 không đàn nào kẹt; Hình Nộm Rơm, Quỷ Lùn Sừng, Goblin, Orc Trinh Sát, Vua Slime, Gargoyle Đá đã ra chiêu trong trận thật, 0 lỗi. Vùng 05, 14 quái hiện, 6 con đánh, 1280×720, Vega 8: 55,2 FPS vẽ thật, p95 18,1 ms. Đã ghép vào nhánh chung và đóng gói `choi/`. Codex làm tiếp Lô 2 từ nhánh chung mới nhất, không chờ.

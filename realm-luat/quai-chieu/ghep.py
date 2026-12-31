@@ -1,0 +1,46 @@
+# Only presentation hooks. U asserts each insertion point occurs exactly once.
+def install_art():
+    import json
+    root='quai-chieu/'
+    def read(name):
+        with open(root+name,encoding='utf-8') as src:
+            return src.read()
+    for a,b in [
+ [
+  "en&&q.rg?q.rg[c]:null),x:P[0]",
+  "en&&q.rg?q.rg[c]:null,en&&q.mh?q.mh[c]:null),x:P[0]"
+ ],
+ [
+  "en?CAM.rg:null),x:P[0]",
+  "en?CAM.rg:null,en?CAM.hit:null),x:P[0]"
+ ],
+ [
+  "if(E)CAM.lastE=E;",
+  "if(E)CAM.lastE=E;window.RKArt?.clear();"
+ ],
+ [
+  "q.f(g,(now-q.t)/q.d,A,q.fix||E||CAM.lastE||A,q)",
+  "window.RKArt?.reserve(now,A,q.fix||E||CAM.lastE||A,q);q.f(g,(now-q.t)/q.d,A,q.fix||E||CAM.lastE||A,q)"
+ ],
+ [
+  "const used=[];labs.sort",
+  "const used=window.RKArt?.boxes.slice()||[];labs.sort"
+ ],
+ [
+  "const w=Math.max(s*.5,46*rt);let ty=y;",
+  "const w=Math.max(s*.5,46*rt);if(window.RKArt?.boxes.length)y=RKArt.lift(x,y,Math.max(w,g.measureText(tr_(e.lab)).width)/2+8*rt,fs+16*rt);let ty=y;"
+ ],
+ [
+  "g.strokeStyle='rgba(16,6,4,.62)';g.strokeText(q.s,",
+  "g.strokeStyle='rgba(16,6,4,.62)';g.save();if(window.RKArt?.boxes.length){const py=q.y-t*(q.r||50)*rt;g.translate(0,RKArt.lift(q.x,py,g.measureText(q.s).width/2+7*rt,fs+8*rt)-py)}g.strokeText(q.s,"
+ ],
+ [
+  "g.fillText(q.s,q.x,q.y-t*(q.r||50)*rt)});",
+  "g.fillText(q.s,q.x,q.y-t*(q.r||50)*rt);g.restore()});"
+ ]
+]:
+        U(a,b)
+    anchor='<script src="nhan-vat.js"></script>'
+    art=read('art.js').replace('/*DATA*/[]',read('atlas.json'))
+    U(anchor,anchor+'<script>\n'+art+'\n</script>')
+install_art()
