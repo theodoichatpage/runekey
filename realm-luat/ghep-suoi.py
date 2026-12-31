@@ -149,6 +149,8 @@ U("if(adj(q)){q.al=0;tryEngage();","if(adj(q,Math.max(2,TAMV()-1))){q.al=0;tryEn
 U("if(d<=8)L.push({d,i,j,","if(d<=(R>2?R+2:8))L.push({d,i,j,")
 U("gn=zz.per+(z<5?13:26);","gn=Math.round((zz.per+(z<5?13:26))*1.25);")
 U("Math.abs(q.x-free[j][0])<6&&Math.abs(q.y-free[j][1])<4","Math.abs(q.x-free[j][0])<5&&Math.abs(q.y-free[j][1])<4")
+# câu dài tự xuống dòng trong khung, cùng cỡ chữ; khung không chạm bàn phím gợi ý và ô chiêu
+U("#app.vbat2 .bfight #word .cur{background:#ffdb86","#app.vbat2 .bfight .bword{max-width:100%;box-sizing:border-box}#app.vbat2 .bfight #word{text-wrap:balance}\n@media(min-width:1001px){#app.vbat2 .bfight{max-width:min(760px,calc(100vw - 616px))!important}}\n#app.vbat2 .bfight #word .cur{background:#ffdb86")
 # nhân vật ghép từng món, 4 hướng: nhan-vat.js nạp ngay sau phần nhân vật cũ
 U("return{on,J,A,anh,hat,mat,nguoi,","return{on,J,A,anh,hat,mat,nguoi,phu,")
 MJ={os.path.basename(f)[2:-5]:json.load(open(f)) for f in glob.glob('xoay-mon/m_*.json')}
