@@ -63,14 +63,14 @@ function terrain(){
   }else if(o.radius>.6&&o.type!=='span')rect('#372e4266',x-o.radius*3,z-o.radius*3,6*o.radius,6*o.radius)
  }
  if(k===6){
-  arch(73,53,64);arch(42,161,35);rect('#1bcbd8',35,161,14,3);
+  arch(91,18,78);arch(62,188,35);rect('#1bcbd8',55,188,14,3);
   for(const [x,z]of coralHuts)roof(x*5,z*5,'#e5ae5e')
  }
  if(town)for(let i=-2;i<=2;i++)roof(92+i*16,18+Math.abs(i)*3,'#2851a3');
  cached=d;base=c;return c
 }
 RK.index=z=>z===3||DayAtlas[z]?0:-1;
-RK.image=()=>{const img=new Image();img.src=terrain().toDataURL();return img};
+RK.image=()=>{const img=new Image();if(CANH.key===6){img.src='atlas-dawn/06.jpg';return img}img.src=terrain().toDataURL();return img};
 window.RKMapPreview=()=>({zone:CANH.key===-1?18:CANH.key,terrain})
 }
 // ô đường bị vật đè (chỉ Tháp canh có) thì chặn hẳn, cả người lẫn quái
