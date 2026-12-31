@@ -37,10 +37,18 @@ def install_art():
  [
   "g.fillText(q.s,q.x,q.y-t*(q.r||50)*rt)});",
   "g.fillText(q.s,q.x,q.y-t*(q.r||50)*rt);g.restore()});"
+ ],
+ [
+  "function pxImg(img,rows){",
+  "function pxImg(img,rows){if(img.rkPose)return img;"
+ ],
+ [
+  "if(e.t=='mon'){const z=now-(e.en?",
+  "if(img.eye&&A)RKArt.eye(g,img,w,h,(A.x-X)*(flip?-1:1),A.y-Y+h*.55);if(e.t=='mon'){const z=now-(e.en?"
  ]
 ]:
         U(a,b)
     anchor='<script src="nhan-vat.js"></script>'
-    art=read('art.js').replace('/*DATA*/[]',read('atlas.json'))
+    art=read('art.js').replace('/*DATA*/[]',read('atlas.json'))+'\n'+read('effects.js')
     U(anchor,anchor+'<script>\n'+art+'\n</script>')
 install_art()

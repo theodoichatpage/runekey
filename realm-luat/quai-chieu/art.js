@@ -1,9 +1,11 @@
 // RuneKey: all pose construction happens at load. No pixel readback.
 (()=>{
 'use strict';
+if(new URLSearchParams(location.search).get('quaiart')==='0')return;
 const data=/*DATA*/[], actors=new Map(), boxes=[], pi=Math.PI;
 const api=window.RKArt={actors,boxes,clear(){boxes.length=0},
  reserve(now,a,target,q){
+  if(q.def.self)target=a;
   const wind=Math.min(1,(now-q.t)/q.delay), dir=target.x<a.x?-1:1;
   const size=.75*Math.max(44,Math.min(98,a.h*.59)),r=Math.max(0,(wind-.72)/.28),v=r*r*(3-2*r);
   const x=(a.x+dir*Math.max(size*.84,a.h*.68))*(1-v)+(target.x+(q.def.self?0:dir*size*.64))*v;
@@ -38,22 +40,31 @@ function bake(img,[id,rect,X,Y,kind,color,flags],n){
   function part(x,y,r,b,px,py,ang,dy=0){
    g.save();g.translate(px*W,py*H+dy*H);g.rotate(ang);g.translate(-px*W,-py*H);
    g.drawImage(src,x*W,y*H,(r-x)*W,(b-y)*H,x*W,y*H,(r-x)*W,(b-y)*H);
-   if(j===5&&X>=x&&X<=r&&Y>=y&&Y<=b){
+   if((j===5||kind==='gaze')&&X>=x&&X<=r&&Y>=y&&Y<=b){
     const m=g.getTransform(),u=X*W,v=Y*H;
     socket=[(w/2-m.a*u-m.c*v-m.e)/h,(m.b*u+m.d*v+m.f)/h-.54];
    }
    g.restore();
   }
   const wing=flags.includes('W')||flags.includes('R'),left=flags.includes('W')?.24:.19;
+  const neck=['breath','gale','eclipse','inferno','magma'].includes(kind);
   const flap=.31*(beat||swing*2)+step*.06;
-  part(0,0,left+.018,.805,left,.52,flags.includes('W')?-flap:swing*.54+step*.045);
+  if(!neck&&kind!=='tail')part(0,0,left+.018,.805,left,.52,flags.includes('W')?-flap:swing*.54+step*.045);
   part(.78,0,1,.805,.78,.5,wing?flap:-swing*.25+beat*.05);
-  part(left,0,.796,.805,.5,.8,0);
+  if(!neck&&kind!=='tail')part(left,0,.796,.805,.5,.8,0);
+  if(neck||kind==='tail'){
+   const split=kind==='tail'?.52:.6;
+   part(split-.018,0,.796,.805,.5,.8,0);
+   part(0,.53,split,.805,.5,.8,0);
+   part(0,0,split,.56,split,.55,-swing*(kind==='tail'?.52:.16),-.025*swing);
+  }
   for(let side=0;side<2;side++){
    const s=side?1:-1;
    part(side?.49:0,.78,side?1:.51,1,side?.69:.31,.78,s*step*.075,-Math.max(0,s*step)*.035);
   }
   if(j===7){g.resetTransform();g.globalCompositeOperation='source-atop';g.fillStyle='#fff1d97a';g.fillRect(0,0,w,h)}
+  c.rkPose=true;
+  if(kind==='gaze')c.eye=[-socket[0]*h/w,socket[1]-.445];
   frames.push(c);
  }
  actors.set(id,{frames,socket,kind,color:'#'+color,flags,beat:106+n%6*13});
@@ -64,7 +75,7 @@ data.forEach((rows,i)=>{
   let n=0;
   function build(){
    bake(img,rows[n],n);
-   if(++n<rows.length)(window.requestIdleCallback||window.requestAnimationFrame)(build);
+   if(++n<rows.length){if(window.requestIdleCallback)window.requestIdleCallback(build,{timeout:160});else window.requestAnimationFrame(build)}
   }
   build();
  };
@@ -83,20 +94,24 @@ monAtk=function(m,mi,mt,now,G){
  const start=CAM.fx.length,ret=attack.apply(this,arguments);
  const name=mt&&G?.ts?G.ts[mi]?.[0]:m.name.replace('Tinh Anh ','');
  const actor=actors.get(MIMG[name]);
- if(actor)for(let i=start;i<CAM.fx.length;i++){
+ const old=api.legacy?.[MIMG[name]];
+ if(actor||old)for(let i=start;i<CAM.fx.length;i++){
   const q=CAM.fx[i];
   if(q.f!==FX.mon)continue;
+  if(q.mi!=null&&q.mi!==mi)continue;
+  q.signature=actor?[...actor.socket,actor.kind,actor.color]:old;
   q.actor=actor;q.f=cast;
  }
  return ret;
 };
 function cast(g,t,a,e,q){
- const {socket:[dx,dy],kind,color}=q.actor, tip=[dx*e.h,dy*e.h];
+ const [dx,dy,kind,color]=q.signature, tip=[dx*e.h,dy*e.h];
  FX.mon(g,t,a,{...e,tip},q);
- if(t>.55)return;
+ if(t>.55||!q.actor)return;
  const dir=a.x<e.x?-1:1,k=t/.55,s=a.s*.13,x=e.x+dir*tip[0],y=e.y+tip[1];
  g.save();g.globalAlpha=1-k;g.translate(x,y);g.rotate(Math.atan2(a.y-y,a.x-x));g.fillStyle=color;
  const style=['straw','crown','punch','fork','curse','quake','knife','chop','bow','fang','axe','claw'].indexOf(kind);
+ if(style<0){g.restore();return}
  const count=[6,5,1,3,5,7,1,2,1,2,1,3][style]||4;
  for(let i=0;i<count;i++){
   g.save();const v=i-(count-1)*.5;
