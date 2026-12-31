@@ -4,6 +4,10 @@ from pathlib import Path
 def ghep(dau, scene):
     lib = Path('vung-ve')
     src = (lib/'ve.js').read_text()
+    # Đóng gói các ảnh cắt nền ngay trong bản chơi để dùng ngoại tuyến.
+    assets = {f.parent.name[:2]+'/'+f.stem: 'data:image/png;base64,'+base64.b64encode(f.read_bytes()).decode()
+              for f in sorted(Path('khuon-ve').glob('??-khoi/*.png'))}
+    src += '\nconst anhKhoi='+json.dumps(assets)+';\n'+(lib/'anh.js').read_text(encoding='utf-8')
     for n in range(13,18):
         f = lib/f'{n}.js'
         if not f.exists():
