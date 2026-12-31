@@ -115,14 +115,21 @@ _c=open('main92/che-khuat.js',encoding='utf-8').read()
 def K(a,b):
     global _c
     assert _c.count(a)==1,(_c.count(a),a[:80]);_c=_c.replace(a,b)
-K("const feather=document.createElement('canvas'),fg=feather.getContext('2d');\n function eraseSoft(g,src,x,y,w,h){","const MEM=new Map();\n function eraseSoft(g,src,x,y,w,h,o,giu){")
-K("  if(feather.width<w)feather.width=Math.ceil(w/64)*64;\n  if(feather.height<h)feather.height=Math.ceil(h/64)*64;\n","""  let e=MEM.get(o);const key=giu?[giu,x,y,w,h,cx.toFixed(2),cy.toFixed(2),rx.toFixed(2),ry.toFixed(2)].join():'';
-  if(e&&key&&e.key===key){g.drawImage(e.c,0,0,w,h,x,y,w,h);return}
-  if(!e){if(MEM.size>=24)MEM.delete(MEM.keys().next().value);e={c:document.createElement('canvas')};e.g=e.c.getContext('2d');MEM.set(o,e)}e.key=key;
+K("const feather=document.createElement('canvas'),fg=feather.getContext('2d');\n function eraseSoft(g,src,x,y,w,h){","const MEM=new Map();\n function eraseSoft(g,src,x,y,w,h,o){")
+K("  if(feather.width<w)feather.width=Math.ceil(w/64)*64;\n  if(feather.height<h)feather.height=Math.ceil(h/64)*64;\n","""  let e=MEM.get(o);const key=khoa(x,y,w,h);
+  if(e&&e.key===key){g.drawImage(e.c,0,0,w,h,x,y,w,h);return}
+  if(!e){if(MEM.size>=40)MEM.delete(MEM.keys().next().value);e={c:document.createElement('canvas')};e.g=e.c.getContext('2d');MEM.set(o,e)}e.key=key;
   const feather=e.c,fg=e.g;if(feather.width<w)feather.width=Math.ceil(w/64)*64;
   if(feather.height<h)feather.height=Math.ceil(h/64)*64;
 """)
-K("eraseSoft(g,dst,X,Y,ww,hh);","eraseSoft(g,dst,X,Y,ww,hh,o,dst===scratch95?0:stamp);")
+K("eraseSoft(g,dst,X,Y,ww,hh);","eraseSoft(g,dst,X,Y,ww,hh,o);")
+K("if(cx+1.55*rx<x||cx-1.55*rx>x+w||cy+1.55*ry<y||cy-1.55*ry>y+h){g","const xa=cx+1.55*rx<x||cx-1.55*rx>x+w||cy+1.55*ry<y||cy-1.55*ry>y+h;if(xa&&src!==scratch95){g")
+K("  fg.save();fg.translate(cx-x,cy-y);","  if(!xa){fg.save();fg.translate(cx-x,cy-y);")
+K("fg.fillRect(-1.56,-1.56,3.12,3.12);fg.restore();","fg.fillRect(-1.56,-1.56,3.12,3.12);fg.restore()}")
+# vật quá nhiều hoặc quá gần không vào được bộ đệm cũ: vẫn giữ kết quả khi máy quay đứng yên
+K(" function eraseSoft(g,src"," const khoa=(x,y,w,h)=>[serial93,x,y,w,h,...gap93.map(v=>v.toFixed(2))].join();\n function eraseSoft(g,src")
+K("  let dst,X,Y,ww,hh,hit,stamp;","  let dst,X,Y,ww,hh,hit,stamp;if(W!==width93||H!==height93||cam93.elements.some((a,i)=>Math.abs(a-m.elements[i])>1e-7)){width93=W;height93=H;cam93.copy(m);serial93++}")
+K("   if(!(ww>0&&hh>0)){X=Y=0;ww=W;hh=H}\n","   if(!(ww>0&&hh>0)){X=Y=0;ww=W;hh=H}\n   {const e=MEM.get(o);if(e&&e.key===khoa(X,Y,ww,hh)){g.globalAlpha=o.mesh?o.mesh.material.opacity:1;g.filter='none';g.shadowColor='transparent';g.globalCompositeOperation='destination-out';g.drawImage(e.c,0,0,ww,hh,X,Y,ww,hh);g.restore();return}}\n")
 K("xoa(){cache.clear();","xoa(){cache.clear();MEM.clear();")
 open('che-khuat-suoi.js','w',encoding='utf-8',newline='\n').write(_c)
 U('<script src="che-khuat.js"></script>','<script src="che-khuat-suoi.js"></script>')
