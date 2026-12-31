@@ -18,6 +18,5 @@ def ghep(dau, scene):
     dau = dau.replace('RKExpedition.build(DayAtlas);','RKExpedition.build(DayAtlas);\n// BEGIN-C\n'+src+'// END-C\n')
     scene = scene.replace(' if(D.expanded)RKExpedition.bridges',' D.ve?.({T,scene,height,loader});\n if(D.expanded)RKExpedition.bridges',1)
     scene = scene.replace(' camera.aspect=ratio;', ' D.capNhat?.(CAM.hx,CAM.hy);\n camera.aspect=ratio;',1)
-    scene = scene.replace("renderer.shadowMap.enabled=true","renderer.shadowMap.enabled=!D.ve",1).replace("scale=Math.min(1,","scale=Math.min(D.ve ? .60 : 1,",1)
-    scene = scene.replace(" RKExpedition.skyline(Z,", " if(!D.ve)RKExpedition.skyline(Z,",1).replace(" border(Z,waterAt);"," if(!D.ve)border(Z,waterAt);",1)
+    scene = scene.replace("for(const [r,...ps] of path){b.beginPath();for(let k=0;k<ps.length;k+=2)b.lineTo(ps[k]+.5,ps[k+1]+.5);b.stroke()}\n }","for(const [r,...ps] of path){if(D.ve)b.lineWidth=2*r+w-2.84;b.beginPath();for(let k=0;k<ps.length;k+=2)b.lineTo(ps[k]+.5,ps[k+1]+.5);b.stroke()}\n }",1)
     return dau,scene
