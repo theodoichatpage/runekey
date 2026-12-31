@@ -67,3 +67,7 @@ Sửa trong `realm-luat/ghep-suoi.py`, tìm "tầm đánh rộng hơn".
 - `realm-luat/vat-moi.js`: rương nẹp sắt, rương quý, giếng, thương nhân, Tiên Rừng vẽ hạt pixel; phủ tuyết, cát, rêu, tro theo vùng. Cũng trong tệp này: thông, vách đá, cụm băng của Núi Tuyết và Cung Điện Băng. Vị trí, va chạm, cách tương tác giữ nguyên.
 - Thêm `&vat=0` vào link để so với cảnh cũ.
 - Đo xen kẽ, Núi Tuyết 73 quái, cùng điều kiện máy: cảnh cũ 31,9 và 31,5 FPS (p95 60,3 và 73,1 ms), cảnh mới 31,5 FPS (p95 72,1 ms). Lúc đo máy đang chạy UltraViewer và trình duyệt khác nên số thấp hơn lượt trước.
+- FPS vẽ thật (đếm theo `CAM.last`, không phải rAF), 1280x720, Vega 8, đang gõ đánh: Rừng 55 quái 36,9 FPS trung bình, p95 54,3 ms; Núi Tuyết 73 quái 28,0 / 35,9 / 39,2 FPS, p95 97,2 / 61,1 / 48,8 ms (3 lượt). Tắt HUD mới: 36,7 và 36,7 FPS, p95 58,3 và 54,9 ms.
+- Đứng yên không đánh: vẽ 52,6 đến 52,9 khung mỗi giây trên 53,1 đến 53,9 rAF.
+- Mốc chặn 30 ms trong `camFrame` không áp dụng: `region` của cả 18 vùng là 0, nên dùng mốc 12 ms. Không cần sửa.
+- Va chạm 18 vùng: 0 quái kẹt, 0 quái ngoài tầm tới. Lưới va chạm vùng 9 đến 17 giống hệt khi tắt cảnh mới.
