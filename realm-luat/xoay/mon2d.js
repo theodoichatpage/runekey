@@ -79,8 +79,8 @@ window.MON=(()=>{const J=/*TOADO*/{},CAP=['01','06','16','28','45','60'],O=['wea
  // chạm đất sau cú nhảy: vài hạt bụi pixel toả hai bên
  function bui(g,x,y,now){if(!nok)return;const ph=PHEP[S.cls],v=(now-nl-(ph?.72:.52)*(ADUR[CAM.ck]||900))/300;if(v<0||v>=1)return;g.save();g.globalAlpha*=.75*(1-v);for(let i=0;i<14;i++){const k=i%2?1:-1,r=30+v*(46+i*7),e=i%3?8:12;g.fillStyle=i%4?'#e8dcc0':'#fffbe8';g.fillRect(Math.round(x+k*r-e/2),Math.round(y-4-Math.sin(v*3.14)*(6+i%5*7)),e,e)}g.restore()}
  // kén vẽ ở lưới 1:1 của Codex rồi phóng nguyên hạt, không để lộ khe giữa các hàng
- const vc=document.createElement('canvas');vc.width=200;vc.height=230;const vg=vc.getContext('2d');
- function veil(g,c,x,y,t,tr){vg.clearRect(0,0,200,230);RKVeil.paint(vg,c,100,140,96,t,tr);const k=350/96;g.save();g.imageSmoothingEnabled=false;g.drawImage(vc,x-100*k,y-140*k,200*k,230*k);g.restore()}
+ const vc=document.createElement('canvas');vc.width=320;vc.height=280;const vg=vc.getContext('2d');
+ function veil(g,c,x,y,t,tr){vg.clearRect(0,0,320,280);RKVeil.paint(vg,c,160,182,96,t,tr);const k=350/96;g.save();g.imageSmoothingEnabled=false;g.drawImage(vc,x-160*k,y-182*k,320*k,280*k);g.restore()}
  X2D.draw=(g,img,now)=>{if(!on(S.cls))return cu.draw.call(X2D,g,img,now);const c=S.cls,q=chon(now),m=g.getTransform(),sc=Math.hypot(m.a,m.b)||1,n=window.PXN||(sc*300<165?1:Math.max(2,Math.round(sc*300/135))),s=Math.round(sc*q.z/n*96)/96,X=img.width/2,y=img.height-8-q.up,o=hat(c,q.R,s);
   X2D.px=s*130;X2D.n=n;X2D.ten=q.t;X2D.k=c+q.b.join('');MON.caoman=J[c]._h*s*n;MON.vt=[m.a*X+m.c*y+m.e,m.b*X+m.d*y+m.f];
   bui(g,X,img.height-8,now);if(q.kn>=0)veil(g,c,X,y,q.kn,false);sang(g,img,now,q,false);g.save();g.setTransform(q.lat?-1:1,0,0,1,Math.round(m.a*X+m.c*y+m.e),Math.round(m.b*X+m.d*y+m.f));g.imageSmoothingEnabled=false;
