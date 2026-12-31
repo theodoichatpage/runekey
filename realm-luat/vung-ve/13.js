@@ -1,4 +1,5 @@
-veVung(13,{ground:'827c53',trail:'dfc99c',sky:'442273',fog:'9761bd',khoi:{
+veVung(13,{tyLe:{'pha-le':.82},cau:[0xbb96ed,0xf3d7ff,0xc439ff],nuocVe:'water*vec3(.67,.42,.81)',ground:'827c53',trail:'dfc99c',sky:'442273',fog:'9761bd',khoi:{
+ cay:(x,y)=>[0,y<.39?.08+tronVe(x-.5,.115):.1+1.15*tronVe(x-.5)*tronVe(y-.62,.51)],
  'pha-le'(x,y){
   const u=Math.abs(x-.5)
   if(y<.3)return [0,.95*tronVe(u)]
