@@ -99,12 +99,12 @@ Sửa trong `realm-luat/ghep-suoi.py`, tìm "tầm đánh rộng hơn".
 - Chủ dự án yêu cầu: lối đi và công trình nổi bật trong game phải giống hình vẽ. Hình vẽ: `choi/atlas-dawn/00.jpg` đến `17.jpg`, `18.jpg` là Thành Bình Minh.
 - Khuôn đo: `realm-luat/khuon-ve/khuon.json`, có vùng 06, 07 và 18. Tọa độ tính theo % của hình; `duong` là lối đi, `cau` là cầu và bậc thang, `nuoc` là dòng nước, `moc` là [tên, x, y, rộng, cao]. Đổi sang lưới: x*90/100, y*50/100. Các vùng khác phải đo như vậy trước khi dựng.
 - Tình trạng ở bản này: **Bãi San Hô (06) và Thành Bình Minh (18) đã theo hình vẽ**, kiểm bằng cách vẽ lưới đi được đè lên hình. Bãi San Hô còn khối núi tiền cảnh che gần nửa màn hình ở ô 8,15. Các vùng còn lại chưa khớp, tuyến đường vẫn là gõ tay.
-- Thành: khuôn và cảnh ở `TownChart` + `DawnQuay` trong `vung-xa.js`; NPC, lối ra ở `THANH` trong `noi-canh.js`. Phần cắt hình bóng (`che-khuat-suoi.js`) tô từng nhóm 256 tam giác, nên công trình nhiều chi tiết không còn làm giật khi đi.
+- Thành: khuôn và cảnh ở `DawnQuay` trong `vung-xa.js`; NPC, lối ra ở `THANH` trong `noi-canh.js`. Phần cắt hình bóng (`che-khuat-suoi.js`) tô từng nhóm 256 tam giác, nên công trình nhiều chi tiết không còn làm giật khi đi.
 
 ### Phân công 01/01/2027 (mỗi vùng một bên làm, Claude nghiệm thu và ghép)
 | Bên làm | Vùng | Nhánh |
 |---|---|---|
-| Codex Chrome, nhóm A | 07 | `art/web-rung-theo-hinh` |
+| Codex Chrome, nhóm A | 07 (xong, chờ đẩy), rồi ghép cầu và nhà phố ở 18 | `art/web-rung-theo-hinh`, `art/web-thanh` |
 | Codex Chrome, nhóm B | 00, 01, 02, 03, 04, 05 | `art/web-nhom-b` |
 | Codex Chrome, nhóm C | 13, 14, 15, 16, 17 | `art/web-nhom-c` |
 | Codex trên máy hai | 08, 09, 10, 11, 12, rồi sửa núi che ở 06 | `art/pc2-nhom-d` |
@@ -115,9 +115,13 @@ Quy tắc cho mọi bên:
 2. Từng vùng một: đo hình `choi/atlas-dawn/NN.jpg` thành khuôn (đường, cầu, nước, công trình), lưu `realm-luat/khuon-ve/NN.json`, rồi dựng theo cách của vùng 06. Lối đi bám đúng hình, công trình nổi bật đủ, đúng chỗ, đúng cỡ, không bị cây che.
    **Bắt buộc vẽ ảnh trước, dựng sau.** Không tự nghĩ cảnh trực tiếp trong mã. Hình `NN.jpg` là chuẩn bố cục. Với mỗi công trình nổi bật, vẽ thêm một ảnh pixel ở đúng góc máy quay của game (sau lưng nhân vật), lấy hình dáng và màu từ `NN.jpg`; lưu `realm-luat/khuon-ve/NN-<ten>.png`. Dựng theo ảnh đó, chụp trong game cùng góc, đặt cạnh ảnh vẽ, còn lệch thì sửa tiếp. Nếu công cụ không vẽ được ảnh thì cắt phóng to phần công trình trong `NN.jpg` làm chuẩn và ghi rõ.
 3. Để tránh xung đột: mã mới của vùng đặt trong tệp riêng `realm-luat/vung-ve/NN.js`; ở tệp chung chỉ thêm dòng gọi. Không commit tệp dựng ra (`canh-suoi.js`, `ban-suoi.html`, `nhan-vat.js`, `che-khuat-suoi.js`, `choi/`), Claude dựng lại khi ghép.
-4. Đạt khi: `node check-expedition.cjs` qua, mở vùng không lỗi, từ điểm vào đi được tới boss, không vật nào che nhân vật, tối thiểu 30 FPS khi đi.
+4. Đạt khi: `node check-expedition.cjs` qua, mở vùng không lỗi, từ điểm vào đi được tới boss, không vật nào che nhân vật.
 5. Mỗi vùng xong thì commit và đẩy ngay, kèm `realm-luat/nghiem-thu/NN-loi-di.jpg` (ô đi được thật đè lên hình) và `NN-so-sanh.jpg` (ảnh vẽ bên trái, chụp trong game bên phải, cho từng công trình).
 6. Giữ luật chơi, sát thương, bản lưu, góc máy quay; chỉ pixel art; font XFVN Bynex.
+7. Lối đi đúng hình nhưng phải đủ rộng để di chuyển thoải mái (chủ dự án chê bản đầu của Bãi San Hô quá hẹp). Mẫu: `art/pc2-rung-3112` commit `07198ab` nới đường cát, cầu và đoạn cua từ 713 lên 1.215 ô, bài kiểm `verify-chart.cjs`.
+8. Thành Bình Minh: chủ dự án chọn bản Codex máy hai (`c02e39f`) làm nền, đã ghép vào nhánh chung. Cầu đỏ cong, cầu đá, nhà và phố chợ rõ hơn lấy từ bản Claude ở commit `f853d85` (`vung-xa.js`, `DawnQuay`), Codex Chrome nhóm A đưa sang, giữ nguyên lối đi rộng.
+9. Máy Cloud không có GPU nên không chấm FPS ở đó, đừng cắt chi tiết vì FPS Cloud; Claude đo trên máy thật, cần ít nhất 30.
+10. Công trình nên dựng theo cách của nhóm C: `realm-luat/vung-ve/ve.js` (`khoiVe`) lấy màu và dáng thẳng từ ảnh vẽ nền trong suốt `khuon-ve/NN-<ten>.png` rồi dựng thành khối 3D. Mẫu đạt: 14, 16. Không dùng đá đa giác trơn, thác phẳng. Đã ghép: 13-16 (57-59 FPS khi đi), 08 (59 FPS, còn thô, nhóm D sửa).
 
 - Nút "Bản đồ" trong `thu-vung.html` chỉ hiện hình vẽ, không chứng minh địa hình đã đúng. Muốn nghiệm thu thì vẽ lối đi thật đè lên hình.
 - Người làm tiếp ở máy hoặc tài khoản khác: bắt đầu từ nhánh `handoff/bo-suoi-4huong-3112`, là bản mới nhất. Codex trên máy hai dựng ở nhánh `art/pc2-rung-3112`, xong từng vùng thì đẩy; Claude thử rồi ghép vào nhánh này. Không để hai bên cùng sửa một vùng.

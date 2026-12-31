@@ -1,0 +1,49 @@
+# Giao việc: quái, kỹ năng quái, kỹ năng nhân vật (01/01/2027)
+
+Chủ dự án yêu cầu sửa toàn bộ quái, kỹ năng của quái, kỹ năng của nhân vật và phạm vi tìm, đánh quái. Đã cho phép làm luôn, không cần hỏi lại từng việc.
+
+## Chia phần
+| Bên làm | Việc | Nhánh |
+|---|---|---|
+| Codex (cuộc trò chuyện Runekey) | Vẽ lại 68 quái và boss còn lại; hình chiêu của quái; hình chiêu của 5 lớp | `art/quai-va-chieu` |
+| Claude | Phạm vi tìm và đánh quái; đẩy lùi, hất tung, choáng; ghép, thử, đóng gói `choi/` | nhánh chung |
+
+Các bên đang dựng vùng 00–17 giữ nguyên việc, phiếu này không đụng tới bản đồ.
+
+## Việc 1: quái dễ thương, cùng phong cách 6 con đã xong
+Đã xong: Slime, Ếch Độc, Cua Đỏ, Nấm Quỷ, Dơi Ma, Thủy Quỷ. Làm theo thứ tự, xong lô nào đẩy lô đó:
+- **Lô 1 (vùng 00–05):** Hình Nộm Rơm, Vua Slime, Hình Nộm Bao Bố, Quỷ Lùn Sừng, Bù Nhìn Bị Nguyền, Gargoyle Đá, Goblin, Thủ Lĩnh Goblin, Goblin Cung Thủ, Sói Ma, Orc Trinh Sát, Người Sói.
+- **Lô 2 (06–08):** Sứa Điện, Người Cá Gai, Bạch Tuộc, Cá Mập Quỷ, Thủy Quái Kraken, Ong Bắp Cày, Nhện, Cú Ma, Treant Hắc Ám, Nhện Chúa, Bọ Cạp, Rắn Cát, Xác Ướp, Quỷ Cát, Pharaoh Cát.
+- **Lô 3 (09–11):** Ma Đầm Lầy, Thây Ma Đầm, Cá Sấu, Phù Thủy Đầm, Rắn Chín Đầu, Dơi Hang, Quỷ Lửa, Orc, Người Đá, Vua Orc, Sói Tuyết, Người Tuyết, Yeti, Phượng Băng, Nữ Hoàng Băng Giá.
+- **Lô 4 (12–14):** Bộ Xương, Ác Quỷ Đỏ, Rồng Con, Hiệp Sĩ Ma, Hắc Long Xóa Chữ, Ma Trơi, Bóng Chữ, Mắt Hư Không, Thiên Thạch, Chúa Tể Hư Không, Long Nhân, Phi Long, Kỳ Nhông Dung Nham, Hỏa Long Vương.
+- **Lô 5 (15–17):** Hiệp Sĩ Băng, Tinh Linh Băng, Golem Băng, Pháp Vương Băng, Thiên Binh Sa Ngã, Sư Thứu, Tượng Thần Canh, Đại Thiên Sứ Sa Ngã, Golem Phù Văn, Sách Ma, Pháp Sư Hắc Ám, Vua Im Lặng.
+
+Mỗi con cần: 4 khung đứng hoặc đi, 1 khung lấy đà, 1 khung ra đòn, 1 khung thu về, 1 khung trúng đòn. Nền trong suốt, không viền trắng, không cắt mất chi tiết, chân cùng một mốc đáy. Boss to và oai hơn quái thường nhưng cùng nét vẽ. Giữ bảng cỡ quái hiện có.
+
+## Việc 2: kỹ năng của quái, đúng loài
+Đòn phải đi ra từ đúng bộ phận cơ thể, có lấy đà trước khi trúng:
+- Ếch phóng lưỡi rồi phun độc. Dơi vỗ cánh liên tục, bắn nhiều vòng sóng âm. Ong chĩa bụng, đâm vòi. Nhện phun tơ. Bọ cạp quật đuôi.
+- Rồng vươn cổ rồi phun lửa. Mắt Hư Không có con ngươi nhìn theo nhân vật rồi bắn tia. Con có cánh phải vỗ cánh.
+- Cung thủ, phù thủy đánh từ xa; sói, orc, yeti lao vào đánh gần. Một đàn xen kẽ gần và xa.
+- Mỗi boss có một chiêu lớn riêng, báo trước rõ ràng.
+
+## Việc 3: kỹ năng của 5 lớp
+Tham khảo nhịp và độ mạnh của các video chủ dự án gửi (`C:\Users\PC\Downloads\FSave*.mp4`, dùng các video về game), không chép hình của game khác.
+- **Chiêu cuối:** tích năng lượng chậm trước, rồi mới bùng nổ. Lớp đánh xa bay lên, hạt đúng hệ (tuyết, tia điện, lửa) xoay quanh người, rồi hạ chiêu.
+- **Cuồng chiến:** xoay rìu tạo lốc hất tung quái, đập đất gây choáng.
+- **Thánh kỵ sĩ:** đẩy lùi bằng khiên; lướt 3, 5, 7 điểm (tam sao, ngũ sao, thất tinh) rồi giáng sét gây tê liệt.
+- **Pháp sư, Hiền triết, Cung thủ:** tác động khác hẳn cận chiến (đóng băng, cháy, trói, xuyên cả đàn).
+- 12 chiêu của mỗi lớp phải khác nhau rõ về hình, không chỉ đổi màu. Không dùng hình con thú, dùng nguyên tố, ánh sáng, bóng tối, linh hồn, thiên thần.
+- **Sửa ngay:** số sát thương và tên quái đang đè lên giữa ấn cổ tự.
+
+## Quy tắc
+1. Tách nhánh từ `origin/handoff/bo-suoi-4huong-3112`. Không đẩy thẳng `main`, không ép đẩy.
+2. Mã mới đặt ở `realm-luat/quai-chieu/`, ảnh ở `choi/kiem-phim-assets/`. Tệp chung chỉ thêm dòng gọi. Không commit tệp dựng ra (`ban-suoi.html`, `nhan-vat.js`, `canh-suoi.js`, `choi/index.html`, `choi/*.js`).
+3. Chỉ pixel art, sáng vừa phải, font XFVN Bynex.
+4. Không tăng sát thương quái, không đổi luật gõ, bản lưu, bản đồ. Quái không lùi né nhân vật.
+5. Hình vẽ trước, dựng sau. Không đọc ngược canvas trong lúc đánh. Bật tính năng mới không được giảm quá 2 FPS.
+6. Mỗi lô kèm một ảnh bảng quái, một ảnh chụp trong game và một ảnh lúc ra đòn, để ở `C:\Users\PC\Documents\ChatGPT\Runekey\RK31QA\QuaiMoi\`.
+
+**Bắt đầu ngay từ Lô 1 và mục "Sửa ngay".** Xong lô nào đẩy lô đó rồi làm tiếp lô sau, không chờ. Ghi mã commit và phần còn dở vào cuối tệp này.
+
+## Nhật ký

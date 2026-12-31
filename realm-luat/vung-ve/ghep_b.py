@@ -7,7 +7,7 @@ def ghep(dau):
         chart = Path(f'khuon-ve/{n}.json').read_text()
         src += f'\n;({file.read_text()})(DayAtlas,{chart});\n'
     call = 'RKExpedition.build(DayAtlas);'
-    return dau.replace(call, call+'\n'+src)
+    return dau.replace(call, call+'\n// BEGIN-B\n'+src+'\n// END-B\n')
 
 def noi(dau,s0,s):
     dau=ghep(dau)
@@ -15,7 +15,7 @@ def noi(dau,s0,s):
     s=s.replace('function CANH_T(RKRoutes,TowerMesh){','function CANH_T(RKRoutes,TowerMesh){if(CANH_D3.paint)return CANH_F(CANH_D3,3,RKRoutes,TowerMesh);',1)
     s0=s0.replace("D.style==='forest'?","D.style==='autumn'?'vec3(1.52,.72,.26)':D.style==='forest'?",1)
     s0=s0.replace('const Z2=Z===2,','const Z2=Z===2&&!D.paint,',1)
-    s0=s0.replace('for(const [r,...ps] of path){b.beginPath()', 'for(const [r,...ps] of path){if(D.paint)b.lineWidth=w+2*(r-1.3);b.beginPath()',1).replace('if(D.expanded)RKExpedition.bridges','if(D.expanded&&!D.paint)RKExpedition.bridges',1)
+    s0=s0.replace('for(const [r,...ps] of path){if(D.ve)b.lineWidth=2*r+w-2.84;b.beginPath()', 'for(const [r,...ps] of path){if(D.paint)b.lineWidth=w+2*(r-1.3);if(D.ve)b.lineWidth=2*r+w-2.84;b.beginPath()',1).replace('if(D.expanded)RKExpedition.bridges','if(D.expanded&&!D.paint)RKExpedition.bridges',1)
     s0=s0.replace(" border(Z,waterAt);"," D.paint?.({scene,T,height,foreground93,put,slab,merge,log,stone,loop});\n border(Z,waterAt);",1)
     # Vật gần ống kính có thể lấp khung dù chân nhân vật vẫn hiện.
     hook = "   if(mesh.userData.foreground93.type==='span')continue;"
