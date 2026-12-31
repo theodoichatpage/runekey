@@ -1,0 +1,57 @@
+"""Bản thử Bờ Suối 12 bước: python ghep-suoi.py  (sau ghep-xoay.py) → canh-suoi.js, ban-suoi.html. Không đổi main92/canh.js."""
+import re
+c=open('main92/canh.js',encoding='utf-8').read();K=c.index('function CANH_F(');L=c.index('function CANH_T(');s=c[K:L]
+def R(a,b):
+    global s
+    assert s.count(a)==1,(s.count(a),a[:90]);s=s.replace(a,b)
+# khung chung: Z2 là Bờ Suối, N là bước
+R("function CANH_F(D,Z,RKRoutes,TowerMesh){","function CANH_F(D,Z,RKRoutes,TowerMesh){const Z2=Z===2,N=Z2?BS.n:99;if(Z2)D={...D,objects:D.objects.map(o=>o.type==='lamp'&&o.x>18?{...o,x:22,z:17}:o)};")
+R("  if(t==='tree')continue;detail(t,h,v);","  if(t==='tree'||Z2&&(t==='reed'||N<1))continue;detail(t,h,v);")
+i=s.index(" if(Z===2||Z===9){\n");R(" if(Z===2||Z===9){\n"," if(Z2){finishProp();merge();x=BS.tam(20.5);z=20.5;y=height(x,z);BS.cau({B,C,O});merge();BS.ven({B,C,O,dat(a,b){x=a;z=b;y=height(a,b)}});merge()}\n if(Z===9){\n")
+R("function border(id,water){","function border(id,water){if(Z2&&N<1)return;")
+R("id===7?0x254447:0x385329;","id===7?0x254447:Z2?0x5b7f3a:0x385329;")
+# đất: bước 0-1 mảng màu, bước 2 có vật liệu; từ bước 4 hạ đáy suối và lót cuội
+R(" function spot(x,z,r,color){"," if(Z2&&N<2){b.lineCap=b.lineJoin='round';b.strokeStyle='#'+D.trail;for(const[r,...ps]of path){b.lineWidth=2.6;b.beginPath();for(let k=0;k<ps.length;k+=2)b.lineTo(ps[k]+.5,ps[k+1]+.5);b.stroke()}const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;return tex}\n function spot(x,z,r,color){")
+R("if(name==='Meadow')for(let i=0;i<pos.length;i+=3)pos[i+1]=height(pos[i],pos[i+2]);","if(name==='Meadow')for(let i=0;i<pos.length;i+=3){pos[i+1]=height(pos[i],pos[i+2]);if(Z2&&N>=4){const e=-waterAt(pos[i],pos[i+2]);if(e>0)pos[i+1]-=(Math.abs(pos[i+2]-29.5)<2.6?.05:.34)*Math.min(1,e*.8)}}")
+R("    diffuseColor.rgb*=mix(vec3(.53,.67,.74),vec3(1.06,1.04,.94),smoothstep(-1.1,.6,ca));","    ${N<3?'':'diffuseColor.rgb*=mix(vec3(.53,.67,.74),vec3(1.06,1.04,.94),smoothstep(-1.1,.6,ca));'}")
+R("if(edge<1.27){\n","""${Z2&&N<4?`diffuseColor.rgb=mix(vec3(.10,.33,.42),diffuseColor.rgb,step(1.13,edge));`:Z2?`
+     vec2 cu=floor(field.xz*7.),co=floor(field.xz*vec2(3.1,3.7));float hc=fract(sin(dot(cu,vec2(12.9898,78.233)))*43758.5),hd=fract(sin(dot(co,vec2(39.3,11.1)))*24634.6);
+     vec3 bed=mix(vec3(.36,.30,.20),vec3(.56,.52,.41),hc)*(.78+.34*hd);
+     float shore=edge-1.13;
+     vec3 bank=mix(bed*vec3(.62,.70,.66),diffuseColor.rgb,smoothstep(.04,.62,shore+.12*(hd-.5)));
+     diffuseColor.rgb=mix(bed*mix(vec3(.40,.62,.62),vec3(.95),smoothstep(-1.4,-.1,shore)),bank,smoothstep(-.06,.05,shore));`:''}
+if(edge<1.27&&${Z2?'false':'true'}){
+""")
+# hạt vật liệu trên gỗ, đá
+R(" diffuseColor.rgb*=.85+.17*speck+.18*coarse;"," ${N<2?'':'diffuseColor.rgb*=.85+.17*speck+.18*coarse;'}")
+# trời, nắng, bóng
+R("sky=new T.CanvasTexture(s);sky.colorSpace=T.SRGBColorSpace;","sky=Z2?BS.troi(T,D):new T.CanvasTexture(s);sky.colorSpace=T.SRGBColorSpace;")
+R("scene.fog=new T.FogExp2(0xe0cfbe,.019);","scene.fog=new T.FogExp2(0xe0cfbe,Z2?.015:.019);")
+R("scene.fog.color.setHex(parseInt(D.fog,16));","scene.fog.color.setHex(Z2?(N<3?0xb9c4c4:0xd6ecdf):parseInt(D.fog,16));")
+R("light.intensity=night?.86:3.24;","light.intensity=night?.86:Z2&&N<7?1.5:3.24;if(Z2)fill.intensity=N<7?2.1:1.32;")
+R('light.castShadow=typeof WX==="undefined"||WX.mode!=="rain";','light.castShadow=N>=7&&(Z2||typeof WX==="undefined"||WX.mode!=="rain");')
+R(" air(g,W,H,now);"," if(N>=3)air(g,W,H,now);")
+R("  if(!window.RKSun){","  if(N>=7){if(!window.RKSun){");R("   g.drawImage(rays93,W*off-pad,0)\n","   g.drawImage(rays93,W*off-pad,0)}\n")
+R("sh.uniforms.sun7=sun7;","sh.uniforms.sun7=N>=3?sun7:{value:0};")
+# gió một hướng: gốc đứng yên, ngọn và tán cùng nghiêng theo một đợt
+R("transformed.x+=uv.y*(sw*.046+gust(position,rtime)+b*side*.55);","transformed.x+=uv.y*(${N<8?'0.':Z2?'sw*.03+.075+1.35*gust(position,rtime)':'sw*.046+gust(position,rtime)'}+${N<9?'0.':'b*side*.55'});")
+R("transformed.y-=uv.y*b*.32;transformed.z+=uv.y*b*.14;}","${N<9?'':'transformed.y-=uv.y*b*.32;transformed.z+=uv.y*b*.14;'}}")
+R("if(tr.visible)tr.rotation.z=.012*sin(clock.value*1.72+tr.position.x*.61+tr.position.z*.87);","if(tr.visible)tr.rotation.z=N<8?0:Z2?-.012-.016*(.6+.4*sin(tr.position.x*.35+tr.position.z*.21-clock.value*1.1)):.012*sin(clock.value*1.72+tr.position.x*.61+tr.position.z*.87);if(N<1)tr.visible=false;")
+R("tail.value.lerp(hero.value,1-exp(-dt*5.5));","tail.value.lerp(hero.value,1-exp(-dt*(Z2?1.9:5.5)));")
+R("  m.visible=dz<14&&dz>-31&&d<34&&view.intersectsObject(m);","  m.visible=N>=2&&dz<14&&dz>-31&&d<34&&view.intersectsObject(m);")
+# cân màu: trước bước 12 chỉ làm tròn bậc màu
+R("vec3 dayColor=clamp((gl_FragColor.rgb-.39)*1.12+.39,0.,1.);","vec3 dayColor=${N<12?'gl_FragColor.rgb':Z2?'clamp((gl_FragColor.rgb-.42)*1.08+.43,0.,1.)':'clamp((gl_FragColor.rgb-.39)*1.12+.39,0.,1.)'};")
+R("dayColor=mix(vec3(luma),dayColor,1.12);","${N<12?'':Z2?'dayColor=mix(vec3(luma),dayColor,1.04)*mix(vec3(.96,1.,1.05),vec3(1.03,1.005,.95),smoothstep(.2,.75,luma));':'dayColor=mix(vec3(luma),dayColor,1.12);'}")
+R("dayColor+=vec3(-.018,.002,.028)*(1.-smoothstep(.13,.55,luma));","${N<12?'':'dayColor+=vec3(-.018,.002,.028)*(1.-smoothstep(.13,.55,luma));'}")
+R(" dressing();\n"," dressing();if(Z2)BS.init({T,scene,camera,renderer,height,waterAt,D});\n")
+R(" for(const fn of motions)fn(clock.value);"," for(const fn of motions)fn(clock.value);if(Z2)BS.update(clock.value,{hero:hero.value,foot:step.value,sun:light.position});")
+R("detach(){for(const tr of trees)","detach(){if(Z2)BS.dispose();for(const tr of trees)")
+open('canh-suoi.js','w',encoding='utf-8',newline='\n').write(c[:K]+s+c[L:])
+# trang chơi thử: vào thẳng Bờ Suối bằng nhân vật giả, không ghi bản lưu nào
+t=open('_xoay.html',encoding='utf-8').read()
+a='<script src="canh.js"></script>';assert t.count(a)==1;t=t.replace(a,'<script src="suoi.js"></script><script src="suoi-12.js"></script><script src="canh-suoi.js"></script>')
+V="""<script>(async()=>{const q=new URLSearchParams(location.search);if(q.get('tay')==='1')return;for(let i=0;i<150&&!(window.DICHVU&&window.T0);i++)await new Promise(r=>setTimeout(r,100));
+const c=ALLC.includes(q.get('lop'))?q.get('lop'):'paladin',l=Math.max(1,Math.min(60,+q.get('cap')||60));const nr=Math.random;let sd=+q.get('seed')||673;Math.random=()=>{sd=(Math.imul(sd,1664525)+1013904223)>>>0;return sd/4294967296};await T0(c,l,2);Math.random=nr;if(q.get('en')==='1')setUI('en');window.VAOXONG=true})()</script><script src="do-khung.js"></script>"""
+i=t.rindex('</body>') if '</body>' in t else len(t);t=t[:i]+V+t[i:]
+t=t.replace('<head>',"<head><script>/* bản thử: bộ nhớ riêng trong trang, không đụng bản lưu nào */{const m={};const st=new Proxy({},{get:(_,k)=>k==='getItem'?a=>m[a]??null:k==='setItem'?(a,b)=>{m[a]=''+b}:k==='removeItem'?a=>{delete m[a]}:k==='clear'?()=>{for(const a in m)delete m[a]}:m[k],set:(_,k,v)=>(m[k]=''+v,true),deleteProperty:(_,k)=>delete m[k],has:(_,k)=>k in m,ownKeys:()=>Object.keys(m),getOwnPropertyDescriptor:(_,k)=>k in m?{value:m[k],enumerable:true,configurable:true}:undefined});Object.defineProperty(window,'localStorage',{value:st})}</script>",1)
+open('ban-suoi.html','w',encoding='utf-8',newline='\n').write(t);print('ban-suoi.html',len(t))

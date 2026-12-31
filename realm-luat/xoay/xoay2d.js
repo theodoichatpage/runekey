@@ -3,7 +3,7 @@ const X2D=window.X2D=(()=>{const J=/*TOADO*/{},A={};
  const anh=k=>{if(!J[k])return null;let a=A[k];if(!a){a=A[k]=new Image();a.src='xoay/'+k+'2d.webp'}return a.complete&&a.naturalWidth?a:null};
  const c=document.createElement('canvas');let x,lx,ly,pha=0,huong='r',ko0=0;
  const PHEP={mage:1,sage:1};
- const on=()=>{if(!S.cls||!J[S.cls]||window.X2DTAT||!S.heroes||!S.heroes[S.cls])return false;K2=bac();return!!anh(K2)||(K2!=S.cls&&!!anh(K2=S.cls))};
+ const on=()=>{if(!S.cls||!J[S.cls]&&S.cls!='archer'||window.X2DTAT||!S.heroes||!S.heroes[S.cls])return false;K2=bac();return!!anh(K2)||(K2!=S.cls&&!!anh(K2=S.cls))};
  // ---- bậc trang bị: áo của bộ nào thì vải và viền theo màu bộ đó; mặc thêm món cùng bộ thì giáp lên bậc
  let K2='';const CAOCAP={snow:1,shadow:1,void:1,dragon:1,frost:1,angel:1},MON=['armor','helm','gloves','boots','shield','weapon'];
  const bo=k=>{const q=figPart(S.cls,k);return q=='base'?'':q};
