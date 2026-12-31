@@ -103,6 +103,10 @@ R("nursery[i%3===2&&i!==14?'oak':'tree_maple_2'].clone()","nursery.tree_maple_2.
 MOI('3','(x,z)=>z>17.5&&z<44.5?Math.abs(x-creek(z))-1.1:9','mix(${MT.CA},')
 dau=c[:K];i=dau.index('\n')+1;dau=dau[:i]+'window.RKRelics?.paths(DayAtlas[11]);\n'+dau[i:] # nhánh đường của phe-tich.js, chỉ Núi Tuyết
 dau=dau.replace("window.RKRelics?.paths(DayAtlas[11]);","window.RKRelics?.paths(DayAtlas[11]);\nRKForest.build(DayAtlas[7]);\nRKExpedition.build(DayAtlas);",1)
+# Z===7: nhúng khuôn và mã riêng để cả bản thử và bản đóng gói chạy ngoại tuyến.
+forest07=open('vung-ve/07.js',encoding='utf-8').read()
+chart07=open('khuon-ve/07.json',encoding='utf-8').read()
+dau=dau.replace('RKForest.build(DayAtlas[7]);',forest07+'\nObject.assign(RKForest,forest07('+chart07+',chartLines,deckLine,clearance));\nRKForest.build(DayAtlas[7]);',1)
 s0=s0.replace("return a*(sin(x*.34","return (Z===7?RKForest.rise(x,z):D.hills?RKExpedition.rise(D,x,z):0)+a*(sin(x*.34",1)
 s0=s0.replace("if(t==='tree'||Z2","if(Z===7)RKForest.draw(t,{B,C,O,K,fire,scene,T,motions,x,y,z,height});\n  if(t==='tree'||Z2",1)
 s0=s0.replace('if(!M.g[z][x])return false;', 'if(Z===7||D.expanded)return !!M.g[z][x];\n if(!M.g[z][x])return false;',1)

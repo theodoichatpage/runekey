@@ -64,6 +64,7 @@ function forestBelfry(T,scene){
 
 // Forest layout, in world cells. Both mesh and navigation use the same paths.
 const RKForest = (() => {
+ if(typeof module!=='undefined')return require('./vung-ve/07.js')(require('./khuon-ve/07.json'),chartLines,deckLine,clearance);
  const {sin,cos,abs,hypot,max,min}=Math;
  const crossings=[12,36], stream=z=>51+1.05*sin(z*.33);
  function build(d){
