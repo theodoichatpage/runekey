@@ -1607,17 +1607,17 @@ function useGate(){const z=B.z,nx=z+1<ZONES.length&&z+1<S.unlocked?z+1:-1;openGa
 // thua trận: gục xuống, tối màn hình, bảng kết quả, về làng hồi đầy máu
 function koStart(m){stopWalk();const lost=Math.floor(S.gold*.2),me=B;B.dead=true;B.ko=performance.now();B.lost=lost;CAM.txt=[];CAM.shake=performance.now()+350;const x=$('#emo');if(x)x.remove();upd();const w=$('.bwrap');if(w)w.classList.add('koed');[300,220,150,90].forEach((f,i)=>setTimeout(()=>snd(f,.28,'triangle',.08),i*170));
  setTimeout(()=>{if(B!==me)return;const d=document.createElement('div');d.id='koui';d.innerHTML=`<div class="panel kobox"><img class=kopic src="${ASSET}emo_${S.cls}_ko.webp" alt=""><h1>Thua trận</h1><p>${m.name} cấp ${m.lv||''} đã hạ gục ngươi.</p><p>Mất <b>${lost}</b> xu. Dân làng sẽ khiêng ngươi về và chữa lành vết thương.</p><button onclick="koEnd()">Về làng (Enter)</button></div>`;document.body.appendChild(d)},1300)}
-function koEnd(){const d=$('#koui');if(!d)return;d.remove();S.gold-=B&&B.lost||0;ORDER.forEach(k=>S.heroes[k].hp=hs(k).maxhp);V.px=18;V.py=20;flee()}
+function koEnd(){const d=$('#koui');if(!d)return;d.remove();S.gold-=B&&B.lost||0;ORDER.forEach(k=>S.heroes[k].hp=hs(k).maxhp);[V.px,V.py]=THANH.VAO;flee()}
 addEventListener('keydown',e=>{if(!(B&&B.ko))return;e.preventDefault();e.stopImmediatePropagation();if(e.key=='Enter'||e.key==' ')koEnd()},true);
 
 /* ===== Walkable village ===== */
 const VNPC={A:[ELDER,'talkElder()'],E:[TEACH,'talkTeacher()'],S:[SHOPK,"openTab('shop')"],B:[SMITH,"openTab('smith')"],I:[INN,'rest()']};
-let V={px:18,py:20,dir:'u',mv:0,walk:null};
-function vAt(x,y){return(VMAP[y]||'')[x]||'T'}
+let V={px:THANH.VAO[0],py:THANH.VAO[1],dir:'u',mv:0,walk:null};
+function vAt(x,y){if(DawnQuay.rim(x,y))return 'P';return(VMAP[y]||'')[x]||'T'}
 function vBlocked(x,y){const c=vAt(x,y);return c!='.'&&c!='G'&&c!='p'}
 let SHEET=0;function openTab(t){tab=t;if(S.name){SHEET=1;view='village'}else view='town';render()}
 function closeSheet(){SP=null;SHEET=0;render()}
-function goVillage(){SHEET=0;if(S.cls){const h=S.heroes[S.cls];h.hp=Math.min(h.hp,hs(S.cls).maxhp)}stopWalk();B=null;view='village';closeWarp();if(vBlocked(V.px,V.py)){V.px=18;V.py=20}save();render()}
+function goVillage(){SHEET=0;if(S.cls){const h=S.heroes[S.cls];h.hp=Math.min(h.hp,hs(S.cls).maxhp)}stopWalk();B=null;view='village';closeWarp();if(vBlocked(V.px,V.py)){[V.px,V.py]=THANH.VAO}save();render()}
 function vStep(dx,dy){if(DLG||SP)return false;V.dir=dx<0?'l':dx>0?'r':dy<0?'u':'d';V.mv++;const nx=V.px+dx,ny=V.py+dy,c=vAt(nx,ny);
  if(VNPC[c]){vStop();renderVillage();eval(VNPC[c][1]);return false}
  if(c=='W'){vStop();renderVillage();healAll(1);save();renderVillage();say([['⛲','Giếng làng',EN2('Nước giếng mát lạnh. Máu của ngươi đã hồi đầy!','The well water is cool. Your health is fully restored!')]]);return false}
@@ -1629,11 +1629,14 @@ function vStep(dx,dy){if(DLG||SP)return false;V.dir=dx<0?'l':dx>0?'r':dy<0?'u':'
  renderVillage();return true}
 function vStop(){if(V.walk){clearInterval(V.walk);V.walk=null}}
 function vGo(tx,ty){if(DLG)return;vStop();const goal=new Set(),tgt=vAt(tx,ty),adjT=VNPC[tgt]||tgt=='W'||tgt=='o'||tgt=='P';
- if(adjT||tgt=='G'){[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{if(!vBlocked(tx+dx,ty+dy)&&vAt(tx+dx,ty+dy)!='G')goal.add((tx+dx)+','+(ty+dy))})}else if(!vBlocked(tx,ty))goal.add(tx+','+ty);
+ if(tgt==='P'){
+  const [cx,cy]=DawnQuay.pool;
+  for(let i=cx-3;i<=cx+3;i++)for(let j=cy-3;j<=cy+3;j++)if(!vBlocked(i,j)&&[[0,1],[0,-1],[1,0],[-1,0]].some(([a,b])=>DawnQuay.rim(i+a,j+b)))goal.add(i+','+j)
+ }else if(adjT||tgt=='G'){[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{if(!vBlocked(tx+dx,ty+dy)&&vAt(tx+dx,ty+dy)!='G')goal.add((tx+dx)+','+(ty+dy))})}else if(!vBlocked(tx,ty))goal.add(tx+','+ty);
  const st=V.px+','+V.py,prev={[st]:null},Q=[[V.px,V.py]];let end=goal.has(st)?st:null;
  while(Q.length&&!end){const [x,y]=Q.shift();for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,kk=nx+','+ny;if(kk in prev||vBlocked(nx,ny)||vAt(nx,ny)=='G')continue;prev[kk]=x+','+y;if(goal.has(kk)){end=kk;break}Q.push([nx,ny])}}
  if(!end)return;const path=[];for(let c=end;c&&c!=st;c=prev[c])path.unshift(c.split(',').map(Number));
- const fin=()=>{if(adjT||tgt=='G')vStep(Math.sign(tx-V.px),Math.sign(ty-V.py))};
+ const fin=()=>{if(tgt==='P'){const dir=[[0,1],[0,-1],[1,0],[-1,0]].find(([a,b])=>DawnQuay.rim(V.px+a,V.py+b));if(dir)vStep(...dir);return}if(adjT||tgt=='G')vStep(Math.sign(tx-V.px),Math.sign(ty-V.py))};
  if(!path.length)return fin();
  V.walk=walkIv(()=>{if(DLG||view!='village'){vStop();return}const [x,y]=path.shift();vStep(x-V.px,y-V.py);if(!path.length){vStop();fin()}})}
 function gateMenu(){pickZone(S.unlocked-1>=ZONES.length?ZONES.length-1:S.unlocked-1)}
@@ -2189,7 +2192,7 @@ function camDraw0(sc,now,dt,bt){const [W,H,rt]=fitCam(),g=G2,[D0,f,hor,Hc]=camP(
  }const L=[];if(wide)L.push(...sc.plantLayer);else{const yT=Math.floor(cy+D0-DM),yB=Math.floor(cy+D0-1.5);for(let y=yT;y<=yB;y++){const d=D0+cy-(y+.5);if(d<1.4)continue;const hw=W/2*d/f+1.6;for(let x=Math.floor(cx-hw);x<=cx+hw;x++){if(y<-9||x<-14||x>sc.W+13||y>sc.H+3)continue;const o=sc.solid(x,y);if(o){const j=hsh(x+7,y+21);L.push({i:im(o[0]),h:o[1],x:x+.5+((j%9)-4)/26,y:y+.5+((j>>>3)%7-3)/26,t:'ob'})}else if(x>=0&&y>=0&&x<sc.W&&y<sc.H){const q=sc.deco(x,y);if(q&&!sc.path.some(p=>p[0]==x&&p[1]==y))L.push({i:im(q[0]),h:q[1],x:x+.5,y:y+.35,t:'deco'})}}}
  }sc.ents.forEach(e=>L.push(e));const wo=0;CAM.off=(CAM.off||0)+(wo-(CAM.off||0))*kk;if(eng&&Math.abs(eng.x-CAM.hx)<=.7)CAM.flip=eng.x<CAM.hx;const he={t:'hero',x:CAM.hx+CAM.off,y:CAM.hy,h:wide?1.92:bt?1.42:1.56};if(MEL(S.cls)&&bt&&!wide){const o=CAM.mo=CAM.mo&&CAM.mo.k==sc.id?CAM.mo:{k:sc.id,x:0,y:0,gx:0,gy:0},mv=now-CAM.mv<90;if(mv||B.ko)o.gx=o.gy=0;else if(eng&&!B.dead){const cx_=CAM.hx+o.gx,cy_=CAM.hy+o.gy,dx=eng.x-cx_,es=proj(eng.x,eng.y).s,of=Math.max(.5,CAM.E?Math.min(1.3,CAM.E.h*.42/es):.6);if(Math.abs(dx)>of+.75||Math.abs(dx)<of*.45||Math.abs(eng.y-cy_)>.6){const d=dx>=0?1:-1;o.gx=eng.x-d*of-CAM.hx;o.gy=eng.y+.02-CAM.hy}}const q=1-Math.exp(-dt*(mv?7:9));o.x+=(o.gx-o.x)*q;o.y+=(o.gy-o.y)*q;he.x+=o.x;he.y+=o.y;if(eng&&!mv)CAM.flip=eng.x<he.x}L.push(he);if(wide&&RK.frame?.three)L.push(...OCC.list(L));L.sort((a,b)=>a.y-b.y);CAM.rects=[];const labs=[];let A=null,E=null,wd=null;
  g.imageSmoothingEnabled=true;
- for(const e of L){if(e.t=='live')lifeMove(e,now);if(e.t=='occ'){OCC.cut(g,e);continue}const p=proj(e.x,e.y);if(wide&&(p.y< -H*.15||p.y>H*1.6||p.x< -W*.45||p.x>W*1.45))continue;if(e.t=='flora'){RK.flora(g,e,p,now,dt,W,H);continue}if(p.d<1.3||p.d>DM)continue;let s=p.s,X=p.x,Y=p.y,img=e.i,iw,ih,flip=false,al=Math.min(1,(DM-p.d)/3);
+ for(const e of L){if(e.t=='live')lifeMove(e,now);if(e.t=='occ'){OCC.cut(g,e);continue}const p=proj(e.x,e.y);if(wide&&(p.y< -H*.15||p.y>H*1.6||p.x< -W*.45||p.x>W*1.45))continue;if(e.t=='flora'){RK.flora(g,e,p,now,dt,W,H);continue}if(p.d<1.3||p.d>DM)continue;let s=p.s,X=p.x,Y=p.y-(e.portal?2.32*s:0),img=e.i,iw,ih,flip=false,al=Math.min(1,(DM-p.d)/3);
   if(e.t=='hero'){img=figCanvas(S.cls);if(!img)continue;iw=img.width;ih=320;const mvg=now-CAM.mv<130;wd=(B&&B.ko)||(!mvg&&eng)||now-(CAM.sw||-9e9)<300||now-(CAM.cast||-9e9)<(ADUR[CAM.ck]||900)||now-CAM.mhit<560||(!mvg&&bt&&lowNow())?null:CAM.dir||null;if(wd&&!walkSet(S.cls,img))wd=null;CAM.idt=idleT(now,!!eng||mvg||(bt&&lowNow()));if(CAM.idt!=null)wd=null;flip=wd?wd=='l':CAM.idt!=null?false:CAM.flip}else if(img){if(!okI(img))continue;iw=img.naturalWidth;ih=img.naturalHeight;if(img.rig){iw/=1.5;ih/=1.25}}
   if(bt&&img&&(e.t=='ob'||e.t=='prop'||e.t=='deco'))img=dimImg(img,sc.z);
   let h=e.h*s*1,w=img?h*iw/ih:0,rot=0,sqx=1,sqy=1;if(X+w<-W*.2||X-w>W*1.2)continue;
@@ -2202,7 +2205,7 @@ function camDraw0(sc,now,dt,bt){const [W,H,rt]=fitCam(),g=G2,[D0,f,hor,Hc]=camP(
   // Cuồng chiến áp sát quái đang đánh (dời trước khi vẽ bóng)
   if(e.t=='hero'&&MEL(S.cls)){const mv=now-CAM.mv<90,ac=wd?null:heroAct(now,S.cls);if(eng&&ac){const q=proj(eng.x,eng.y);X+=(CAM.flip?-1:1)*s*.14*Math.max(-.6,Math.min(1,ac.go));if(ac&&ac.st){X=q.x+ac.st[0]*q.s;Y=q.y+(ac.st[1]-.12)*q.s;flip=X>q.x}}}
   // bóng đổ
-  if(img&&e.t!='deco'){const bw=e.t=='hero'?h*.3:w*.34;softShade(g,X,Y,bw,Math.max(3,s*.1),0,al*(.34-.1*WX.s-.08*WX.r));if(WX.s>.03){const L=Math.min(h*.62,s*1.5);softShade(g,X+L*.44,Y+L*.13,L*.62,Math.max(3,Math.min(bw*.42,s*.2)),.29,al*WX.s*.42)}}
+  if(img&&!e.portal&&e.t!='deco'){const bw=e.t=='hero'?h*.3:w*.34;softShade(g,X,Y,bw,Math.max(3,s*.1),0,al*(.34-.1*WX.s-.08*WX.r));if(WX.s>.03){const L=Math.min(h*.62,s*1.5);softShade(g,X+L*.44,Y+L*.13,L*.62,Math.max(3,Math.min(bw*.42,s*.2)),.29,al*WX.s*.42)}}
   if(e.t=='hero'&&B&&bt&&B.ko){const t=Math.min(1,(now-B.ko)/550),q=t*t,dr=CAM.flip?1:-1;rot=dr*1.5*q;X-=dr*h*.42*q;Y+=s*.06*q;A={x:X,y:Y-h*.2,s,h}}else if(e.t=='hero'){const mv=now-CAM.mv<90;if(wd){}else if(mv){rot=Math.sin(now/70)*.05;Y-=Math.abs(Math.sin(now/70))*s*.09}else sqy=1+Math.sin(now/420)*.012;const ac=wd?null:heroAct(now,S.cls);if(ac){const dr=CAM.flip?-1:1;if(MEL(S.cls)&&bt){}else if(ac.go>0&&eng){const q=proj(eng.x,eng.y),v=ac.go*(now-(CAM.cast||-9e9)<(ADUR[CAM.ck]||900)?1:.45);X+=(q.x-dr*q.s*.5-X)*v;Y+=(q.y+2-Y)*v}else X+=dr*s*ac.go*.9;rot+=dr*ac.r;Y-=ac.up*s;sqy=1}A={x:X,y:Y-h*.5,s,h};
    if(B&&bt&&B.rage){const z=Math.max(3,Math.round(s/45));for(let i=0;i<16;i++){const t=(now/900+hs1(i))%1;g.globalAlpha=1-t;g.fillStyle=t<.3?'#ffe27a':t<.65?'#ff9a20':'#e0380c';const w=z*(t<.5?2:1);g.fillRect(Math.round((X+(hs1(i+5)-.5)*s*.9)/z)*z,Math.round((Y-t*s*.7)/z)*z,w,w)}g.globalAlpha=1}}
   e.rx=e.ry=0;if(e.t=='mon'){const a=Math.sin(now/330+e.ph);if(bt&&eng&&e.q===eng.q&&CAM.re&&B&&CAM.re.g===B.g){const z=reactAt(now,e.ci==null?0:e.ci+1,s,B.m&&B.m.boss);if(z){const c=h*.46;e.rx=z[0]-(CAM.re.k=='toss'?c*Math.sin(z[2]):0);e.ry=z[1]-(CAM.re.k=='toss'?c*(1-Math.cos(z[2])):0);X+=e.rx;Y+=e.ry;rot+=z[2]}}sqy=1+a*.028;sqx=1-a*.02;{const mv=now-(e.q.m0||-9e9)<AG.gap+60||now-(e.q.wk||-9e9)<90;if(eng&&e.q===eng.q&&Math.abs(CAM.hx-e.q.fx)>.35)e.q.fl=CAM.hx>e.q.fx;flip=eng&&e.q===eng.q?!!e.q.fl:e.q.al||mv?(e.q.al?CAM.hx>e.x:e.q.x>e.q.ox):(Math.floor(now/2600+e.ph)%2==0);if(mv){Y-=Math.abs(Math.sin(now/75+e.ph))*s*.1;rot+=Math.sin(now/75+e.ph)*.06}else if(e.q.al)Y-=Math.abs(Math.sin((now-e.q.al)/AG.wait*6.28))*s*.14}if(e.sleep)al*=.75;if(eng&&e.q!==eng.q&&p.d<proj(CAM.hx,CAM.hy).d-.25){al*=.12;e.nl=1}else e.nl=0;if(e.hop)Y-=Math.abs(Math.sin(now/(260+e.hop*40)+e.hop))*s*.07;if(e.en){const q=(now-CAM.hit)/(CAM.hbig?420:280);if(q>=0&&q<1){const v=Math.sin(Math.min(1,q*1.15)*3.14)*(CAM.flip?-1:1),bg=CAM.hbig?1.7:1;X+=Math.sin(now/12)*s*.035*(1-q)+v*s*.17*bg;rot+=v*.17*bg;sqx*=1-.16*(1-q)*bg;sqy*=1+.09*(1-q)*bg;e.skx=v*.22*bg}else{e.skx=0;if(e.bar<.28&&B&&!B.dead){sqy*=.95;rot+=Math.sin(now/240)*.035}}if(B&&B.dead&&!B.ko){const u=Math.max(0,(now-(CAM.die||now))/(B.m.boss?1100:360));if(u>=1)continue;if(u>0){sqy*=B.m.boss?1:1-u*.42;sqx*=1+u*(B.m.boss?.05:.2);if(B.m.boss)X+=Math.sin(now/16)*s*.05;e.gr=1}}else if(B&&B.freeze>now){sqy=1;X+=Math.sin(now/45)*s*.012}const l=(now-(CAM.ml||-9e9))/340;if(l<1&&A0&&!B.dead&&!B.m.boss){X+=Math.sign(A0.x-X)*Math.sin(l*3.14)*s*.22;sqx*=1+.06*Math.sin(l*3.14)}E={x:X-e.rx,y:Y-e.ry-h*.45,s,h};
@@ -3035,7 +3038,7 @@ window.VUNG=async L=>{const R=[];for(const z of L){try{const t=performance.now()
 window.DICHVU=async(ds,en)=>{const R=[];const o=T0;await T0('mage',5,0,1);if(en){setUI('en');await W(300)}
  const CH=()=>{const r={};for(const q of CAM.rects.filter(q=>q.e.cell&&q.e.f)){const c=document.createElement('canvas');c.width=CV.width;c.height=CV.height;const g=c.getContext('2d');g.fillRect(q.x,q.y,q.w,q.h);const n=()=>{const d=g.getImageData(0,0,c.width,c.height).data;let s=0;for(let i=3;i<d.length;i+=4)s+=d[i]>99;return s},a=n();OCC.list([q.e]).filter(o=>!o.ks).forEach(o=>OCC.cut(g,o));r[VMAP[q.e.cell[1]][q.e.cell[0]]]=a?Math.round(100-n()/a*100):null}return r};
  await W(900);const che=CH();
- for(const k of ds){B=null;view='village';SHEET=0;closeWarp();while(DLG)dlgNext();V.px=18;V.py=20;CAM.hx=CAM.x=18.5;CAM.hy=CAM.y=20.5;S.heroes.mage.hp=5;render();await W(500);const [x,y]=THANH.CHO[k][0];
+ for(const k of ds){B=null;view='village';SHEET=0;closeWarp();while(DLG)dlgNext();[V.px,V.py]=THANH.VAO;CAM.hx=CAM.x=V.px+.5;CAM.hy=CAM.y=V.py+.5;S.heroes.mage.hp=5;render();await W(500);const [x,y]=THANH.CHO[k][0];
   const q=CAM.rects.find(q=>q.e.cell&&q.e.cell[0]==x&&q.e.cell[1]==y);let kieu='bam';const b=CV.getBoundingClientRect();
   if(q){const X=b.left+(q.x+q.w/2)*b.width/CV.width,Y=b.top+(q.y+q.h/2)*b.height/CV.height;const o={clientX:X,clientY:Y,bubbles:true};for(const t of['pointerdown','mousedown','pointerup','mouseup','click'])CV.dispatchEvent(new (t[0]=='p'?PointerEvent:MouseEvent)(t,o))}
   await W(120);if(!V.walk&&!DLG&&!SHEET&&!WARP&&view=='village'){kieu='ham';vGo(x,y)}

@@ -27,7 +27,7 @@ function terrain(){
  const wood=k===6?'#a56832':k===13?'#9b7dcc':'#c09870';
  for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++){
   const x=i/5,z=j/5;
-  let v=town?Math.abs(x-DawnQuay.canal(z))-2.6:d.coast?d.coast.at(x,z):99;
+  let v=town?DawnQuay.banks(x,z):d.coast?d.coast.at(x,z):99;
   if(!town&&!d.coast)for(const w of d.water||[]){
    if(w.type==='creek'){
     if(z>=w.zMin&&z<=w.zMax)v=Math.min(v,Math.abs(x-14.5-.30*(z-22.5)-.56*Math.sin((z-22.5)*.87))-w.halfWidth);
@@ -80,15 +80,21 @@ window.RKMapPreview=()=>({zone:CANH.key===-1?18:CANH.key,terrain})
  const q=[[sx,sy]],s=new Set([sy*90+sx]);for(let i=0;i<q.length;i++)for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=q[i][0]+a,y=q[i][1]+b;if(!g[y][x]&&!s.has(y*90+x)){s.add(y*90+x);q.push([x,y])}}
  for(const [x,y] of r.route)if(!s.has(y*90+x))g[y][x]=1;return{grid:g,route:r.route.filter(([x,y])=>!g[y][x])}}}
 /* ===== Thành: người và dịch vụ của làng cũ, đứng trên lưới đi của cảnh mới ===== */
-const THANH=(()=>{const D=DayAtlas[-1],W=90,H=50,VAO=[18,20];
- // A trưởng lão, E học giả, S cửa hàng, B thợ rèn, I quán trọ, W giếng, o cáo thị, P cổng dịch chuyển, G ra ngoài
- // đứng trước đúng nhà theo biển hiệu, chừa giếng (15.5,17.9) và quầy (22.9,17.8) ra khỏi tầm nhìn
- const CHO={A:[[20,16]],E:[[4,13]],B:[[7,13]],S:[[10,13]],I:[[5,29]],W:[[5,18]],o:[[22,17]],P:[[15,13]],G:[[18,5]]};
- function dung(){const cu=RKRoutes[0];RKRoutes[0]=D;const g=RK.shape(0).grid;RKRoutes[0]=cu;
-  const m=g.map((r,y)=>r.map((c,x)=>c||y<5||(Math.abs(x+.5-DawnQuay.canal(y+.5))<3.1&&!DawnQuay.crossings.some(t=>Math.abs(y-t)<=1))||D.objects.some(o=>Math.hypot(x+.5-o.x,y+.5-o.z)<o.radius+.23)?'T':'.'));
-  for(const k in CHO)for(const [x,y] of CHO[k])m[y][x]=k;
-  m[5][17]=m[5][19]='T';for(let y=0;y<H;y++)for(let x=46;x<W;x++)m[y][x]='T';// ngoài thành là đồng trống, không có gì để làm
-  return m.map(r=>r.join(''))}
- function bam(x,z){const X=Math.floor(x),Y=Math.floor(z);let b=null,bd=1.7;for(const k in CHO)for(const [a,c] of CHO[k]){const d=Math.hypot(a+.5-x,c+.5-z);if(d<bd){bd=d;b=[a,c]}}
-  if(b&&(bd<1||vBlocked(X,Y)))return vGo(...b);if(vBlocked(X,Y))return;RK.target=[X,Y,performance.now()];vGo(X,Y)}
+const THANH=(()=>{const D=DayAtlas[-1],VAO=D.spawn;
+ const CHO={A:[[47,21]],E:[[14,13]],B:[[24,20]],S:[[21,19]],I:[[35,26]],W:[[35,30]],o:[[57,24]],P:[DawnQuay.pool],G:[[18,8]]};
+ function dung(){
+  const cu=RKRoutes[0];RKRoutes[0]=D;const g=RK.shape(0).grid;RKRoutes[0]=cu;
+  const m=g.map((r,y)=>r.map((c,x)=>{
+   if(c||DawnQuay.rim(x,y))return 'T'
+   return D.objects.some(o=>o.radius>0&&Math.hypot(x+.5-o.x,y+.5-o.z)<o.radius+.12)?'T':'.'
+  }))
+  for(const k in CHO)for(const [x,y]of CHO[k])m[y][x]=k
+  return m.map(r=>r.join(''))
+ }
+ function bam(x,z){
+  const X=Math.floor(x),Y=Math.floor(z)
+  if(DawnQuay.rim(X,Y))return vGo(...DawnQuay.pool)
+  let b=null,bd=1.7;for(const k in CHO)for(const [a,c] of CHO[k]){const d=Math.hypot(a+.5-x,c+.5-z);if(d<bd){bd=d;b=[a,c]}}
+  if(b&&(bd<1||vBlocked(X,Y)))return vGo(...b);if(vBlocked(X,Y))return;RK.target=[X,Y,performance.now()];vGo(X,Y)
+ }
  return{D,VAO,CHO,dung,bam}})();

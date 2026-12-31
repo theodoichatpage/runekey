@@ -388,12 +388,12 @@ const TOWER=(()=>{
 const T=THREE,pi=Math.PI,{sin,cos,exp}=Math;
 let seed=917,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 function height(x,z){let a=D.style==='town'?.018:D.style==='wind'?.36:D.style==='sand'?.44:.142;return (Z===-1?DawnQuay.rise(x,z):0)+(Z===6?coralRise(x,z):0)+(Z===7?RKForest.rise(x,z):D.hills?RKExpedition.rise(D,x,z):0)+a*(sin(x*.34+z*.07)+cos(z*.54+x*.12)+.46*sin(x*.64-z*.4))}
-function waterAt(x,z){if(Z===-1)return Math.abs(x-DawnQuay.canal(z))-2.6;if(D.coast)return D.coast.at(x,z);let m=500;for(const [type,a,b,c] of D.water)m=Math.min(m,type==='sea'?z-a-.55*sin(.68*x):type==='river'?Math.abs(x-a-1.05*sin(z*.33))-b:Math.hypot(x-a,z-b)-c);return m}
+function waterAt(x,z){if(D.coast)return D.coast.at(x,z);let m=500;for(const [type,a,b,c] of D.water)m=Math.min(m,type==='sea'?z-a-.55*sin(.68*x):type==='river'?Math.abs(x-a-1.05*sin(z*.33))-b:Math.hypot(x-a,z-b)-c);return m}
 const roll=rand;const paved=['town','stone','ice','void','mine','temple','lava','sand','snow','beach','yard'].includes(D.style);
 const wet=D.water.length>0;
 const coast=D.coast&&new T.DataTexture(D.coast.data,D.coast.width,D.coast.height,T.RedFormat);
 if(coast){coast.minFilter=coast.magFilter=T.LinearFilter;coast.needsUpdate=true}
-const waterGL=Z===-1?'abs(field.x-30.+.24*field.z-2.7*sin(.29*field.z))-2.6':coast?'((texture2D(rkShore,clamp(field.xz/vec2(90.,50.),0.,1.)).r*255.-128.)/32.)':D.water.map(([type,a,b,c])=>type==='sea'?'field.z-'+a.toFixed(2)+'-.55*sin(.68*field.x)':type==='river'?'abs(field.x-'+a.toFixed(2)+'-1.05*sin(field.z*.33))-'+b.toFixed(2):'length(field.xz-vec2('+a.toFixed(2)+','+b.toFixed(2)+'))-'+c.toFixed(2)).reduce((a,b)=>'min('+a+','+b+')','500.0');
+const waterGL=coast?'((texture2D(rkShore,clamp(field.xz/vec2(90.,50.),0.,1.)).r*255.-128.)/32.)':D.water.map(([type,a,b,c])=>type==='sea'?'field.z-'+a.toFixed(2)+'-.55*sin(.68*field.x)':type==='river'?'abs(field.x-'+a.toFixed(2)+'-1.05*sin(field.z*.33))-'+b.toFixed(2):'length(field.xz-vec2('+a.toFixed(2)+','+b.toFixed(2)+'))-'+c.toFixed(2)).reduce((a,b)=>'min('+a+','+b+')','500.0');
 const guard93={value:new T.Vector3()};
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(48,1,.18,160),loader=new T.TextureLoader(),ray=new T.Raycaster();
 const lights=[],models={};let renderer,land,night,clock={value:0},hero={value:new T.Vector2()},trees=[],layers=[],lamp=[],light,fill,sky,glow,mark;
@@ -434,7 +434,7 @@ function surface(){
   for(let j=0;j<118;j++)for(let i=0;i<143;i++){
    let x=i*.74+j%2*.37-6,z=j*.55-5;
    if(Z===-1){
-    const plaza=(x>4&&x<33&&z>10&&z<21.85+.29*sin(x*2.7))||Math.abs(x-18)<1.86&&z<14||Math.abs(x-10)<1.33&&z<29;
+    const plaza=dist(x,z)<1.95||Math.hypot(x-52.5,z-19.5)<7;
     if(!plaza)continue;
     b.fillStyle=['#bca588','#ba9f7c','#c8ad8c','#b69a82'][Math.abs(i*3+j*7+i*j)%4];b.fillRect(x,z,.75,.56);
    }
@@ -563,7 +563,7 @@ function put(geo,c,x,y,z,w,h,d,rz=0,ry=0,rx=0){
  if(Z===-1)DawnQuay.draw({put,slab,log,stone,height,merge});
  if(Z===6)coralCoast({put,T,stone,slab,log,merge,height,scene,motions});
  if(D.expanded)RKExpedition.bridges(D,waterAt,height,put,slab,merge);
- RKExpedition.skyline(Z,{put,slab,log,stone,loop,T});merge();
+ RKExpedition.skyline(Z,{put,slab,log,stone,loop,T,merge});merge();
  border(Z,waterAt);
 }
 let rays93;function air(g,W,H,now){
@@ -624,7 +624,7 @@ function init(){
  grad.addColorStop(0,'#'+D.sky);grad.addColorStop(.19,'#'+D.fog);grad.addColorStop(.6,Z===11?'#dcebfa':'#fff1b7');b.fillStyle=grad;b.fillRect(0,0,8,512);sky=Z2?BS.troi(T,D):new T.CanvasTexture(s);sky.colorSpace=T.SRGBColorSpace;
  for(const [name,[pos,colors]] of Object.entries(TowerMesh)){
   if(name!=='Meadow'&&(!name.startsWith('Ridge')||(Z2?N>=3:VX.co(Z))))continue;
-  if(name==='Meadow')for(let i=0;i<pos.length;i+=3){pos[i+1]=height(pos[i],pos[i+2])-(Z===6?coralRise(pos[i],pos[i+2]):Z===-1&&pos[i+2]>10?DawnQuay.rise(pos[i],pos[i+2]):0);if(Z2&&N>=4){const e=-waterAt(pos[i],pos[i+2]);if(e>0)pos[i+1]-=(Math.abs(pos[i+2]-29.5)<2.6?.05:.34)*Math.min(1,e*.8)}}
+  if(name==='Meadow')for(let i=0;i<pos.length;i+=3){pos[i+1]=height(pos[i],pos[i+2])-(Z===6?coralRise(pos[i],pos[i+2]):0);if(Z2&&N>=4){const e=-waterAt(pos[i],pos[i+2]);if(e>0)pos[i+1]-=(Math.abs(pos[i+2]-29.5)<2.6?.05:.34)*Math.min(1,e*.8)}}
   const geo=new T.BufferGeometry(),meadow=name==='Meadow';
   geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.computeVertexNormals();
   let mat;
