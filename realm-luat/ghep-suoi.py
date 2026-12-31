@@ -144,7 +144,9 @@ _a="   const target=.018+.982*T.MathUtils.smoothstep(margin,1.02,2.1);";assert s
 s0=s0.replace(_a,_a.replace('const target','const c4=camera.position,gan=Z===-1&&b.z>hz+1?Math.max(a.x-1-c4.x,c4.x-b.x-1,c4.z-b.z-4.5,c4.y-b.y-2.2):9;\n   const target').replace('(margin,','(Math.min(margin,gan+1.02),'))
 exec(open("vung-ve/ghep.py",encoding="utf-8").read())
 dau,s0=ghep(dau,s0)
-open('canh-suoi.js','w',encoding='utf-8',newline='\n').write(dau+s0+s);s=s0
+# Thánh kỵ sĩ mặc đồ thường cũng dùng bộ hình 2D mới; hiệp sĩ 3D cũ chỉ hiện khi trang không có bộ 2D
+_k="const showKnight=S.cls==='paladin'&&";_t=dau+s0+s;assert _t.count(_k)==2;_t=_t.replace(_k,_k+'!(window.MON&&MON.J.paladin)&&')
+open('canh-suoi.js','w',encoding='utf-8',newline='\n').write(_t);s=s0
 # trang chơi thử: vào thẳng Bờ Suối bằng nhân vật giả, không ghi bản lưu nào
 t=open('ban-xoay.html' if '--chinh' in sys.argv else '_xoay.html',encoding='utf-8').read()
 import json,glob,os

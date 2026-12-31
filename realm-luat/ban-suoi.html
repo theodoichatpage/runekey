@@ -2227,7 +2227,7 @@ function camDraw0(sc,now,dt,bt){const [W,H,rt]=fitCam(),g=G2,[D0,f,hor,Hc]=camP(
  const labDraw=()=>{g.textAlign='center';const used=window.RKArt?.boxes.slice()||[];labs.sort((a,b)=>(b.e.bar!=null)-(a.e.bar!=null)||b.s-a.s).forEach(({e,x,y,s,al})=>{const fs=Math.max(12*rt,Math.min(16*rt,s*.13));g.globalAlpha=al;g.font=`${fs}px PixelBold,PixelFont,monospace`;if(sc.id=='village'){if(al<.6)return;const q=g.measureText(tr_(e.lab)).width/2+20*rt;if(x<0||x>W)return;x=Math.max(q,Math.min(W-q,x))}const w=Math.max(s*.5,46*rt);if(window.RKArt?.boxes.length)y=RKArt.lift(x,y,Math.max(w,g.measureText(tr_(e.lab)).width)/2+8*rt,fs+16*rt);let ty=y;if(e.bar!=null){g.fillStyle='#2a140c';g.fillRect(x-w/2-2,y-7*rt,w+4,7*rt);const lg=e.en&&B&&B.m?B.m.lg:e.bar;if(lg>e.bar){g.fillStyle='#a8a59a';g.fillRect(x-w/2,y-6*rt,w*lg,5*rt)}g.fillStyle=e.bar<.28&&now%360<180?'#ffd0b0':'#e8402f';g.fillRect(x-w/2,y-6*rt,w*e.bar,5*rt);ty-=11*rt}else ty-=3*rt;g.lineWidth=4*rt;g.lineJoin='round';g.strokeStyle='#1c120a';const t=tr_(e.lab)+(e.sleep?' 💤':'');const tw=g.measureText(t).width/2+4*rt;let ok=0;for(let n=0;n<4&&!ok;n++){ok=!used.some(u=>x-tw<u[1]&&x+tw>u[0]&&ty-fs<u[3]&&ty+3*rt>u[2]);if(!ok)ty-=fs*.6}if(!ok)return;used.push([x-tw,x+tw,ty-fs-3*rt,ty+6*rt]);if(x-tw<2||x+tw>W-2)return;if(ty-fs<74*rt&&x-tw<215*rt||ty-fs<150*rt&&x+tw>W-(bt?170:120)*rt||bt&&ty-fs<30*rt&&x+tw>W-420*rt)return;g.globalAlpha=al*.58;g.fillStyle='#1c120a';g.fillRect(x-tw-3*rt,ty-fs-1*rt,tw*2+6*rt,fs+6*rt);g.globalAlpha=al;g.strokeText(t,x,ty);g.fillStyle=e.col||'#ffe9a8';g.fillText(t,x,ty)});g.globalAlpha=1};
  // hiệu ứng kỹ năng
  if(sc.id!='village')ambient(g,sc.z,W,H,now);g.globalAlpha=1;CAM.fx=CAM.fx.filter(q=>now-q.t<q.d);const PXZ=Math.max(3,Math.round(H/250)),FC=CAM.fc||(CAM.fc=document.createElement('canvas')),fw=Math.ceil(W/PXZ),fh=Math.ceil(H/PXZ);if(FC.width!=fw||FC.height!=fh){FC.width=fw;FC.height=fh}const G0=g,FG=FC.getContext('2d');if(CAM.fx.length){FG.setTransform(1,0,0,1,0,0);FG.clearRect(0,0,fw,fh);FG.setTransform(1/PXZ,0,0,1/PXZ,0,0)}
- CAM.fx.forEach(q=>{if(q.runeHD)return;const t=(now-q.t)/q.d;if(t<0)return;if(q.k&&okI(im('fx_'+q.k+'.webp'))){G0.save();try{picFx(G0,t,A||{x:W/2,y:H*.6,s:H*.2,h:H*.25},(q.mi!=null&&CAM.MP[q.mi])||(q.mi!=null&&q.fix)||(q.f==FX.shot&&E)||q.fix||E||q.e||CAM.lastE||(A?{x:A.x+A.s,y:A.y,s:A.s*.8,h:A.s}:{x:W/2,y:H/2,s:100,h:100}),q)}catch(_){}G0.restore();return}if(!q.f)return;const g=FG;g.save();try{q.f(g,t,A||{x:W/2,y:H*.6,s:H*.2,h:H*.25},(q.mi!=null&&CAM.MP[q.mi])||(q.f!=FX.shot&&q.fix)||E||q.fix||q.e||(A?{x:A.x+A.s,y:A.y-A.s*.4,s:A.s*.8,h:A.s}:{x:W/2,y:H/2,s:100,h:100}),q)}catch(_){}g.restore()});if(CAM.fx.length){g.save();g.globalAlpha=SV()?.74:1;g.globalCompositeOperation='source-over';g.imageSmoothingEnabled=false;g.drawImage(FC,0,0,fw*PXZ,fh*PXZ);g.restore()}if(CAM.hd&&!(B&&B.ko)&&CAM.fx.some(q=>now>q.t&&q.au)){CAM.hd();if(wide&&(!bt||B.map.region===0)&&A){const q=proj(CAM.hx,CAM.hy);if(Math.abs(A.x-q.x)<q.s*.36&&Math.abs(A.y+A.h*.5-q.y)<q.s*.19)TOWER.contact(g,q.x,q.y,q.s,now)}g.save();chFront(g,now,A);g.restore()}if(E)CAM.lastE=E;window.RKArt?.clear();
+ CAM.fx.forEach(q=>{if(q.runeHD)return;const t=(now-q.t)/q.d;if(t<0)return;if(q.k&&okI(im('fx_'+q.k+'.webp'))){G0.save();try{picFx(G0,t,A||{x:W/2,y:H*.6,s:H*.2,h:H*.25},(q.mi!=null&&CAM.MP[q.mi])||(q.mi!=null&&q.fix)||(q.f==FX.shot&&E)||q.fix||E||q.e||CAM.lastE||(A?{x:A.x+A.s,y:A.y,s:A.s*.8,h:A.s}:{x:W/2,y:H/2,s:100,h:100}),q)}catch(_){}G0.restore();return}if(!q.f)return;const g=q.rkFull?G0:FG;g.save();try{q.f(g,t,A||{x:W/2,y:H*.6,s:H*.2,h:H*.25},(q.mi!=null&&CAM.MP[q.mi])||(q.f!=FX.shot&&q.fix)||E||q.fix||q.e||(A?{x:A.x+A.s,y:A.y-A.s*.4,s:A.s*.8,h:A.s}:{x:W/2,y:H/2,s:100,h:100}),q)}catch(_){}g.restore()});if(CAM.fx.length){g.save();g.globalAlpha=SV()?.74:1;g.globalCompositeOperation='source-over';g.imageSmoothingEnabled=false;g.drawImage(FC,0,0,fw*PXZ,fh*PXZ);g.restore()}if(CAM.hd&&!(B&&B.ko)&&CAM.fx.some(q=>now>q.t&&q.au)){CAM.hd();if(wide&&(!bt||B.map.region===0)&&A){const q=proj(CAM.hx,CAM.hy);if(Math.abs(A.x-q.x)<q.s*.36&&Math.abs(A.y+A.h*.5-q.y)<q.s*.19)TOWER.contact(g,q.x,q.y,q.s,now)}g.save();chFront(g,now,A);g.restore()}if(E)CAM.lastE=E;window.RKArt?.clear();
  if(A)for(const q of CAM.fx){if(!q.runeHD||now<q.t)continue;g.save();try{g.globalAlpha=1;g.globalCompositeOperation='source-over';window.RKArt?.reserve(now,A,q.fix||E||CAM.lastE||A,q);q.f(g,(now-q.t)/q.d,A,q.fix||E||CAM.lastE||A,q)}finally{g.restore()}}
  // số sát thương: chữ không rung theo màn hình
  g.setTransform(1,0,0,1,0,0);
@@ -3536,6 +3536,7 @@ function warning(g,t,a,e,q){
  const [c,n,m]=zones[q.zone],s=e.s,r=s*1.18;
  g.save();g.translate(e.x,e.y+e.h*.4);
  const v=Math.max(0,(t-.39)/.61),p=Math.sin(v*Math.PI);
+ if(v>0)paint(g,[2,16,17,6,5,8,17,16,13,16,6,11,8,9,7,11,3,9][q.zone],0,-s*.46,s*(1.62+.8*p),p*.85);
  g.globalAlpha=v?1-v*v:.75;
  ring(g,0,0,r,r*.35,c,3);ring(g,0,0,r*.9,r*.315,white,2,-1.57,tau*Math.min(1,t/.39));
  for(let i=0;i<n;i++){
@@ -3562,7 +3563,7 @@ function warning(g,t,a,e,q){
 const wide=bossWide;
 bossWide=function(){
  if(!CAM.A||!zones[B.z])return wide.apply(this,arguments);
- CAM.fx.push({t:performance.now(),d:1250,fix:{...CAM.A},zone:B.z,f:warning});
+ CAM.fx.push({t:performance.now(),d:1250,fix:{...CAM.A},zone:B.z,f:warning,rkFull:true});
 };
 
 // Extra slot star7 exists in the current Berserker data. Leave all learned slots intact.
@@ -3573,6 +3574,49 @@ const forms={
  time:'clock',medi:'lotus',wind:'breeze',bless:'aegis',swift:'steps',heal2:'rebirth',wood:'roots',earth:'earth',airs:'razors',wdra:'flood',tree:'canopy',sdra:'vortex',
  pier:'pierce',eagl:'sight',trip:'triple',dodg:'dodge',pois:'venom',snar:'snare',frst:'iceArrow',thun:'boltArrow',rain:'rain',fvol:'volley',wstm:'gust',star:'stars'
 };
+// Transparent pixel paintings share a single texture. Keys describe shape, not gameplay IDs.
+const art=im('chieu-pixel.png');
+const tiles={
+ halo:0,shield:1,bastion:1,heart:2,rainlight:0,triad:3,blades:3,sunburst:2,column:7,pentad:4,greatsword:3,heptad:0,
+ rage:8,three:5,siphon:8,fault:6,eruption:7,funnel:5,five:8,quake:6,lava:7,axes:5,moons:8,abyss:9,seven:12,
+ orb:10,lens:9,nova:12,crystal:11,wells:9,embers:10,frost:11,chain:12,cyclone:13,flames:7,storm:12,meteors:14,
+ clock:9,lotus:15,breeze:13,aegis:15,steps:18,rebirth:0,roots:16,earth:6,razors:13,flood:17,canopy:16,vortex:13,
+ pierce:18,sight:2,triple:18,dodge:13,venom:18,snare:16,iceArrow:11,boltArrow:12,rain:19,volley:10,gust:18,stars:19
+};
+function paint(g,i,x,y,size,alpha,angle=0,ratio=1){
+ if(!okI(art)||alpha<=0||!Number.isFinite(i))return;
+ const W=art.naturalWidth/5,H=art.naturalHeight/4;
+ g.save();g.translate(x,y);g.rotate(angle);g.globalAlpha*=Math.min(1,alpha);
+ g.imageSmoothingEnabled=false;
+ g.drawImage(art,Math.round(i%5*W)+2,Math.round(Math.floor(i/5)*H)+2,Math.floor(W)-4,Math.floor(H)-4,-size*.5,-size*ratio*.5,size,size*ratio);
+ g.restore();
+}
+function flare(g,m,t,s,x,y){
+ const i=tiles[m],v=Math.min(1,t*2.45),life=Math.min(1,t*7,(1-t)*3),b=s*(.85+.8*v+.13*Math.sin(t*16)),spin=t*tau;
+ if(!okI(art))return;
+ switch(m){
+ case 'triple':case 'volley':case 'orb':case 'pierce':case 'venom':case 'steps':{
+  const N=m==='triple'?3:m==='volley'?5:1;
+  for(let j=0;j<N;j++){
+   const f=Math.max(0,Math.min(1,t*2-j*.115)),l=j-(N-1)*.5;
+   paint(g,i,x*(1-f)+(m==='pierce'?s*f:0),y*(1-f)+s*l*.29-(m==='orb'?s*.45*Math.sin(f*Math.PI):0),s*(N>1?.9:1.45),life,Math.atan2(-y,-x)+l*.08);
+  }break}
+ case 'blades':case 'gust':case 'three':case 'five':
+  for(let j=0;j<3;j++){
+   const a=j*tau/3+spin;paint(g,i,Math.cos(a)*s*.66,Math.sin(a)*s*.49,s*.91,life,a+1.57);
+  }break;
+ case 'shield':case 'bastion':paint(g,i,m==='shield'?x*(1-v):0,0,b,life,-.22*(1-v));break;
+ case 'funnel':case 'axes':
+  paint(g,13,0,0,b*1.24,life*.64);paint(g,5,0,0,b,life,spin*1.6);break;
+ case 'flood':paint(g,i,x*(1-v)+s*t*.6,0,b*1.35,life,-.14*v);break;
+ case 'meteors':case 'rain':case 'stars':paint(g,i,s*(1-v),-s*(1-v),b*1.48,life);break;
+ case 'greatsword':case 'pentad':case 'triad':case 'storm':case 'chain':case 'column':
+  paint(g,i,0,-s*(1-v)*1.2-s*.16,b*1.06,life,0,1.22);break;
+ case 'heptad':case 'rebirth':case 'halo':paint(g,i,0,-s*.46*v,b*1.32,life*.93);break;
+ case 'fault':case 'earth':case 'quake':paint(g,i,0,s*.21,b*1.38,life,0,m==='fault'?.45:.8);break;
+ default:paint(g,i,0,0,b,life*.88,i===9||i===8?spin*.65:0);
+ }
+}
 const stars={triad:3,pentad:5,heptad:7,three:3,five:5,seven:7};
 function draw(g,t,a,e,q){
  if(q.self)e=a;
@@ -3580,6 +3624,8 @@ function draw(g,t,a,e,q){
  const k=Math.min(1,t*1.55),p=Math.sin(t*Math.PI),r=s*(.3+.75*k),u=t*tau;
  const x=(a.x-e.x)*d,y=a.y-e.y;
  g.save();g.translate(e.x,e.y);g.scale(d,1);g.globalAlpha=Math.min(1,6*t,4*(1-t));
+ flare(g,m,t,s,x,y);
+ if(okI(art))g.globalAlpha*=.59;
  const ray=(v,len,w,col,ox=0,oy=0)=>path(g,col,w,ox,oy,ox+Math.cos(v)*len,oy+Math.sin(v)*len);
  const arrow=(z,h,b,col,l=s*.62)=>{
   g.save();g.translate(z,h);g.rotate(b);path(g,col,4,-l,0,0,0);path(g,white,1.5,-l,0,0,0);shard(g,0,0,s*.21,col,1.57,.55);path(g,col,2,-l,-5,-l+9,0,-l,5);g.restore();
@@ -3691,7 +3737,7 @@ skillFx=function(id,n,delay){
  // Replace picture layers (including animal silhouettes), keep the rune and hit cues.
  for(let i=CAM.fx.length-1;i>=j;i--)if(CAM.fx[i].sx||CAM.fx[i].k)CAM.fx.splice(i,1);
  const self=rune.def.self&&!stars[forms[id]]&&id!=='steel';
- CAM.fx.push({t:n+Math.max(0,delay-265),d:stars[forms[id]]?960:690,f:draw,
+ CAM.fx.push({t:n+Math.max(0,delay-265),d:stars[forms[id]]?960:690,f:draw,rkFull:true,
   form:forms[id],tint:rune.def.color,fix:self?null:rune.fix,self});
  return result;
 };

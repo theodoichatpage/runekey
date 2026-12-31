@@ -1163,7 +1163,7 @@ function paint(g,W,H,sc,now,dt){
  for(const m of banks)m.visible=Math.hypot(m.position.x-px,m.position.z-pz)<22;
  for(const m of lamp)m.scale.setScalar((night?2.2:.30)+.07*sin(now*.006+m.position.x));
  mark.visible=!!(RK.target&&(B?.walk||V.walk));if(mark.visible){const [x,z]=RK.target;mark.position.set(x+.5,height(x+.5,z+.5)+.06,z+.5)}
- for(const fn of motions)fn(clock.value);if(Z2)BS.update(clock.value,{hero:hero.value,foot:step.value,sun:light.position});light.castShadow=N>=7&&(Z2||typeof WX==="undefined"||WX.mode!=="rain");const showKnight=S.cls==='paladin'&&!B?.ko&&['armor','boots','weapon','helm','shield','gloves','amulet'].every(k=>figPart('paladin',k)==='base')&&!upGlow('paladin');
+ for(const fn of motions)fn(clock.value);if(Z2)BS.update(clock.value,{hero:hero.value,foot:step.value,sun:light.position});light.castShadow=N>=7&&(Z2||typeof WX==="undefined"||WX.mode!=="rain");const showKnight=S.cls==='paladin'&&!(window.MON&&MON.J.paladin)&&!B?.ko&&['armor','boots','weapon','helm','shield','gloves','amulet'].every(k=>figPart('paladin',k)==='base')&&!upGlow('paladin');
  const act=showKnight?heroAct(now,'paladin'):null;
  Azure.pose(scene,CAM.hx,(((Z===2||Z===9)&&Math.abs(CAM.hx-14.49)<3.05&&Math.abs(CAM.hy-20.5)<1.5)?height(14.49,20.5)+.22:height(CAM.hx,CAM.hy)),CAM.hy,now,dt,act,sc.ents.find(e=>e.en),showKnight);
  if(showKnight)CAM.hd=null;
@@ -1933,7 +1933,7 @@ function paint(g,W,H,sc,now,dt){
  for(const m of banks)m.visible=Math.hypot(m.position.x-px,m.position.z-pz)<22;
  for(const m of lamp)m.scale.setScalar((night?2.2:.30)+.07*sin(now*.006+m.position.x));
  mark.visible=!!(RK.target&&(B?.walk||V.walk));if(mark.visible){const [x,z]=RK.target;mark.position.set(x+.5,height(x+.5,z+.5)+.06,z+.5)}
- const showKnight=S.cls==='paladin'&&!B?.ko&&['armor','boots','weapon','helm','shield','gloves','amulet'].every(k=>figPart('paladin',k)==='base')&&!upGlow('paladin');
+ const showKnight=S.cls==='paladin'&&!(window.MON&&MON.J.paladin)&&!B?.ko&&['armor','boots','weapon','helm','shield','gloves','amulet'].every(k=>figPart('paladin',k)==='base')&&!upGlow('paladin');
  const act=showKnight?heroAct(now,'paladin'):null;
  Azure.pose(scene,CAM.hx,height(CAM.hx,CAM.hy),CAM.hy,now,dt,act,sc.ents.find(e=>e.en),showKnight);
  if(showKnight)CAM.hd=null;
