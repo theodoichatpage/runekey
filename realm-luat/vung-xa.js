@@ -355,6 +355,20 @@ function skyline(zone,{put,slab,log,stone,loop,T}){
  }
  if(zone===-1){
   const c=0xffe6bf,roof=0x193984,mid=18.5;
+  for(let s of [-1,1]){
+   for(let j=0;j<2;j++){
+    const x=mid+s*(1.95+j*.56);
+    drum(c,x,3.05,3.67,.26,3.12);
+    for(let y of [1.68,1.92,4.32,4.57])drum(gilt,x,y,3.67,.39,.16)
+   }
+   for(let i=0;i<4;i++)box(gilt,mid+s*.64,1.87+i*.64,3.66,1.09,.075,.14);
+   box(gilt,mid+s*3.14,4.34,4,.09,1.61,.09)
+  }
+  for(let j=0;j<12;j++){
+   const a=j*Math.PI/6;
+   jewel(0xffe191,mid+1.52*Math.sin(a),7.13+1.52*Math.cos(a),4.05,.17,.17);
+   box(0xf5cb66,mid+.64*Math.sin(a),7.13+.64*Math.cos(a),3.96,.05,.56,.08,-a)
+  }
   // Town walls follow the market edge and leave the southern processional road open.
   for(let side of [-1,1]){
    const x=side<0?-1:47;
@@ -680,6 +694,26 @@ const DawnQuay=(()=>{
     B(azure,s*1.75,3.46,3.57,.76,2.34,.15);B(gold,s*1.75,3.46,3.69,.08,2.27,.12)
    }
    B(0x493330,0,1.37,3.51,2.14,2.94,.34);B(gold,0,1.38,3.71,.08,2.8,.12);
+   for(const s of [-1,1]){
+    B(gold,1.84*s,6.67,3.81,4.97,.17,.18,-s*.71);
+    B(marble,1.84*s,6.43,3.8,4.84,.25,.22,-s*.71);
+    for(let i=0;i<3;i++)B(gold,1.75*s,2.6+.68*i,3.78,.74,.075,.12);
+    for(let j=0;j<6;j++){
+     let X=s*(1.64+j*.46);
+     B(0xead2ac,X,.24,4.08,.49,.49,.7);
+     O(0x3f722b,X,.69,4.08,.85,.71,.81);
+     for(let k=0;k<5;k++)O([0xff97c4,0xffdd76,0xf5dcfc][(j+k)%3],X+.3*cos(k*3),.86+.17*sin(k),4.28+.19*sin(k*3),.26,.25,.27)
+    }
+    for(let j=0;j<3;j++)C(gold,3*s,1.4+j*2.24,2.8,2.07,.12,2.07);
+    B(gold,s*.82,1.45,3.74,.09,2.84,.15)
+   }
+   for(let i=0;i<12;i++){
+    const a=i*PI/6;
+    B(gold,.53*sin(a),4.08+.53*cos(a),4.02,.062,1.05,.1,-a);
+    O(i%2?0xffeb8a:0x3878cf,.77*sin(a),4.08+.77*cos(a),4.06,.29,.29,.13)
+   }
+   O(gold,0,4.08,4.19,.57,.57,.19);
+   B(gold,0,7.92,3.81,.13,1.57,.17);B(gold,0,8.15,3.81,.96,.12,.17);
    P(loop,gold,0,4.08,3.9,2.25,2.25,2.25);O(0x83d8ec,0,4.08,3.73,1.86,1.86,.32)
   }
  }
