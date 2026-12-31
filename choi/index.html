@@ -946,7 +946,7 @@ const tyLen=w=>w.split(' ').reduce((n,t)=>{const k=tyTok(t);return n+k.n+1+k.L.f
 function setW(t){B.w=t.trim()+(ZONES[B.z].mode=='keys'?'':' ');B.T=tyNew(B.w);B.ts=0;B.tb=0;B.pos=0;B.clean=true;B.err=false}
 function tyNext(T){if(T.done)return{k:'',i:-1};const k=T.tok,s=tyBest(T),V=S.vni;if(s.p.length){const i=s.p[0],m=k.L[i].m;return{k:V?{'^':'6',w:'7',b:'8',d:'9'}[m]:{'^':k.L[i].b,w:'w',b:'w',d:'d'}[m],n:{'^':'thêm mũ',w:'thêm móc',b:'thêm trăng',d:'thành đ'}[m],i:T.start+i}}
  if(s.j<k.n)return{k:k.L[s.j].b,n:'',i:T.start+s.j};if(!s.t)return{k:k.t[V?1:0],n:TYN[k.t[0]],i:T.start+k.ti};return{k:' ',n:'',i:T.start+k.n}}
-function tyHtml(T,dark){const nx=tyNext(T),k=T.tok,s=tyBest(T);return[...T.w].map((c,i)=>{const sh=c=>c==' '&&i==nx.i?'␣':c;const r=i-T.start,ok=i<T.start||(r<s.j&&!s.p.includes(r)&&!(r==k.ti&&!s.t));return i==nx.i?`<span class="${T.bad?'bad':'cur'}">${sh(c)}</span>`:ok?`<span class=ok>${sh(c)}</span>`:`<span class=rest>${dark&&c!=' '?'•':sh(c)}</span>`}).join('')}
+function tyHtml(T,dark){const nx=tyNext(T),k=T.tok,s=tyBest(T);return[...T.w].map((c,i)=>{const sh=c=>c==' '&&i==nx.i?'␣':c;const r=i-T.start,ok=i<T.start||(r<s.j&&!s.p.includes(r)&&!(r==k.ti&&!s.t));return i==nx.i?`<span class="${T.bad?'bad':'cur'}">${sh(c)}</span>`:ok?`<span class=ok>${sh(c)}</span>`:`<span class=rest>${dark&&c!=' '?'•':sh(c)}</span>`}).reduce((o,h,i,a)=>{const w=T.w,c=[...w];if(c.length<2||!w.includes(' '))return o+h;const cach=c[i]==' ',dau=!cach&&(i==0||c[i-1]==' '),het=!cach&&(i==c.length-1||c[i+1]==' ');return o+(dau?'<span class=tu>':'')+h+(het?'</span>':'')},'')}
 const SLOTS={weapon:['Vũ khí','🗡️'],armor:['Giáp','🥋'],ring:['Nhẫn','💍'],boots:['Giày','👢'],helm:['Mũ','⛑️'],gloves:['Găng','🧤'],amulet:['Dây chuyền','📿'],shield:['Khiên','🛡️']};
 [['armor','Giáp','🥋','Áo choàng'],['helm','Mũ','⛑️','Mũ phép'],['gloves','Găng','🧤','Găng vải'],['boots','Giày','👢','Giày vải']].forEach(([s,n,e,r])=>Object.defineProperty(SLOTS,s,{enumerable:true,get(){return typeof S!='undefined'&&(S.cls=='mage'||/^(sage|archer)$/.test(S.cls))?[s=='helm'&&/^(sage|archer)$/.test(S.cls)?'Vòng đầu':r,e]:[n,e]}}));
 Object.defineProperty(SLOTS,'shield',{enumerable:true,get(){return typeof S!='undefined'&&S.cls&&S.cls!='paladin'?['Đai lưng','🎗️']:['Khiên','🛡️']}});
@@ -3142,7 +3142,7 @@ const X2D=window.X2D=(()=>{const J={"paladin": {"truoc": [0, 0, 96, 126, 58.0, 1
 #app.vbat2 .bfight #word{font:700 clamp(25px,3vw,38px)/1.2 Consolas,monospace!important}
 #app.vbat2 .bfight .bword{max-width:100%;box-sizing:border-box}#app.vbat2 .bfight #word{text-wrap:balance}
 @media(min-width:1001px){#app.vbat2 .bfight{max-width:min(760px,calc(100vw - 616px))!important}}
-#app.vbat2 .bfight #word .cur{background:#ffdb86!important;color:#18262a!important;box-shadow:0 0 12px #ffce5640!important;border:0!important;border-radius:6px!important}
+#app.vbat2 .bfight #word .tu{display:inline-block;max-width:100%}#app.vbat2 .bfight #word .cur{background:#ffdb86!important;color:#18262a!important;box-shadow:0 0 12px #ffce5640!important;border:0!important;border-radius:6px!important}
 #app.vbat2 .bfight #hint{color:#cee5de!important;font:500 13px 'Segoe UI',sans-serif!important}
 #app.vbat2 #kbw.kbl{padding:9px!important}
 #app.vbat2 .skbt{border:2px solid #efd69e!important;box-shadow:0 0 0 3px #102733,0 3px 10px #08202599!important;border-radius:50%!important;overflow:hidden}

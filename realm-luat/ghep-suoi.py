@@ -243,6 +243,9 @@ U("if(adj(q,Math.max(2,TAMV()-1)))","if(adj(q,S.cls=='archer'?6:isMage(S.cls)?5:
 # tìm quái xa hơn: loang đường đi đủ dài cho tầm mới; quái cũng thấy người từ xa hơn
 U("Z=flood(M,M.px,M.py,9,(x,y)=>","Z=flood(M,M.px,M.py,15,(x,y)=>")
 U("const AG={see:5,les:4,leash:7,","const AG={see:7,les:5,leash:9,")
+# không ngắt dòng giữa một từ: gom chữ cái của từng từ vào một khối, từ quá dài vẫn được phép xuống dòng
+U("${dark&&c!=' '?'•':sh(c)}</span>`}).join('')}","${dark&&c!=' '?'•':sh(c)}</span>`}).reduce((o,h,i,a)=>{const w=T.w,c=[...w];if(c.length<2||!w.includes(' '))return o+h;const cach=c[i]==' ',dau=!cach&&(i==0||c[i-1]==' '),het=!cach&&(i==c.length-1||c[i+1]==' ');return o+(dau?'<span class=tu>':'')+h+(het?'</span>':'')},'')}")
+U("#app.vbat2 .bfight #word .cur{background:#ffdb86","#app.vbat2 .bfight #word .tu{display:inline-block;max-width:100%}#app.vbat2 .bfight #word .cur{background:#ffdb86")
 # còn màn tải thì quái chưa được đánh úp
 U("if(DLG||MENU||B.dead||B.ko||B.m||B.ev||document.hidden){M.calm=","if(DLG||MENU||B.dead||B.ko||B.m||B.ev||document.hidden||CAM.ld!=null||CAM.op){M.calm=")
 if CHINH:
