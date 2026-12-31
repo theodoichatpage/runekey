@@ -1,0 +1,326 @@
+// Hand-authored pixel paths. Combat owns hit times and targets.
+(()=>{
+'use strict';
+if(!window.RKArt)return;
+const api=window.RKArt, tau=Math.PI*2,ice='#75dcff',sun='#ffd56c',fire='#ff673f',night='#b27dff',mint='#50edb4',white='#fff8e1';
+function dot(g,x,y,r,c){g.fillStyle=c;g.fillRect(Math.round(x-r),Math.round(y-r),Math.ceil(2*r),Math.ceil(2*r))}
+function path(g,c,w,...p){
+ g.beginPath();g.moveTo(p[0],p[1]);
+ for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);
+ g.strokeStyle=c;g.lineWidth=w;g.stroke();
+}
+function ring(g,x,y,r,h,c,w=2,angle=0,end=tau){
+ g.beginPath();g.ellipse(x,y,Math.abs(r),Math.abs(h),0,angle,angle+end);g.strokeStyle=c;g.lineWidth=w;g.stroke();
+}
+function shard(g,x,y,r,c,angle=0,width=.29){
+ g.save();g.translate(x,y);g.rotate(angle);g.fillStyle=c;
+ g.beginPath();g.moveTo(0,-r);g.lineTo(width*r,0);g.lineTo(0,r*.65);g.lineTo(-width*r,0);g.fill();
+ path(g,white,1.6,0,-r*.84,-width*r*.46,0,0,r*.48);g.restore();
+}
+const legacy={ech_doc:[.12,-.15,'tongue',mint],doi_ma:[.12,-.08,'sonar',night],thuy_quy:[.19,-.17,'surf',ice],cua_do:[.33,.04,'pinch',fire],nam_quy:[0,-.38,'spores',mint],slime:[.23,.02,'goo',ice]};
+api.legacy=legacy;
+const patterns={
+ volt:'bolt',spear:'trident',ink:'bubble',bite:'jaw',tide:'wave',sting:'needle',web:'net',moon:'crescent',root:'vine',silk:'net',tail:'needle',venom:'jaw',wrap:'bind',sand:'spiral',sun:'sun',
+ mist:'bubble',rot:'claws',jaws:'jaw',hex:'sigil',hydra:'jaw',echo:'wave',blaze:'flame',maul:'shock',boulder:'stone',royal:'chop',frost:'jaw',carrot:'snow',slam:'shock',plume:'feather',winter:'snow',
+ bone:'cross',pitch:'trident',breath:'flame',spectral:'crescent',eclipse:'flame',wisp:'spiral',script:'sigil',gaze:'beam',impact:'stone',abyss:'beam',pike:'needle',gale:'flame',magma:'flame',inferno:'flame',
+ sabre:'crescent',snow:'snow',glacier:'shock',prism:'snow',fallen:'trident',gust:'feather',sentinel:'shock',judgement:'cross',sigil:'sigil',pages:'pages',nova:'sun',hush:'bind',
+ tongue:'poison',sonar:'wave',surf:'wave',pinch:'jaw',spores:'bubble',goo:'bubble'
+};
+api.eye=(g,img,w,h,dx,dy)=>{
+ const b=img.eye;
+ if(!b)return;
+ const x=w*b[0],y=h*b[1],a=Math.atan2(dy,dx);
+ g.save();g.translate(x,y);g.scale(w*.085,h*.09);
+ g.fillStyle='#ffbf2c';g.beginPath();g.arc(0,0,1,0,tau);g.fill();
+ g.translate(.4*Math.cos(a),.26*Math.sin(a));g.fillStyle='#210b39';g.beginPath();g.ellipse(0,0,.27,.72,0,0,tau);g.fill();dot(g,-.24,-.4,.16,white);g.restore();
+};
+const mon=FX.mon;
+FX.mon=function(g,t,a,e,q){
+ if(!q.signature)return mon.apply(this,arguments);
+ g.save();mon.apply(this,arguments);g.restore();
+ const [dx,dy,id,c]=q.signature,style=patterns[id];
+ if(!style||t>.62||q.j>0)return;
+ const k=t/.62,s=Math.min(a.s,e.h)*.24,dir=a.x<e.x?-1:1;
+ const x=e.x+dir*dx*e.h,y=e.y+dy*e.h;
+ const d=Math.hypot(a.x-x,a.y-y),r=s*(.4+.7*k);
+ g.save();g.translate(x,y);g.rotate(Math.atan2(a.y-y,a.x-x));g.globalAlpha=Math.min(.95,(1-k)*3);
+ switch(style){
+ case 'needle':case 'trident':{
+  const N=style==='needle'?0:1;
+  for(let i=-N;i<=N;i++)path(g,c,3,0,0,r,i*r*.44,r*2.4,i*r*.44);
+  shard(g,2.4*r,0,r,c,1.57);break}
+ case 'flame':case 'beam':case 'bolt':case 'poison':{
+  if(style==='poison'&&k<.52)break;
+  const l=d*Math.min(1,style==='poison'?(k-.52)*3:k*2),b=style==='bolt'?s*.36:0;
+  path(g,c,style==='flame'?7:4,0,0,l*.35,b,l*.5,-b,l,0);
+  path(g,white,1,0,0,l*.35,b,l*.5,-b,l,0);
+  if(style==='flame'||style==='poison')for(let i=1;i<=8;i++)dot(g,l*i/8,Math.sin(i*4+k*19)*r*i*.08,r*.2,i%2?c:style==='flame'?sun:mint);
+  break}
+ case 'wave':case 'crescent':case 'claws':case 'jaw':case 'chop':{
+  let n=style==='claws'||style==='wave'?3:style==='jaw'?2:1;
+  for(let i=0;i<n;i++){
+   const off=(i-(n-1)/2)*r;
+   if(style==='jaw')shard(g,k*r*2,off,r*.65,c,i?0:Math.PI);
+   else ring(g,style==='wave'?i*r*.8:0,style==='wave'?0:off*.53,r,r*1.35,c,3,-1.17,2.34);
+  }break}
+ case 'net':case 'sigil':case 'snow':case 'sun':case 'cross':{
+  const n=style==='cross'?4:style==='sun'?9:style==='sigil'?5:6;
+  g.rotate(k*2);
+  for(let i=0;i<n;i++){g.rotate(tau/n);path(g,c,2,0,0,r,0);if(style==='snow')path(g,white,2,r*.5,-r*.22,r*.72,0,r*.5,r*.22);else dot(g,r,0,2,white)}
+  if(style==='net'||style==='sigil')for(let j=1;j<3;j++)ring(g,0,0,r*j*.5,r*j*.5,c,1.5);break}
+ case 'feather':case 'pages':case 'stone':
+  for(let i=-1;i<=1;i++)shard(g,r,r*.7*i,r*.7,c,k*4+i*.48,style==='stone'?.9:style==='pages'?.65:.21);break;
+ case 'vine':case 'bind':case 'spiral':
+  for(let i=0;i<4;i++)ring(g,r*.5*i,0,r*.4,r*(style==='spiral'?1-i*.2:.7),c,2,k*5+i,4.7);break;
+ case 'shock':ring(g,0,0,r*1.8,r*.75,c,4);ring(g,0,0,r,r*.42,white);break;
+ case 'bubble':for(let i=0;i<5;i++)ring(g,i*r*.45,Math.sin(i*4+k*3)*r,r*(.13+i*.05),r*(.13+i*.05),c);break;
+ }
+ g.restore();
+};
+// Each zone has a fixed warning footprint, then its own eruption.
+const zones=[
+ [sun,6,'crack'],[mint,7,'vine'],[ice,3,'surf'],['#d4b4a2',5,'rock'],[sun,4,'slash'],['#cfbaff',3,'claw'],
+ ['#4fcaff',6,'tide'],['#cc8cff',8,'web'],['#ffbc54',5,'sand'],[mint,9,'fang'],[fire,8,'crack'],[ice,7,'crown'],
+ ['#dc547f',2,'moon'],[night,6,'void'],[fire,9,'lava'],['#c1ffff',5,'ice'],[sun,7,'sword'],['#bc9cff',12,'seal']
+];
+function warning(g,t,a,e,q){
+ const [c,n,m]=zones[q.zone],s=e.s,r=s*1.18;
+ g.save();g.translate(e.x,e.y+e.h*.4);
+ const v=Math.max(0,(t-.39)/.61),p=Math.sin(v*Math.PI);
+ if(m==='lava'){
+  // The centre stays clear, even if the hero walks across an outer plume.
+  g.save();
+  g.beginPath();g.rect(-s*3,-s*3,s*6,s*6);
+  g.rect(a.x-e.x-a.h*.38,a.y-e.y-e.h*.4-a.h*.61,a.h*.76,a.h*1.03);
+  g.clip('evenodd');
+  ring(g,0,0,r,r*.32,fire,3);
+  ring(g,0,0,r*.94,r*.29,sun,2,-1.57,tau*Math.min(1,t/.39));
+  for(let side of [-1,1]){
+   paint(g,7,side*r*.84,-s*(.1+.36*p),s*(.44+.56*p),.48+.52*p,side*.09,.7+.52*p);
+   for(let i=0;i<4;i++)dot(g,side*r*(.72+i*.12),-s*((t*2+i*.3)%1)*.83,2,i%2?sun:fire);
+  }
+  g.restore();g.restore();return;
+ }
+ if(v>0)paint(g,[2,16,17,6,5,8,17,16,13,16,6,11,8,9,7,11,3,9][q.zone],0,-s*.46,s*(1.62+.8*p),p*.85);
+ g.globalAlpha=v?1-v*v:.75;
+ ring(g,0,0,r,r*.35,c,3);ring(g,0,0,r*.9,r*.315,white,2,-1.57,tau*Math.min(1,t/.39));
+ for(let i=0;i<n;i++){
+  const b=tau*i/n,x=r*Math.cos(b),y=r*.35*Math.sin(b),u=(i/(n-1)-.5)*2*r;
+  dot(g,x,y,3,c);
+  if(!v)continue;
+  if(m==='crack'||m==='web'||m==='seal'){
+   path(g,c,3,0,0,x*.55+(m==='crack'?s*.12:0),y*.55,x,y);
+   if(m==='crack')shard(g,x,y-s*p*.33,p*s*.5,c,b*.2);
+   if(m==='web'&&i<3)ring(g,0,0,r*i/3,r*i/9,c);
+   if(m==='seal')shard(g,x*(1-v),y-s*p,s*.3,c,b);
+  }else if(m==='moon'||m==='void'||m==='sand'){
+   const h=m==='moon'?s:r*(i+1)/n;
+   ring(g,0,-s*p*(i+1)/n,h,h*(m==='moon'?.82:.4),c,4,b+v*6,m==='void'?5:3.3);
+  }else if(m==='tide'||m==='surf'){
+   ring(g,u,-p*s*(m==='surf'?.4:1)+Math.sin(v*7+i)*s*.2,s*.49,s*.45,c,5,Math.PI,3.6);
+  }else if(m==='slash'||m==='claw')path(g,c,5,u-s*.44,-p*s*1.5,u+s*.35,0);
+  else if(m==='vine')path(g,c,5,u,0,u+s*.1,-s*p*.56,u-s*.2,-p*s);
+  else if(m==='sword'){shard(g,u,-s*(1-v)*2,s*.74,c,Math.PI);path(g,c,4,u-s*.25,-s*(1-v)*2-s*.22,u+s*.25,-s*(1-v)*2-s*.22)}
+  else shard(g,u,-s*p*(m==='ice'?1.4:.6),s*p*(m==='crown'?.52+.64*(i%2):m==='lava'?1.15:.8),c,m==='fang'?Math.PI:u/r*.32,m==='rock'?.8:.24);
+ }
+ g.restore();
+}
+const wide=bossWide;
+bossWide=function(){
+ if(!CAM.A||!zones[B.z])return wide.apply(this,arguments);
+ CAM.fx.push({t:performance.now(),d:1250,fix:{...CAM.A},zone:B.z,f:warning,rkFull:true});
+};
+
+// Extra slot star7 exists in the current Berserker data. Leave all learned slots intact.
+const forms={
+ holy:'halo',steel:'shield',taunt:'bastion',vital:'heart',regen:'rainlight',judg:'triad',blade:'blades',lion:'sunburst',hfir:'column',hamr:'pentad',hswd:'greatsword',arch:'heptad',
+ rage:'rage',edge:'three',blood:'siphon',might:'fault',fury:'eruption',cleave:'funnel',slash:'five',eqk:'quake',lava:'lava',axes:'axes',bdra:'moons',demo:'abyss',star7:'seven',
+ fire:'orb',focus:'lens',burst:'nova',wis:'crystal',mana:'wells',ignite:'embers',icec:'frost',volt:'chain',cycl:'cyclone',fdra:'flames',tdra:'storm',mete:'meteors',
+ time:'clock',medi:'lotus',wind:'breeze',bless:'aegis',swift:'steps',heal2:'rebirth',wood:'roots',earth:'earth',airs:'razors',wdra:'flood',tree:'canopy',sdra:'vortex',
+ pier:'pierce',eagl:'sight',trip:'triple',dodg:'dodge',pois:'venom',snar:'snare',frst:'iceArrow',thun:'boltArrow',rain:'rain',fvol:'volley',wstm:'gust',star:'stars'
+};
+// Transparent pixel paintings share a single texture. Keys describe shape, not gameplay IDs.
+const art=im('chieu-pixel.png');
+const tiles={
+ halo:0,shield:1,bastion:1,heart:2,rainlight:0,triad:3,blades:3,sunburst:2,column:7,pentad:4,greatsword:3,heptad:0,
+ rage:8,three:5,siphon:8,fault:6,eruption:7,funnel:5,five:8,quake:6,lava:7,axes:5,moons:8,abyss:9,seven:12,
+ orb:10,lens:9,nova:12,crystal:11,wells:9,embers:10,frost:11,chain:12,cyclone:13,flames:7,storm:12,meteors:14,
+ clock:9,lotus:15,breeze:13,aegis:15,steps:18,rebirth:0,roots:16,earth:6,razors:13,flood:17,canopy:16,vortex:13,
+ pierce:18,sight:2,triple:18,dodge:13,venom:18,snare:16,iceArrow:11,boltArrow:12,rain:19,volley:10,gust:18,stars:19
+};
+function paint(g,i,x,y,size,alpha,angle=0,ratio=1){
+ if(!okI(art)||alpha<=0||!Number.isFinite(i))return;
+ const W=art.naturalWidth/5,H=art.naturalHeight/4;
+ g.save();g.translate(x,y);g.rotate(angle);g.globalAlpha*=Math.min(1,alpha);
+ g.imageSmoothingEnabled=false;
+ g.drawImage(art,Math.round(i%5*W)+2,Math.round(Math.floor(i/5)*H)+2,Math.floor(W)-4,Math.floor(H)-4,-size*.5,-size*ratio*.5,size,size*ratio);
+ g.restore();
+}
+function flare(g,m,t,s,x,y){
+ const i=tiles[m],v=Math.min(1,t*2.45),life=Math.min(1,t*7,(1-t)*3),b=s*(.85+.8*v+.13*Math.sin(t*16)),spin=t*tau;
+ if(!okI(art))return;
+ switch(m){
+ case 'triple':case 'volley':case 'orb':case 'pierce':case 'venom':case 'steps':{
+  const N=m==='triple'?3:m==='volley'?5:1;
+  for(let j=0;j<N;j++){
+   const f=Math.max(0,Math.min(1,t*2-j*.115)),l=j-(N-1)*.5;
+   paint(g,i,x*(1-f)+(m==='pierce'?s*f:0),y*(1-f)+s*l*.29-(m==='orb'?s*.45*Math.sin(f*Math.PI):0),s*(N>1?.9:1.45),life,Math.atan2(-y,-x)+l*.08);
+  }break}
+ case 'blades':case 'gust':case 'three':case 'five':
+  for(let j=0;j<3;j++){
+   const a=j*tau/3+spin;paint(g,i,Math.cos(a)*s*.66,Math.sin(a)*s*.49,s*.91,life,a+1.57);
+  }break;
+ case 'shield':case 'bastion':paint(g,i,m==='shield'?x*(1-v):0,0,b,life,-.22*(1-v));break;
+ case 'funnel':case 'axes':
+  paint(g,13,0,0,b*1.24,life*.64);paint(g,5,0,0,b,life,spin*1.6);break;
+ case 'flood':paint(g,i,x*(1-v)+s*t*.6,0,b*1.35,life,-.14*v);break;
+ case 'meteors':case 'rain':case 'stars':paint(g,i,s*(1-v),-s*(1-v),b*1.48,life);break;
+ case 'greatsword':case 'pentad':case 'triad':case 'storm':case 'chain':case 'column':
+  paint(g,i,0,-s*(1-v)*1.2-s*.16,b*1.06,life,0,1.22);break;
+ case 'heptad':case 'rebirth':case 'halo':paint(g,i,0,-s*.46*v,b*1.32,life*.93);break;
+ case 'fault':case 'earth':case 'quake':paint(g,i,0,s*.21,b*1.38,life,0,m==='fault'?.45:.8);break;
+ default:paint(g,i,0,0,b,life*.88,i===9||i===8?spin*.65:0);
+ }
+}
+const soft=new Set(['lotus','earth','flames','eruption','frost','column','cyclone','funnel']);
+const stars={triad:3,pentad:5,heptad:7,three:3,five:5,seven:7};
+function draw(g,t,a,e,q){
+ if(q.self)e=a;
+ const m=q.form,c=q.tint,d=e.x<a.x?-1:1,s=Math.min(148,Math.max(36,a.h*.63));
+ const k=Math.min(1,t*1.55),p=Math.sin(t*Math.PI),r=s*(.3+.75*k),u=t*tau;
+ const x=(a.x-e.x)*d,y=a.y-e.y;
+ g.save();g.translate(e.x,e.y);g.scale(d,1);g.globalAlpha=Math.min(1,6*t,4*(1-t));
+ flare(g,m,t,s,x,y);
+ if(okI(art))g.globalAlpha*=soft.has(m)?.22:.59;
+ const ray=(v,len,w,col,ox=0,oy=0)=>path(g,col,w,ox,oy,ox+Math.cos(v)*len,oy+Math.sin(v)*len);
+ const arrow=(z,h,b,col,l=s*.62)=>{
+  g.save();g.translate(z,h);g.rotate(b);path(g,col,4,-l,0,0,0);path(g,white,1.5,-l,0,0,0);shard(g,0,0,s*.21,col,1.57,.55);path(g,col,2,-l,-5,-l+9,0,-l,5);g.restore();
+ };
+ const bolt=(X,Y,X2,Y2,C)=>{
+  for(const w of [5,1.6])path(g,w===5?C:white,w,X,Y,X*.6+X2*.4+s*.09,Y*.6+Y2*.4,X*.58+X2*.42-s*.12,Y*.47+Y2*.53,X2,Y2);
+ };
+ const orbit=(n,R,h,b,shape)=>{
+  for(let i=0;i<n;i++){const l=b+i*tau/n;shape(R*Math.cos(l),h*Math.sin(l),l,i)}
+ };
+ const fissure=(n,C)=>orbit(n,r*1.3,r*.44,0,(X,Y,l)=>path(g,C,3,0,s*.5,X*.45-s*.1,Y*.5+s*.5,X,Y+s*.5));
+ const spin=(n,C)=>orbit(n,r,r*.41,u,(X,Y,l)=>{
+  path(g,'#9c5436',4,X*.44,Y*.44,X,Y);
+  ring(g,X,Y,s*.24,s*.25,C,8,l-1,2);ring(g,X,Y,s*.28,s*.29,white,2,l-1,2);
+ });
+ if(stars[m]){
+  const n=stars[m],step=Math.floor(n/2),N=Math.min(n,Math.ceil(k*n));
+  let X=x,Y=y;
+  for(let i=0;i<N;i++){
+   const b=i*step*tau/n-1.57,U=s*Math.cos(b),V=s*.7*Math.sin(b);
+   path(g,c,4,X,Y,U,V);path(g,white,1.5,X,Y,U,V);shard(g,U,V,s*.17,c);X=U;Y=V;
+  }
+  if(k===1)bolt(0,-s*2,0,s*.36,ice);
+ }else switch(m){
+ case 'halo':ring(g,0,-s*.58,r*.6,r*.16,c,4);path(g,white,4,0,-r,0,r*.4);path(g,c,6,-r*.38,-r*.25,r*.38,-r*.25);break;
+ case 'shield':case 'bastion':
+  for(let i=0;i<(m==='shield'?1:3);i++){const z=m==='shield'?x*(1-k):s*(i-1)*.62;
+   path(g,c,5,z-r*.34,-r*.44,z,-r*.61,z+r*.34,-r*.44,z+r*.31,r*.17,z,r*.49,z-r*.31,r*.17,z-r*.34,-r*.44);
+   shard(g,z,0,r*.34,white)}break;
+ case 'heart':for(let i of [-1,1])path(g,fire,5,0,r*.4,i*r*.52,-r*.13,i*r*.37,-r*.42,i*r*.2,-r*.42,0,-r*.24);break;
+ case 'rainlight':case 'embers':case 'wells':
+  for(let i=0;i<9;i++){const X=(i-4)*s*.2,Y=s*(.6-(t*1.6+i*.32)%1*1.6);
+   if(m==='wells')ring(g,X,Y,s*.11,s*.11,night);
+   else if(m==='embers')dot(g,X,Y,3+i%3,fire);
+   else {path(g,c,3,X,Y-7,X,Y+7);path(g,white,3,X-7,Y,X+7,Y)}}break;
+ case 'blades':orbit(8,r,r*.5,u,(X,Y,l)=>shard(g,X,Y,s*.47,c,l+1.57,.16));break;
+ case 'sunburst':case 'nova':case 'rage':
+  orbit(m==='rage'?5:12,r,r*.88,m==='rage'?-.9:u*.16,(X,Y,l)=>m==='nova'?shard(g,X,Y,s*.24,night,l):ray(l,r*.62,m==='rage'?7:3,c,X*.46,Y*.46));
+  ring(g,0,0,r*.46,r*.46,white,3);break;
+ case 'column':case 'greatsword':
+  if(m==='column'){for(let i=-1;i<=1;i++)path(g,i?sun:white,i?5:12,i*s*.22,-2*s*k,i*s*.22,s*.55)}
+  else{const Y=-s*(1-k)*2;shard(g,0,Y,s,white,Math.PI,.13);path(g,c,7,-s*.42,Y-s*.48,s*.42,Y-s*.48);path(g,c,6,0,Y-s*.5,0,Y-s)}break;
+ case 'siphon':for(let i=0;i<6;i++){const f=(t+i/6)%1;shard(g,x*f,f*y+s*Math.sin(f*3.14)*.52,s*.14,fire)}break;
+ case 'fault':case 'quake':case 'lava':case 'eruption':case 'earth':case 'frost':case 'flames':
+  if(m==='quake'||m==='fault'){fissure(m==='fault'?3:9,c);if(m==='quake')ring(g,0,s*.52,r*1.5,r*.55,sun,4);break}
+  for(let i=-3;i<=3;i++){
+   const X=i*s*.27,H=p*s*(.6+.6*Math.cos(i+t*5)**2);
+   if(m==='earth'){g.fillStyle='#a78052';g.fillRect(X,s*.55-H,s*.21,H);path(g,sun,3,X,s*.55-H,X+s*.21,s*.55-H)}
+   else if(m==='lava')dot(g,X,s*.5-H*1.5,5+(i+3)%3,i%2?fire:sun);
+   else shard(g,X,s*.4-H*.4,H,m==='frost'?ice:i%2?fire:sun,m==='frost'?i*.18:m==='flames'?.28*Math.sin(u+i):0,m==='eruption'?.42:.19)
+  }break;
+ case 'funnel':case 'axes':case 'cyclone':case 'vortex':
+  for(let i=0;i<5;i++){const R=s*(.37+i*.18)*p;ring(g,0,s*(.6-i*.28),R,R*.26,m==='cyclone'?ice:c,3,u*2+i,4.8)}
+  if(m==='funnel'||m==='axes')spin(m==='axes'?4:2,m==='axes'?fire:sun);
+  if(m==='vortex')orbit(9,r,r,u,(X,Y,l)=>shard(g,X,Y,s*.32,mint,l));break;
+ case 'moons':for(let i of [-1,1])ring(g,i*r*.4,0,r*.73,r,c,7,u+i*1.57,3.3);break;
+ case 'abyss':ring(g,0,s*.42,r,r*.38,night,8);for(let i of [-1,1])bolt(i*s,-s*1.4,0,s*.42,fire);break;
+ case 'orb':for(let i=0;i<6;i++){const f=Math.max(0,k-i*.05);dot(g,x*(1-f),y*(1-f)-s*Math.sin(f*3.14)*.42,s*(.18-i*.024),i?fire:sun)}break;
+ case 'lens':case 'sight':case 'clock':
+  ring(g,0,0,r*.78,r*.78,c,3);
+  if(m==='clock'){orbit(12,r*.72,r*.72,0,(X,Y)=>dot(g,X,Y,2,white));ray(u,r*.6,3,c);ray(u*.17,r*.4,3,white)}
+  else if(m==='sight'){orbit(4,r*.44,r*.44,0,(X,Y,l)=>ray(l,r*.54,3,c,X,Y));dot(g,0,0,3,white)}
+  else for(let i=0;i<3;i++){g.rotate(1.04);ring(g,0,0,r*.83,r*.27,night,2)}break;
+ case 'crystal':shard(g,0,0,r,night,0,.53);ring(g,0,0,r*.78,r*.24,white);break;
+ case 'chain':case 'storm':
+  if(m==='chain'){bolt(x,y,0,0,night);bolt(0,0,s,-s*.44,ice)}
+  else for(let i=-1;i<=1;i++)bolt(i*s*.76,-s*1.5,i*s*.6,s*.3,ice);break;
+ case 'meteors':for(let i=0;i<4;i++){const f=Math.min(1,Math.max(0,t*2-i*.22));shard(g,(i-1.5)*s*.5+s*(1-f),s*(.4-2*(1-f)),s*.46,[fire,ice,mint,night][i],.48,.52)}break;
+ case 'lotus':case 'rebirth':case 'aegis':
+  if(m==='aegis')ring(g,0,s*.35,r,r,c,5,Math.PI,Math.PI);
+  else orbit(m==='lotus'?7:2,r*.55,r*.26,0,(X,Y,l)=>shard(g,X,Y,s*.6,c,m==='lotus'?l+1.57:Math.sign(X)*.67,.45));break;
+ case 'breeze':case 'steps':case 'dodge':
+  for(let i=0;i<4;i++){const X=s*(k-.5-i*.26);if(m==='steps')ring(g,X,s*(.46+i%2*.16),s*.16,s*.08,mint);
+   else if(m==='dodge')path(g,c,3,X,-s*.42,X+s*.22,0,X,s*.42);
+   else ring(g,X,0,r,r*.32,c,2,i*.55,3.3)}break;
+ case 'roots':case 'snare':case 'canopy':
+  for(let i=-2;i<=2;i++){
+   if(m==='snare')ring(g,0,i*s*.18,r*.67,r*.19,mint,3);
+   else {const X=i*r*.37,Y=-p*s*(m==='canopy'?1.12:.5);
+    path(g,mint,4,m==='roots'?X:0,s*.5,X*.6,-Y*.27,X,Y);
+    shard(g,X,Y,s*.27,m==='canopy'?sun:mint,i*.32)}
+  }break;
+ case 'razors':orbit(6,r,r*.72,u,(X,Y,l)=>ring(g,X,Y,s*.36,s*.36,ice,4,l,2.5));break;
+ case 'flood':for(let i=-3;i<=3;i++)ring(g,i*s*.34,s*.24*Math.sin(i+u),s*.33,s*.47,ice,6,3,4);break;
+ case 'rain':case 'volley':case 'triple':case 'gust':case 'stars':{
+  const n=m==='triple'?3:m==='stars'?7:9;
+  for(let i=0;i<n;i++){
+   const b=i*tau/n,l=i-(n-1)/2,f=Math.max(0,Math.min(1,t*2-i*.094));
+   if(m==='rain')arrow(l*s*.23,s*(2*f-1.55),1.8,c);
+   else if(m==='stars')arrow(Math.cos(b)*s*(1-f),Math.sin(b)*s*(1-f),b+Math.PI,sun);
+   else if(m==='gust')arrow(Math.cos(b+u)*r,Math.sin(b+u)*r*.64,b+u+1.57,mint,s*.3);
+   else arrow((1-f)*x,(1-f)*y+l*s*(m==='triple'?.3:.12),l*.07,m==='volley'?fire:c)
+  }break}
+ case 'pierce':case 'venom':case 'iceArrow':case 'boltArrow':{
+  const X=x*(1-k)+(m==='pierce'?k*s*1.6:0),Y=y*(1-k);
+  arrow(X,Y,Math.atan2(-y,-x),m==='iceArrow'?ice:c,m==='pierce'?s*1.3:s*.6);
+  if(m==='boltArrow')bolt(x,y,X,Y,ice);
+  if(m==='venom')for(let i=0;i<5;i++)dot(g,X-s*i*.13,Y+s*Math.sin(i+u)*.23,4,mint);
+  if(m==='iceArrow')for(let i=-1;i<=1;i++)shard(g,X,Y,s*.32,ice,i*.72);break}
+ }
+ g.restore();
+}
+const cast=skillFx;
+skillFx=function(id,n,delay){
+ const j=CAM.fx.length,result=cast.apply(this,arguments);
+ if(!forms[id]||!(delay>0))return result;
+ const rune=CAM.fx.slice(j).find(q=>q.runeHD);
+ if(!rune)return result;
+ // Replace picture layers (including animal silhouettes), keep the rune and hit cues.
+ for(let i=CAM.fx.length-1;i>=j;i--)if(CAM.fx[i].sx||CAM.fx[i].k)CAM.fx.splice(i,1);
+ const self=rune.def.self&&!stars[forms[id]]&&id!=='steel';
+ CAM.fx.push({t:n+Math.max(0,delay-265),d:stars[forms[id]]?960:690,f:draw,rkFull:true,
+  form:forms[id],tint:rune.def.color,fix:self?null:rune.fix,self});
+ return result;
+};
+const charge=FX.charge;
+FX.charge=function(g,t,a,e,q){
+ charge.apply(this,arguments);
+ if(!['mage','sage','archer'].includes(S.cls))return;
+ const s=a.h*(.67-.32*t),n=10;
+ g.save();g.globalAlpha=t;
+ for(let i=0;i<n;i++){
+  const v=i*tau/n+t*(3+5*t),X=a.x+s*Math.cos(v),Y=a.y+s*Math.sin(v)*.53-s*t*.35;
+  if(q.el==='ember'||(q.el==='all'&&i%3===0))shard(g,X,Y,7,fire,.36);
+  else if(q.el==='spark'||(q.el==='all'&&i%3===1))path(g,ice,2,X-3,Y-8,X+3,Y,X-1,Y,X+2,Y+6);
+  else shard(g,X,Y,5+i%4,S.cls==='sage'?mint:ice,v);
+ }
+ g.restore();
+};
+api.forms=forms;
+api.preview={draw,warning};
+})();

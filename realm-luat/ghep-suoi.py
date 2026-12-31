@@ -103,6 +103,11 @@ R("nursery[i%3===2&&i!==14?'oak':'tree_maple_2'].clone()","nursery.tree_maple_2.
 MOI('3','(x,z)=>z>17.5&&z<44.5?Math.abs(x-creek(z))-1.1:9','mix(${MT.CA},')
 dau=c[:K];i=dau.index('\n')+1;dau=dau[:i]+'window.RKRelics?.paths(DayAtlas[11]);\n'+dau[i:] # nhánh đường của phe-tich.js, chỉ Núi Tuyết
 dau=dau.replace("window.RKRelics?.paths(DayAtlas[11]);","window.RKRelics?.paths(DayAtlas[11]);\nRKForest.build(DayAtlas[7]);\nRKExpedition.build(DayAtlas);",1)
+import runpy
+# Z===7: nhúng khuôn và mã riêng để cả bản thử và bản đóng gói chạy ngoại tuyến.
+forest07=open('vung-ve/07.js',encoding='utf-8').read()
+chart07=open('khuon-ve/07.json',encoding='utf-8').read()
+dau=dau.replace('RKForest.build(DayAtlas[7]);',forest07+'\nObject.assign(RKForest,forest07('+chart07+',chartLines,deckLine,clearance));\nRKForest.build(DayAtlas[7]);',1)
 s0=s0.replace("return a*(sin(x*.34","return (Z===7?RKForest.rise(x,z):D.hills?RKExpedition.rise(D,x,z):0)+a*(sin(x*.34",1)
 s0=s0.replace("if(t==='tree'||Z2","if(Z===7)RKForest.draw(t,{B,C,O,K,fire,scene,T,motions,x,y,z,height});\n  if(t==='tree'||Z2",1)
 s0=s0.replace('if(!M.g[z][x])return false;', 'if(Z===7||D.expanded)return !!M.g[z][x];\n if(!M.g[z][x])return false;',1)
@@ -131,11 +136,11 @@ s0=s0.replace("const colorsOfFall=[0,.43,.93]","const colorsOfFall=[0,.43,.93,2]
 s0=s0.replace("     `).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>","     ${v===2?'diffuseColor.rgb=mix(vec3(.43,.028,.125),vec3(1.55,.72,.88),clamp(diffuseColor.r*2.4,0.,1.));':''}\n     `).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>",1)
 s0=s0.replace("leaf.material=colorsOfFall[[0,1,0,2,1][i%5]];","const blossom=Z===-1&&D.objects.some(o=>o.type==='bloom'&&o.x===tr.position.x&&o.z===tr.position.z);\n    leaf.material=colorsOfFall[blossom?3:[0,1,0,2,1][i%5]];",1)
 s0=s0.replace("singleProp?0:Z===7?","singleProp?0:(Z===7||Z===6)?",1)
-s0=s0.replace("   if(mesh.userData.foreground93.type==='span')continue;","   if(Z===6&&['palm','coral'].includes(mesh.userData.foreground93.type)){\n    const o=mesh.userData.foreground93;\n    const distance=Math.hypot(o.x-hx,o.z-hz);\n    mesh.visible=distance<(o.type==='palm'?40:27)&&o.z<hz+9;\n    mesh.castShadow=distance<17;\n    if(!mesh.visible)continue\n   }\n   if(mesh.userData.foreground93.type==='span')continue;",1)
+s0=s0.replace("   if(mesh.userData.foreground93.type==='span')continue;","   if(Z===6&&['palm','coral'].includes(mesh.userData.foreground93.type)){\n    const o=mesh.userData.foreground93;\n    const distance=Math.hypot(o.x-hx,o.z-hz);\n    mesh.visible=distance<(o.type==='palm'?31:21)&&o.z<hz+9;\n    mesh.castShadow=distance<12&&o.type==='palm';\n    if(!mesh.visible)continue\n   }\n   if(mesh.userData.foreground93.type==='span')continue;",1)
 s0=s0.replace("if(Z===-1)return Math.abs(x-DawnQuay.canal(z))-2.6;","",1)
 s0=s0.replace("Z===-1?'abs(field.x-30.+.24*field.z-2.7*sin(.29*field.z))-2.6':coast?","coast?",1)
 s0=s0.replace("Z===-1&&pos[i+2]>10?DawnQuay.rise(pos[i],pos[i+2]):0","Z===-1?DawnQuay.deckRise(pos[i],pos[i+2]):0",1)
-s0=s0.replace("   if(mesh.userData.foreground93.type==='span')continue;","   if(mesh.userData.foreground93.type==='canyon'){mesh.visible=mesh.geometry.boundingBox.min.z<hz+3;if(!mesh.visible)continue}\n   if(mesh.userData.foreground93.type==='span')continue;",1)
+s0=s0.replace("   if(mesh.userData.foreground93.type==='span')continue;","   if(['canyon','crystal','marsh'].includes(mesh.userData.foreground93.type)){mesh.visible=mesh.geometry.boundingBox.min.z<hz+1;if(!mesh.visible)continue}\n   if(mesh.userData.foreground93.type==='span')continue;",1)
 s0=s0.replace("RKExpedition.skyline(Z,{put,slab,log,stone,loop,T})","RKExpedition.skyline(Z,{put,slab,log,stone,loop,T,merge})",1)
 s0=s0.replace("const plaza=(x>4&&x<33&&z>10&&z<21.85+.29*sin(x*2.7))||Math.abs(x-18)<1.86&&z<14||Math.abs(x-10)<1.33&&z<29;","const plaza=dist(x,z)<1.95||Math.hypot(x-52.5,z-19.5)<7;",1)
 assert s0.count('Z2?.015:.019')==1;s0=s0.replace('Z2?.015:.019','Z2?.015:Z===-1?.0105:.019') # Thành: sương mỏng để thấy rõ cung điện
@@ -153,7 +158,12 @@ s0=s0.replace('const box=mesh.geometry.boundingBox,a=box.min,b=box.max;',"""cons
    }""",1)
 exec(open("vung-ve/ghep.py",encoding="utf-8").read())
 dau,s0=ghep(dau,s0)
-open('canh-suoi.js','w',encoding='utf-8',newline='\n').write(dau+s0+s);s=s0
+exec(open('vung-ve/nhom-d.py',encoding='utf-8').read())
+dau=ghep_nhom_d(dau)
+dau,s0,s=runpy.run_path("vung-ve/ghep_b.py")["noi"](dau,s0,s)
+# Thánh kỵ sĩ mặc đồ thường cũng dùng bộ hình 2D mới; hiệp sĩ 3D cũ chỉ hiện khi trang không có bộ 2D
+_k="const showKnight=S.cls==='paladin'&&";_t=dau+s0+s;assert _t.count(_k)==2;_t=_t.replace(_k,_k+'!(window.MON&&MON.J.paladin)&&')
+open('canh-suoi.js','w',encoding='utf-8',newline='\n').write(_t);s=s0
 # trang chơi thử: vào thẳng Bờ Suối bằng nhân vật giả, không ghi bản lưu nào
 t=open('ban-xoay.html' if '--chinh' in sys.argv else '_xoay.html',encoding='utf-8').read()
 import json,glob,os
@@ -169,7 +179,7 @@ const monSm=m=>""")
 Q("h:(MSM.has(tt(c)[0])?.7:1.12)+(c%4)*.03,","h:COQ(tt(c)[0])*(.95+(c%4)*.03),")
 Q("h:q.boss?2.9:(MSM.has(q.t[0])?.8:1.3)*(en&&B.m.el?1.25:1),","h:q.boss?3.6:COQ(q.t[0])*(en&&B.m.el?1.15:1),")
 Q("(wide&&e.t=='mon'&&!e.en?(e.q.boss?.8:.79):1)","1")
-a='<script src="canh.js"></script>';assert t.count(a)==1;t=t.replace(a,'<script src="suoi.js"></script><script src="nui-suoi.js"></script><script src="suoi-12.js"></script><script src="vung-ve/08.js"></script><script src="vung-xa.js"></script><script src="moi-truong.js"></script><script src="phe-tich.js"></script><script src="vat-v4.js"></script><script src="vat-moi.js"></script><script src="canh-suoi.js"></script>'+GIO)
+a='<script src="canh.js"></script>';assert t.count(a)==1;t=t.replace(a,'<script src="suoi.js"></script><script src="nui-suoi.js"></script><script src="suoi-12.js"></script><script src="vung-ve/08.js"></script><script src="vung-ve/09.js"></script><script src="vung-ve/10.js"></script><script src="vung-ve/11.js"></script><script src="vung-ve/12.js"></script><script src="vung-xa.js"></script><script src="moi-truong.js"></script><script src="phe-tich.js"></script><script src="vat-v4.js"></script><script src="vat-moi.js"></script><script src="canh-suoi.js"></script>'+GIO)
 CHINH="--chinh" in sys.argv # --chinh: bản game chính, không có công cụ thử, dùng bản lưu thật
 V="""<script>(async()=>{const q=new URLSearchParams(location.search);if(q.get('tay')==='1')return;for(let i=0;i<150&&!(window.DICHVU&&window.T0);i++)await new Promise(r=>setTimeout(r,100));
 const c=ALLC.includes(q.get('lop'))?q.get('lop'):'paladin',l=Math.max(1,Math.min(60,+q.get('cap')||60));const nr=Math.random;let sd=+q.get('seed')||673;Math.random=()=>{sd=(Math.imul(sd,1664525)+1013904223)>>>0;return sd/4294967296};{const im=RK.image;RK.image=function(){const a=im.apply(this,arguments);if(CANH.key===11&&TUYET.on&&window.RKRelics)a.addEventListener('load',()=>{const c=document.createElement('canvas'),W=c.width=a.naturalWidth,H=c.height=a.naturalHeight,b=c.getContext('2d');b.drawImage(a,0,0);b.scale(W/90,H/50);b.lineCap=b.lineJoin='round';b.strokeStyle='#dfe9f6a0';b.lineWidth=.9;for(const[r,...p]of CANH.D.paths.slice(8)){b.beginPath();for(let i=0;i<p.length;i+=2)b.lineTo(p[i]+.5,p[i+1]+.5);b.stroke()}a.src=c.toDataURL()},{once:true});return a}}const vg=+(q.get('vung')??2);await T0(c,l,vg===18?0:vg>=0&&vg<=17?vg:2,vg===18);Math.random=nr;if(q.get('en')==='1')setUI('en');window.VAOXONG=true})()</script><script src="do-khung.js"></script><script src="hud-moi.js"></script><script src="font-game.js"></script><script src="qa.js"></script>"""
@@ -286,5 +296,6 @@ U("if(E)CAM.lastE=E;","if(E)CAM.lastE=E;\n if(A)for(const q of CAM.fx){if(!q.run
 for a,b in((r"V\.px=18;V\.py=20","V.px=52;V.py=25"),(r"let V=\{px:18,py:20","let V={px:52,py:25")):
     t,n=re.subn(a,b,t);assert n,a
 U("if(c=='G'){vStop();V.py=ny+1;","if(c=='G'){vStop();V.px=nx-dx;V.py=ny-dy;")
+exec(compile(open("quai-chieu/ghep.py",encoding="utf-8").read(),"quai-chieu/ghep.py","exec"))
 TEN='ban-chinh.html' if CHINH else 'ban-suoi.html'
 open(TEN,'w',encoding='utf-8',newline='\n').write(t);print(TEN,len(t))
