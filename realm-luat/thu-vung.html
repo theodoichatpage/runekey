@@ -1,19 +1,36 @@
 <!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RuneKey · 18 vùng và Thành Bình Minh</title>
 <style>
 *{box-sizing:border-box}body{background:#0c171c;color:#f6e6c5;font:15px system-ui;margin:0}main{max-width:1312px;margin:auto;padding:16px}header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}strong{margin-right:auto;letter-spacing:3px}select,button{font:inherit;color:inherit;background:#1a3037;border:1px solid #826e4f;border-radius:6px;padding:7px 10px;cursor:pointer}iframe{width:100%;display:block;border:0;aspect-ratio:16/9;max-height:calc(100vh - 95px);margin:auto;outline:1px solid #786a4b}small{color:#b5c9ca;display:block;margin-top:10px}
-</style><main><header><strong>RUNEKEY</strong><button id="prev" aria-label="Vùng trước">‹</button><select id="zones" aria-label="Chọn vùng"></select><button id="next" aria-label="Vùng sau">›</button><button id="mode">Nét gốc</button></header>
+dialog{background:#10232a;border:1px solid #a38554;color:#ffe7b9;max-width:94vw}dialog::backdrop{background:#081118cb}canvas{display:block;width:auto;height:auto;max-width:42vw;max-height:35vh;zoom:2;image-rendering:pixelated}button:disabled{opacity:.5}</style><main><header><strong>RUNEKEY</strong><button id="prev" aria-label="Vùng trước">‹</button><select id="zones" aria-label="Chọn vùng"></select><button id="next" aria-label="Vùng sau">›</button><button id="mode">Nét gốc</button><button id="expand">Bản đồ</button></header><dialog><form method="dialog"><header><strong></strong><button>Đóng</button></header><canvas></canvas></form></dialog>
 <iframe title="Chơi thử RuneKey" allow="autoplay"></iframe>
 <small>Thử nghiệm · Thánh Cung cấp 60 · Mỗi lần đổi vùng hoặc độ nét sẽ bắt đầu lại lượt thử.</small></main>
 <script>
 const zones=document.querySelector('select'),game=document.querySelector('iframe'),mode=document.querySelector('#mode');
 const names=["Sân tập","Vườn rau","Bờ suối","Tháp canh","Cổng làng","Đồng Cỏ Gió","Bãi Biển San Hô","Rừng Thì Thầm","Sa Mạc Cát Vàng","Đầm Lầy Độc","Hang Núi Đá","Núi Tuyết Vĩnh Cửu","Lâu Đài Bóng Tối","Vực Hư Không","Thung Lũng Rồng","Cung Điện Băng","Đền Thiên Không","Tháp Rune Cổ","Thành Bình Minh"];
 names.forEach((s,i)=>zones.add(new Option(String(i).padStart(2,'0')+' · '+s,i)));
-let hd=true;zones.value='7';
+let hd=true,waiting=true;
+const initial=new URLSearchParams(location.search).get('vung')??'18';
+zones.value=names[initial]?initial:'18';
+const expand=document.querySelector('#expand'),atlas=document.querySelector('dialog'),sheet=atlas.querySelector('canvas');
 function start(){
  const i=+zones.value;mode.textContent=hd?'Nét gốc ✓':'Pixel lớn';
- game.src='ban-suoi.html?lop=archer&cap=60&buoc=12&seed=673&vung='+i+'&net='+Number(hd)
+ waiting=true;expand.disabled=true;game.style.visibility='hidden';
+ game.contentWindow.location.replace('ban-suoi.html?lop=archer&cap=60&buoc=12&seed=673&vung='+i+'&net='+Number(hd))
 }
-game.onload=()=>game.focus();
+setInterval(()=>{
+ const w=game.contentWindow;if(!w.VAOXONG||!w.RKMapPreview)return;
+ const {zone}=w.RKMapPreview();if(zone==null||waiting&&zone!==+zones.value)return;
+ if(waiting||zone!==+zones.value){
+  zones.value=zone;game.style.visibility='visible';waiting=false;expand.disabled=false;
+  history.replaceState(null,'','?vung='+zone);game.focus()
+ }
+},200);
+expand.onclick=()=>{
+ const src=game.contentWindow.RKMapPreview().terrain();
+ sheet.width=src.width;sheet.height=src.height;sheet.getContext('2d').drawImage(src,0,0);
+ atlas.querySelector('strong').textContent=zones.selectedOptions[0].text;atlas.showModal()
+};
+atlas.onclose=()=>game.focus();
 zones.onchange=start;mode.onclick=()=>{hd=!hd;start()};
 for(let [id,step] of [['prev',-1],['next',1]])document.getElementById(id).onclick=()=>{zones.value=(+zones.value+step+names.length)%names.length;start()};
 start()

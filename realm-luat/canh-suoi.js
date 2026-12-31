@@ -119,6 +119,7 @@ function scenery({T,scene,height,put,merge,slab,log,stone,loop,glow}){
    merge();previous93=item;singleProp=true;childStart=scene.children.length
   }
   x=item.x;z=item.z;y=height(x,z);let {type:t,height:h,v}=item;
+  if(Z===-1)DawnQuay.prop(t,{B,C,O,P,K,x,y,z,T,scene,motions,loop});
   if(Z===7)RKForest.draw(t,{B,C,O,K,fire,scene,T,motions,x,y,z,height});
   if(t==='tree'||Z2&&(t==='reed'||N<1))continue;detail(t,h,v);
   if(t==='rock'||t==='bush'){for(let i=0;i<4;i++)O(t==='rock'?[rock,0x716966,0x9f896c,0x696454][i]:[leaf,0x345131,0x719839,0x395f26][i],.38*Math.sin(i*4),h*.32,.36*Math.cos(i*4),h*.98,h*(1-i*.12),h*.91,i);continue}
@@ -386,11 +387,13 @@ function extra(t,h,v,q){const q91=q.q91;
 const TOWER=(()=>{
 const T=THREE,pi=Math.PI,{sin,cos,exp}=Math;
 let seed=917,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-function height(x,z){let a=D.style==='town'?.018:D.style==='wind'?.36:D.style==='sand'?.44:.142;return (Z===7?RKForest.rise(x,z):D.hills?RKExpedition.rise(D,x,z):0)+a*(sin(x*.34+z*.07)+cos(z*.54+x*.12)+.46*sin(x*.64-z*.4))}
-function waterAt(x,z){let m=500;for(const [type,a,b,c] of D.water)m=Math.min(m,type==='sea'?z-a-.55*sin(.68*x):type==='river'?Math.abs(x-a-1.05*sin(z*.33))-b:Math.hypot(x-a,z-b)-c);return m}
+function height(x,z){let a=D.style==='town'?.018:D.style==='wind'?.36:D.style==='sand'?.44:.142;return (Z===-1?DawnQuay.rise(x,z):0)+(Z===6?coralRise(x,z):0)+(Z===7?RKForest.rise(x,z):D.hills?RKExpedition.rise(D,x,z):0)+a*(sin(x*.34+z*.07)+cos(z*.54+x*.12)+.46*sin(x*.64-z*.4))}
+function waterAt(x,z){if(Z===-1)return Math.abs(x-DawnQuay.canal(z))-2.6;if(D.coast)return D.coast.at(x,z);let m=500;for(const [type,a,b,c] of D.water)m=Math.min(m,type==='sea'?z-a-.55*sin(.68*x):type==='river'?Math.abs(x-a-1.05*sin(z*.33))-b:Math.hypot(x-a,z-b)-c);return m}
 const roll=rand;const paved=['town','stone','ice','void','mine','temple','lava','sand','snow','beach','yard'].includes(D.style);
 const wet=D.water.length>0;
-const waterGL=D.water.map(([type,a,b,c])=>type==='sea'?'field.z-'+a.toFixed(2)+'-.55*sin(.68*field.x)':type==='river'?'abs(field.x-'+a.toFixed(2)+'-1.05*sin(field.z*.33))-'+b.toFixed(2):'length(field.xz-vec2('+a.toFixed(2)+','+b.toFixed(2)+'))-'+c.toFixed(2)).reduce((a,b)=>'min('+a+','+b+')','500.0');
+const coast=D.coast&&new T.DataTexture(D.coast.data,D.coast.width,D.coast.height,T.RedFormat);
+if(coast){coast.minFilter=coast.magFilter=T.LinearFilter;coast.needsUpdate=true}
+const waterGL=Z===-1?'abs(field.x-30.+.24*field.z-2.7*sin(.29*field.z))-2.6':coast?'((texture2D(rkShore,clamp(field.xz/vec2(90.,50.),0.,1.)).r*255.-128.)/32.)':D.water.map(([type,a,b,c])=>type==='sea'?'field.z-'+a.toFixed(2)+'-.55*sin(.68*field.x)':type==='river'?'abs(field.x-'+a.toFixed(2)+'-1.05*sin(field.z*.33))-'+b.toFixed(2):'length(field.xz-vec2('+a.toFixed(2)+','+b.toFixed(2)+'))-'+c.toFixed(2)).reduce((a,b)=>'min('+a+','+b+')','500.0');
 const guard93={value:new T.Vector3()};
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(48,1,.18,160),loader=new T.TextureLoader(),ray=new T.Raycaster();
 const lights=[],models={};let renderer,land,night,clock={value:0},hero={value:new T.Vector2()},trees=[],layers=[],lamp=[],light,fill,sky,glow,mark;
@@ -400,7 +403,7 @@ for(const [r,...pts] of path)for(let i=2;i<pts.length;i+=2){
 function dist(x,z){
  let d=1000;for(const [a,b,u,v,k] of segments){const f=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)*k));d=Math.min(d,(x-a-u*f)**2+(z-b-v*f)**2)}return Math.sqrt(d)
 }
-const treeSpots=D.objects.filter(o=>o.type==='tree'&&!(Z===-1&&o.z<5&&Math.abs(o.x-18.5)<2.8)).map(o=>[o.x,o.z,o.height]);
+const treeSpots=D.objects.filter(o=>(o.type==='tree'||o.type==='bloom')&&!(Z===-1&&o.z<5&&Math.abs(o.x-18.5)<2.8)).map(o=>[o.x,o.z,o.height]);
 if(Z===7){
  // Secondary canopy outside the walkable rectangle. Instanced with the existing maples.
  for(let j=0;j<1;j++)for(let i=0;i<28;i++){
@@ -523,7 +526,7 @@ function border(id,water){if(Z2&&N<1)return;
  let verts=[],colors=[];const cells=new Map();const helper=new T.Object3D();
 function put(geo,c,x,y,z,w,h,d,rz=0,ry=0,rx=0){
   // Smaller forest cells for frustum tests. Keep a snow prop together during a fade.
-  let key=singleProp?0:Z===7?Math.floor(x/10)*256+Math.floor(z/9):Math.floor(x/20)*256+Math.floor(z/18);
+  let key=singleProp?0:(Z===7||Z===6)?Math.floor(x/10)*256+Math.floor(z/9):Math.floor(x/20)*256+Math.floor(z/18);
   if(!cells.has(key))cells.set(key,[[],[]]);
   [verts,colors]=cells.get(key);
   helper.position.set(x,y,z);helper.rotation.set(rx,ry,rz,'YXZ');helper.scale.set(w,h,d);helper.updateMatrix();
@@ -557,6 +560,8 @@ function put(geo,c,x,y,z,w,h,d,rz=0,ry=0,rx=0){
  }cells.clear();verts=[];colors=[]
  }
  scenery({T,scene,height,put,merge,slab,log,stone,loop,glow})
+ if(Z===-1)DawnQuay.draw({put,slab,log,stone,height,merge});
+ if(Z===6)coralCoast({put,T,stone,slab,log,merge,height,scene,motions});
  if(D.expanded)RKExpedition.bridges(D,waterAt,height,put,slab,merge);
  RKExpedition.skyline(Z,{put,slab,log,stone,loop,T});merge();
  border(Z,waterAt);
@@ -619,7 +624,7 @@ function init(){
  grad.addColorStop(0,'#'+D.sky);grad.addColorStop(.19,'#'+D.fog);grad.addColorStop(.6,Z===11?'#dcebfa':'#fff1b7');b.fillStyle=grad;b.fillRect(0,0,8,512);sky=Z2?BS.troi(T,D):new T.CanvasTexture(s);sky.colorSpace=T.SRGBColorSpace;
  for(const [name,[pos,colors]] of Object.entries(TowerMesh)){
   if(name!=='Meadow'&&(!name.startsWith('Ridge')||(Z2?N>=3:VX.co(Z))))continue;
-  if(name==='Meadow')for(let i=0;i<pos.length;i+=3){pos[i+1]=height(pos[i],pos[i+2]);if(Z2&&N>=4){const e=-waterAt(pos[i],pos[i+2]);if(e>0)pos[i+1]-=(Math.abs(pos[i+2]-29.5)<2.6?.05:.34)*Math.min(1,e*.8)}}
+  if(name==='Meadow')for(let i=0;i<pos.length;i+=3){pos[i+1]=height(pos[i],pos[i+2])-(Z===6?coralRise(pos[i],pos[i+2]):Z===-1&&pos[i+2]>10?DawnQuay.rise(pos[i],pos[i+2]):0);if(Z2&&N>=4){const e=-waterAt(pos[i],pos[i+2]);if(e>0)pos[i+1]-=(Math.abs(pos[i+2]-29.5)<2.6?.05:.34)*Math.min(1,e*.8)}}
   const geo=new T.BufferGeometry(),meadow=name==='Meadow';
   geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.computeVertexNormals();
   let mat;
@@ -627,7 +632,7 @@ function init(){
    const uv=[];for(let i=0;i<pos.length;i+=3)uv.push((pos[i]+12)/116,1-(pos[i+2]+18)/80);
    geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));mat=new T.MeshLambertMaterial({map:surface(),side:T.DoubleSide})
    mat.onBeforeCompile=s=>{
-    Object.assign(s.uniforms,{rtime:clock,rhero:hero,stepOrigin:step});
+    Object.assign(s.uniforms,{rtime:clock,rhero:hero,stepOrigin:step});if(coast){s.uniforms.rkShore={value:coast};s.fragmentShader='uniform sampler2D rkShore;\n'+s.fragmentShader}
     s.vertexShader='varying vec3 field;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n field=position;');
     s.fragmentShader='varying vec3 field;uniform float rtime;uniform vec2 rhero;uniform vec3 stepOrigin;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
     float cx=field.x+rtime*.17;
@@ -653,7 +658,7 @@ if(edge<1.27&&${Z2?'false':'true'}){
      float ring=(1.-smoothstep(.014,.09,abs(radius-.12-age*1.05)))*(1.-smoothstep(.15,1.25,age));
      float pulse=distance(field.xz,rhero);
      vec3 water=mix(vec3(.01,.151,.27),vec3(.07,.37,.39),smoothstep(.05,1.,edge));
-     water+=.008*wave+.004*grain+vec3(.43,.64,.69)*(.55*smoothstep(1.54,2.12,wave+grain*.52)+ring+.45*(1.-smoothstep(.38,.86,pulse))*smoothstep(.68,1.,sin(pulse*20.-rtime*4.+.26*warp)));
+     ${Z===6?'water=mix(vec3(.006,.095,.22),vec3(.035,.54,.55),smoothstep(-2.7,.95,edge));water+=vec3(.38,.35,.3)*smoothstep(.86,1.07,edge);':''} water+=.008*wave+.004*grain+vec3(.43,.64,.69)*(.55*smoothstep(1.54,2.12,wave+grain*.52)+ring+.45*(1.-smoothstep(.38,.86,pulse))*smoothstep(.68,1.,sin(pulse*20.-rtime*4.+.26*warp)));
      water+=vec3(.09,.155,.19)*(.5+.5*cos(3.5*dx+warp*.35+sin(drift*.64)))*(.78+.22*sin(6.*z+warp));water+=.065*smoothstep(.89,1.,edge)+.065*grain*smoothstep(.61,1.,edge);
      diffuseColor.rgb=mix(water*${D.style==="swamp"?"vec3(1.35,1.21,.42)":D.style==="void"?"vec3(5.,.25,1.6)":D.style==="lava"?"vec3(11.,.49,.08)":"vec3(1.)"},diffuseColor.rgb,smoothstep(.97,1.19,edge));
     }`);
@@ -703,7 +708,7 @@ if(edge<1.27&&${Z2?'false':'true'}){
  for(const [x,z,h] of treeSpots){
   const tr=nursery.tree_maple_2.clone();tr.position.set(x,height(x,z)-.08,z);tr.scale.setScalar(h);tr.rotation.y=x*2.4;tr.userData.radius=.42*h;trees.push(tr);scene.add(tr)
  }
- const colorsOfFall=[0,.43,.93].map(v=>{
+ const colorsOfFall=[0,.43,.93,2].map(v=>{
    const mat=nursery.tree_maple_2.children[1].material.clone();
    mat.customProgramCacheKey=()=> 'maple'+v;
    mat.onBeforeCompile=sh=>{
@@ -739,6 +744,7 @@ if(edge<1.27&&${Z2?'false':'true'}){
      diffuseColor.rgb=autumnLeaf(diffuseColor.r*1.32+.055,${v.toFixed(2)})*vec3(1.76,1.68,.74);`).replace('#include <alphatest_fragment>',`#include <alphatest_fragment>
      diffuseColor.rgb=canopy(diffuseColor.rgb,grove7,sun7);
      diffuseColor.rgb*=${D.style==='forest'?'vec3(.116,1.32,1.58)':D.style==='swamp'?'vec3(.19,.68,.54)':D.style==='wind'?'vec3(1.,1.35,.6)':'vec3(.33,1.31,.78)'};
+     ${v===2?'diffuseColor.rgb=mix(vec3(.43,.028,.125),vec3(1.55,.72,.88),clamp(diffuseColor.r*2.4,0.,1.));':''}
      `).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
      totalEmissiveRadiance+=sun7*diffuseColor.rgb*vec3(.24,.23,.12)*smoothstep(1.4,5.,grove7.y);`);
    };
@@ -747,7 +753,8 @@ if(edge<1.27&&${Z2?'false':'true'}){
  trees.forEach((tr,i)=>{
    const leaf=tr.children[1];
    if(leaf?.material.map){
-    leaf.material=colorsOfFall[[0,1,0,2,1][i%5]];
+    const blossom=Z===-1&&D.objects.some(o=>o.type==='bloom'&&o.x===tr.position.x&&o.z===tr.position.z);
+    leaf.material=colorsOfFall[blossom?3:[0,1,0,2,1][i%5]];
     tr.scale.x*=1.09+.19*sin(i*23.1);
     tr.scale.y*=1.055+.116*cos(i*8.8);
     tr.scale.z*=.96+.14*sin(i*1.9);
@@ -913,7 +920,18 @@ function paint(g,W,H,sc,now,dt){
  {
   const hx=CAM.hx,hz=CAM.hy,hy=height(hx,hz);
   for(const mesh of foreground93){
+   if(Z===6&&['palm','coral'].includes(mesh.userData.foreground93.type)){
+    const o=mesh.userData.foreground93;
+    const distance=Math.hypot(o.x-hx,o.z-hz);
+    mesh.visible=distance<(o.type==='palm'?40:27)&&o.z<hz+9;
+    mesh.castShadow=distance<17;
+    if(!mesh.visible)continue
+   }
    if(mesh.userData.foreground93.type==='span')continue;
+   if(mesh.userData.foreground93.type==='cave'){
+    const alpha=T.MathUtils.smoothstep(hz,30,33.3);
+    mesh.visible=alpha>0;mesh.material.opacity=alpha;mesh.material.transparent=alpha<1;mesh.material.depthWrite=alpha===1;continue
+   }
    const box=mesh.geometry.boundingBox,a=box.min,b=box.max;
    if((b.z<hz-.3||a.z>camera.position.z+.5||a.x>Math.max(hx,camera.position.x)+2||b.x<Math.min(hx,camera.position.x)-2)&&mesh.material.opacity===1)continue;
    const dz=Math.max(0,a.z-hz),u=Math.min(1,dz/Math.max(.5,camera.position.z-hz));
@@ -1062,7 +1080,7 @@ function shade(g,x,z,now,img,X,Y,w,h,flip){
  g.filter=lightAtFoot<.48||MT.on&&Z!==10&&Z!==13&&MT.may(x,z,now*.001)>.6?'brightness(.78) saturate(.86)':'sepia(.24) saturate(1.13) brightness(1.03)';
  g.shadowColor='transparent';g.shadowBlur=0;
 }
-return {paint,click,shade,fieldBlocked,contact,detach(){MT.dispose();if(Z2)BS.dispose();else VX.dispose();for(const tr of trees)if(!tr.parent)for(const p of tr.children)if(p.userData.own95)p.material.dispose();renderer?.domElement.remove()},scene,camera,height,trees,layers,get land(){return land},get mark(){return mark}}
+return {paint,click,shade,fieldBlocked,contact,detach(){coast?.dispose();MT.dispose();if(Z2)BS.dispose();else VX.dispose();for(const tr of trees)if(!tr.parent)for(const p of tr.children)if(p.userData.own95)p.material.dispose();renderer?.domElement.remove()},scene,camera,height,trees,layers,get land(){return land},get mark(){return mark}}
 })();
 
 
