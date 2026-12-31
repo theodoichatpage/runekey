@@ -27,7 +27,7 @@
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
   for(let i=0;i<5400;i++){
    const x=rand()*90,z=rand()*50
-   if(clearance(d.paths,x,z)<.38||d.coast.at(x,z)<.34)continue
+   if(d.gap(x,z)<.38||d.coast.at(x,z)<.34)continue
    for(let j=0;j<5;j++){
     const a=x+rand()-.5,b=z+rand()-.5,y=height(a,b),h=.68+rand()*.72
     const s=.12+.24*rand()

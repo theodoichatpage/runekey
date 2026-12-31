@@ -1,26 +1,32 @@
-// Coordonnées des routes en %, volumes en cases, origine au sol.
+// Đường tính theo phần trăm, khối tính theo ô, gốc tại mặt đất.
 function dungVungB(d,c,props,draw){
  const paths=chartLines(c,2.7)
  for(const p of paths.slice(c.duong.length))p[0]=2.45
- const objects=d.objects.filter(o=>o.type==='tree'&&clearance(paths,o.x,o.z)>2&&
+ const gap=khoangCachB(paths)
+ const objects=d.objects.filter(o=>o.type==='tree'&&gap(o.x,o.z)>2&&
   props.every(([,x,z,w])=>Math.abs(o.x-x)>w/2+3||Math.abs(o.z-z)>8))
- Object.assign(d,{paths,objects,spawn:c.spawn,boss:c.boss,ground:c.ground,trail:c.trail,
+ Object.assign(d,{paths,objects,gap,spawn:c.spawn,boss:c.boss,ground:c.ground,trail:c.trail,
   hills:[],expanded:true,occluders:[],water:[],props})
  // Cùng trường khoảng cách cho nước trên CPU và vật liệu bờ trong shader.
  if(c.nuoc.length){
   const lines=c.nuoc.map((p,i)=>[c.rong[i],...p.map((v,j)=>v*(j%2?.5:.9)-.5)])
-  const at=(x,z)=>clearance(lines,x,z)
+  const at=khoangCachB(lines)
   const width=360,height=200,data=new Uint8Array(width*height)
   for(let i=0;i<data.length;i++)data[i]=Math.max(0,Math.min(255,128+32*at((i%width+.5)/4,((i/width|0)+.5)/4)))
   d.coast={width,height,data,at};d.water=[['coast']]
  }
- d.paint=({put,slab,log,stone,loop,merge,height,T})=>{
+ d.paint=ctx=>{
+  const {put,slab,log,stone,loop,merge,height,T,scene}=ctx
+  if(c.day){
+   scene.fog.density=.009
+   boB(d,ctx)
+  }
   const cone=new T.CylinderGeometry(.04,.5,1,8)
   for(const [type,x,z,w,s=1] of props){
    const y=height(x,z)
    const local=geo=>(color,a,b,e,u,v,f,...rot)=>put(geo,color,x+s*a,y+s*b,z+s*e,s*u,s*v,s*f,...rot)
    draw(type,{B:local(slab),C:local(log),O:local(stone),R:local(loop),K:local(cone),w:w/s})
-   merge(true,{type,x,z})
+   merge(true,{type,x,z,nhomB:true})
   }
   c.cau.forEach((line,k)=>{
    const stair=k>=(c.cauGo||0),points=deckLine(line)
@@ -100,7 +106,7 @@ function rungB(d,c,n=180){
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  for(let i=0,count=0;i<1700&&count<n;i++){
   const x=rand()*92-1,z=rand()*51-1,h=3.6+rand()*4.7
-  if(clearance(d.paths,x,z)<1.6||d.coast?.at(x,z)<.6)continue
+  if(d.gap(x,z)<1.6||d.coast?.at(x,z)<.6)continue
   if(d.props.some(([,a,b,w])=>Math.abs(x-a)<w*.51+1.8&&z>b-2&&z<b+12))continue
   if(d.objects.some(o=>Math.hypot(x-o.x,z-o.z)<2.2))continue
   d.objects.push({type:'tree',x,z,height:h,radius:.43,v:0});count++
@@ -125,4 +131,42 @@ function coiB({B,C,O,K},tile=0xd9641d){
     for(let k=1.4;k<6.2;k+=.76)B(0x743a1b,k*a,7+k*b,3.83,.11,1.49,.13,r)
    }
    O(0xb87830,0,7,3.88,1.25,1.25,1.2)
+}
+// Tập hợp đoạn một lần để dùng chung khi rải cây và tính bờ nước.
+function khoangCachB(paths){
+ const lines=[]
+ for(const [w,...p] of paths)for(let i=2;i<p.length;i+=2){
+  const a=p[i-2]+.5,b=p[i-1]+.5,u=p[i]-p[i-2],v=p[i+1]-p[i-1]
+  lines.push({a,b,u,v,w,k:1/(u*u+v*v||1)})
+ }
+ return (x,z)=>{
+  let r=Infinity
+  for(const {a,b,u,v,w,k} of lines){
+   const X=x-a,Z=z-b,t=Math.max(0,Math.min(1,(X*u+Z*v)*k))
+   r=Math.min(r,Math.sqrt((X-t*u)**2+(Z-t*v)**2)-w)
+  }
+  return r
+ }
+}
+// Đá bờ và bụi thấp chỉ nằm ngoài đường, giữ trống phần chân cầu.
+function boB(d,ctx){
+ const {put,stone,height,merge}=ctx
+ let seed=712+d.zone
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ for(let j=0;j<3900;j++){
+  const x=rand()*90,z=rand()*50
+  const edge=d.coast.at(x,z),gap=d.gap(x,z)
+  if(gap<.46)continue
+  const y=height(x,z)
+  if(Math.abs(edge)<1.55){
+   const r=.38+rand()*1.27
+   put(stone,j%2?0x756e73:0x928981,x,y+.08,z,r*1.19,r,r*1.3,0,j)
+   if(edge>.25)put(stone,0x638624,x,y+r*.42,z,r,.32,r)
+  }else if(edge>0&&gap<3.3&&j%2){
+   const r=.4+rand()*.77
+   for(let i=-1;i<=1;i++)put(stone,i?0x507812:0x87b124,x+i*.4,y+.22,z,r,r*.76,r*.92,0,j)
+   if(j%3===0)for(let i=0;i<8;i++)put(stone,i%2?0xf995b8:0xffecac,x+Math.sin(i*4)*.56,y+r*.57+rand()*.23,z+Math.cos(i*4)*.32,.24,.25,.27)
+  }
+ }
+ merge()
 }
