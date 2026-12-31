@@ -96,3 +96,115 @@ function paint(g,c,x,y,h,t,front){
 }
 window.RKVeil={paint,lift,duration:1860,swap:.55};
 })();
+
+/* RuneKey • cổ tự chiến đấu. Overlay only, follows the game's existing impact clock. */
+;(()=>{
+ if(typeof skillFx!=='function'||typeof monAnim!=='function'||new URLSearchParams(location.search).get('runeart')==='0')return;
+ // Paths in an eight-unit carving grid. The small side cuts encode skill slot 1..12.
+ const seals={
+  paladin:['#ffa528',[[0,4,0,-4],[-3,-2,0,-4,3,-2],[-3,0,0,3,3,0],[-2,-1,2,-1]]],
+  berserk:['#ff5437',[[-3,-4,1,0,-2,4],[3,-4,-1,0,2,4],[-3,-1,-3,1,-1,3],[3,-1,3,1,1,3]]],
+  mage:['#a586ff',[[0,-4,3,0,0,4,-3,0,0,-4],[-1,0,0,-1,1,0,0,1,-1,0],[-3,-3,-3,-2],[3,3,3,2]]],
+  sage:['#22dacc',[[-3,-4,3,-4,-2,2,0,4,2,2,-3,-4],[-3,4,3,4],[0,-2,0,-4],[-3,0,-2,0],[2,0,3,0]]],
+  archer:['#81dc45',[[0,4,0,-4],[-3,-1,0,-4,3,-1],[-3,1,0,3,3,1],[-2,-1,0,1,2,-1]]]
+ };
+ const defs=new Map();
+ for(const [cls,[color,paths]] of Object.entries(seals)){
+  SK[cls].forEach(([id],i)=>{
+   const strokes=paths.slice();
+   for(let j=0;j<4;j++)if((i+1)&(1<<j)){
+    const x=j&1?4:-4,y=j&2?2:-2;
+    strokes.push([x,y,x*1.25,y*1.5]);
+   }
+   defs.set(id,{color,strokes,self:SKD[id]?.[0]==='self'||['eagl','dodg','rage'].includes(id)});
+  });
+ }
+ function carve(g,x,y,size,def,progress,opacity){
+  if(opacity<=0)return;
+  const u=size/8;
+  g.save();g.translate(Math.round(x),Math.round(y));g.scale(u,u);
+  g.beginPath();
+  for(let i=0;i<def.strokes.length;i++){
+   const p=def.strokes[i],step=Math.min(1,progress*def.strokes.length-i)*(p.length/2-1);
+   if(step<=0)break;
+   g.moveTo(p[0],p[1]);
+   for(let j=0;j<step;j++){
+    const k=j*2,t=Math.min(1,step-j);
+    g.lineTo(p[k]+(p[k+2]-p[k])*t,p[k+1]+(p[k+3]-p[k+1])*t);
+   }
+  }
+  g.lineJoin='bevel';g.lineCap='square';
+  g.globalAlpha=.94*opacity;g.strokeStyle='#211735';g.lineWidth=1.65;g.stroke();
+  g.globalAlpha=opacity;g.strokeStyle=def.color;g.lineWidth=1.15;g.stroke();
+  g.strokeStyle='#fff8da';g.lineWidth=.52;g.stroke();g.restore();
+ }
+ function rune(g,t,a,e,q){
+  const ms=t*q.d,wind=Math.min(1,ms/q.delay),after=Math.max(0,(ms-q.delay)/390);
+  const target=q.def.self?a:e,dir=target.x<a.x?-1:1;
+  const size=Math.max(44,Math.min(98,a.h*.59));
+  const r=Math.max(0,(wind-.72)/.28),v=r*r*(3-2*r);
+  const x0=a.x+dir*Math.max(size*.84,a.h*.68),y0=a.y-a.h*.24;
+  const x=x0+(target.x-x0)*v,y=y0+(target.y-target.h*(q.def.self?-.22:.24)-y0)*v-Math.sin(v*Math.PI)*size*.48;
+  const opacity=Math.min(1,(1-after)*1.4);
+  if(!q.def.self&&v>0&&v<1){
+   g.fillStyle=q.def.color;g.globalAlpha=.74;
+   for(let j=1;j<5;j++)g.fillRect(x+(x0-x)*j*.09,y+(y0-y)*j*.09,6-j,6-j);
+  }
+  carve(g,x,y,size*(.84+.16*wind+.28*after),q.def,Math.min(1,wind*1.7),opacity);
+  if(after>0){
+   g.fillStyle=q.def.color;g.globalAlpha=opacity;
+   for(let j=0;j<8;j++){
+    const angle=j*Math.PI/4,d=size*(.48+.54*after);
+    g.fillRect(x+Math.cos(angle)*d-2,y+Math.sin(angle)*d-2,5,5);
+   }
+  }
+ }
+ const original=skillFx;
+ skillFx=function(id,n,delay,rank){
+  const result=original.apply(this,arguments),def=defs.get(id);
+  if(def&&delay>0)CAM.fx.push({t:n,d:delay+390,delay,def,runeHD:true,f:rune,fix:!def.self&&CAM.E?{...CAM.E}:null});
+  return result;
+ };
+ // Render once per pose, never read back the canvas during combat.
+ const ids=['slime','ech_doc','cua_do','nam_quy','doi_ma','thuy_quy'];
+ const boxes=[[28,24,406,427],[509,31,457,420],[1016,95,500,359],[16,518,418,452],[442,551,528,411],[985,506,539,475]];
+ const poses=new Map(),sheet=im('rune_pets.png'),stock=monAnim;
+ function build(){
+  if(poses.size||sheet.naturalWidth!==1536||sheet.naturalHeight!==1024)return;
+  boxes.forEach(([x,y,w,h],i)=>{
+   const frames=[];
+   for(let j=0;j<8;j++){
+    const c=document.createElement('canvas'),W=c.width=Math.round(144*w/h),H=c.height=144;
+    const g=c.getContext('2d'),k=[0,.014,.027,.014,0,.12,-.04,.055][j];
+    g.imageSmoothingQuality='high';
+    const dw=W*(.92+.5*k),dh=H*(.95-k);
+    g.drawImage(sheet,x,y,w,h,(W-dw)/2,H-dh,dw,dh);
+    Object.assign(c,{naturalWidth:W,naturalHeight:H,complete:true,src:'rune-pet-'+i+'-'+j+'-'});
+    frames.push(c);
+   }
+   poses.set(ids[i],frames);
+  });
+ }
+ if(okI(sheet))build();else sheet.addEventListener('load',build,{once:true});
+ monAnim=function(f,phase,at){
+  const frames=poses.get(f);
+  if(!frames)return stock.apply(this,arguments);
+  const now=performance.now(),t=now-(at??-1e9);
+  if(t>=0&&t<470)return frames[t<135?5:t<295?6:7];
+  return frames[Math.abs(Math.floor(now/(f==='doi_ma'?98:184)+(phase||0)*5))%4];
+ };
+ const attack=monAtk;
+ monAtk=function(m,mi,mt,now,G){
+  const start=CAM.fx.length,ret=attack.apply(this,arguments);
+  const name=mt&&G?.ts?G.ts[mi]?.[0]:m.name.replace('Tinh Anh ','');
+  const f=MIMG[name];
+  if(poses.has(f)){
+   const mouth={ech_doc:[.12,-.15],doi_ma:[.12,-.08],thuy_quy:[.19,-.17]}[f];
+   for(let i=start;mouth&&i<CAM.fx.length;i++){
+    const q=CAM.fx[i],p=q.fix;
+    if(p&&q.f===FX.mon&&q.mi===(mt?mi:null))p.tip=[p.h*mouth[0],p.h*mouth[1]];
+   }
+  }
+  return ret;
+ };
+})();

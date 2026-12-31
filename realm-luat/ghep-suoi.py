@@ -251,5 +251,7 @@ U("Lv.${ADVLV[r]} lên ${rankN","Lv.${ADVLV[r]} ${UI=='en'?'to':'lên'} ${rankN"
 for a,b in((r"V\.px=18;V\.py=20","V.px=52;V.py=25"),(r"let V=\{px:18,py:20","let V={px:52,py:25")):
     t,n=re.subn(a,b,t);assert n,a
 U("if(c=='G'){vStop();V.py=ny+1;","if(c=='G'){vStop();V.px=nx-dx;V.py=ny-dy;")
+U("CAM.fx.forEach(q=>{const t=(now-q.t)/q.d;","CAM.fx.forEach(q=>{if(q.runeHD)return;const t=(now-q.t)/q.d;")
+U("if(E)CAM.lastE=E;","if(E)CAM.lastE=E;\n if(A)for(const q of CAM.fx){if(!q.runeHD||now<q.t)continue;g.save();try{g.globalAlpha=1;g.globalCompositeOperation='source-over';q.f(g,(now-q.t)/q.d,A,q.fix||E||CAM.lastE||A,q)}finally{g.restore()}}")
 TEN='ban-chinh.html' if CHINH else 'ban-suoi.html'
 open(TEN,'w',encoding='utf-8',newline='\n').write(t);print(TEN,len(t))

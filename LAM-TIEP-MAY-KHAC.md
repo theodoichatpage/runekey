@@ -113,9 +113,10 @@ Sửa trong `realm-luat/ghep-suoi.py`, tìm "tầm đánh rộng hơn".
 Quy tắc cho mọi bên:
 1. `git fetch`, tách nhánh từ `origin/handoff/bo-suoi-4huong-3112`. Không đẩy vào `main`, không ép đẩy, không sửa vùng của bên khác.
 2. Từng vùng một: đo hình `choi/atlas-dawn/NN.jpg` thành khuôn (đường, cầu, nước, công trình), lưu `realm-luat/khuon-ve/NN.json`, rồi dựng theo cách của vùng 06. Lối đi bám đúng hình, công trình nổi bật đủ, đúng chỗ, đúng cỡ, không bị cây che.
+   **Bắt buộc vẽ ảnh trước, dựng sau.** Không tự nghĩ cảnh trực tiếp trong mã. Hình `NN.jpg` là chuẩn bố cục. Với mỗi công trình nổi bật, vẽ thêm một ảnh pixel ở đúng góc máy quay của game (sau lưng nhân vật), lấy hình dáng và màu từ `NN.jpg`; lưu `realm-luat/khuon-ve/NN-<ten>.png`. Dựng theo ảnh đó, chụp trong game cùng góc, đặt cạnh ảnh vẽ, còn lệch thì sửa tiếp. Nếu công cụ không vẽ được ảnh thì cắt phóng to phần công trình trong `NN.jpg` làm chuẩn và ghi rõ.
 3. Để tránh xung đột: mã mới của vùng đặt trong tệp riêng `realm-luat/vung-ve/NN.js`; ở tệp chung chỉ thêm dòng gọi. Không commit tệp dựng ra (`canh-suoi.js`, `ban-suoi.html`, `nhan-vat.js`, `che-khuat-suoi.js`, `choi/`), Claude dựng lại khi ghép.
 4. Đạt khi: `node check-expedition.cjs` qua, mở vùng không lỗi, từ điểm vào đi được tới boss, không vật nào che nhân vật, tối thiểu 30 FPS khi đi.
-5. Mỗi vùng xong thì commit và đẩy ngay, kèm `realm-luat/nghiem-thu/NN-loi-di.jpg` (ô đi được thật đè lên hình) và `NN-trong-game.jpg`.
+5. Mỗi vùng xong thì commit và đẩy ngay, kèm `realm-luat/nghiem-thu/NN-loi-di.jpg` (ô đi được thật đè lên hình) và `NN-so-sanh.jpg` (ảnh vẽ bên trái, chụp trong game bên phải, cho từng công trình).
 6. Giữ luật chơi, sát thương, bản lưu, góc máy quay; chỉ pixel art; font XFVN Bynex.
 
 - Nút "Bản đồ" trong `thu-vung.html` chỉ hiện hình vẽ, không chứng minh địa hình đã đúng. Muốn nghiệm thu thì vẽ lối đi thật đè lên hình.
