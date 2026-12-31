@@ -60,3 +60,5 @@ Tham khảo nhịp và độ mạnh của các video chủ dự án gửi (`C:\U
 - Lô 4 tại e38c328106db03c61020cd610d36749befe64eba. Lô 5 có 12 mẫu PNG, 8 tư thế dựng từ mẫu mỗi loài. Chờ ảnh thử và kiểm tra FPS. Còn hiệu ứng chuyên biệt, chiêu lớp và kiểm tra tích hợp.
 
 - Lô 5 tại 2e3db9b914ead4a97e6d4b9180236b87e2f52e66. Đã bổ sung nét chiêu, mắt dõi theo, báo chiêu 18 vùng, 60 hình lớp và star7 có sẵn. Giữ các sao của Cuồng chiến, thêm đồ họa 3/5/7 điểm cho judg/hamr/arch. Thử mô phỏng bộ chọn 544 tư thế, 61 hiệu ứng, 18 báo chiêu, 138 khung chữ đạt. Chưa đo chênh lệch FPS với bản hiệu ứng, chưa duyệt toàn bộ ảnh thật. Dùng ?quaiart=0 để đo đối chứng.
+
+- Bản 8a9f6f6 bổ sung hiệu ứng, c62902e sửa khớp cánh và vũ khí. Đã kiểm tra ảnh năm lô ở RK31QA/QuaiMoi, đủ bảng, cảnh game và ảnh đánh. Claude đã ghép 68 mẫu trên nhánh chung tại 2037f83. Nét hình học của chiêu còn mảnh nên thêm tranh pixel trong suốt cho cả năm lớp và đòn vùng. Chạy `node realm-luat/quai-chieu/qa.cjs` để kiểm tra đường gọi. Claude kiểm tra hình ảnh và FPS bản có tranh khi ghép.

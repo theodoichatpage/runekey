@@ -45,6 +45,10 @@ def install_art():
  [
   "if(e.t=='mon'){const z=now-(e.en?",
   "if(img.eye&&A)RKArt.eye(g,img,w,h,(A.x-X)*(flip?-1:1),A.y-Y+h*.55);if(e.t=='mon'){const z=now-(e.en?"
+ ],
+ [
+  "if(!q.f)return;const g=FG;",
+  "if(!q.f)return;const g=q.rkFull?G0:FG;"
  ]
 ]:
         U(a,b)
