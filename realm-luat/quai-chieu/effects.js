@@ -87,6 +87,20 @@ function warning(g,t,a,e,q){
  const [c,n,m]=zones[q.zone],s=e.s,r=s*1.18;
  g.save();g.translate(e.x,e.y+e.h*.4);
  const v=Math.max(0,(t-.39)/.61),p=Math.sin(v*Math.PI);
+ if(m==='lava'){
+  // The centre stays clear, even if the hero walks across an outer plume.
+  g.save();
+  g.beginPath();g.rect(-s*3,-s*3,s*6,s*6);
+  g.rect(a.x-e.x-a.h*.38,a.y-e.y-e.h*.4-a.h*.61,a.h*.76,a.h*1.03);
+  g.clip('evenodd');
+  ring(g,0,0,r,r*.32,fire,3);
+  ring(g,0,0,r*.94,r*.29,sun,2,-1.57,tau*Math.min(1,t/.39));
+  for(let side of [-1,1]){
+   paint(g,7,side*r*.84,-s*(.1+.36*p),s*(.44+.56*p),.48+.52*p,side*.09,.7+.52*p);
+   for(let i=0;i<4;i++)dot(g,side*r*(.72+i*.12),-s*((t*2+i*.3)%1)*.83,2,i%2?sun:fire);
+  }
+  g.restore();g.restore();return;
+ }
  if(v>0)paint(g,[2,16,17,6,5,8,17,16,13,16,6,11,8,9,7,11,3,9][q.zone],0,-s*.46,s*(1.62+.8*p),p*.85);
  g.globalAlpha=v?1-v*v:.75;
  ring(g,0,0,r,r*.35,c,3);ring(g,0,0,r*.9,r*.315,white,2,-1.57,tau*Math.min(1,t/.39));
@@ -168,6 +182,7 @@ function flare(g,m,t,s,x,y){
  default:paint(g,i,0,0,b,life*.88,i===9||i===8?spin*.65:0);
  }
 }
+const soft=new Set(['lotus','earth','flames','eruption','frost','column','cyclone','funnel']);
 const stars={triad:3,pentad:5,heptad:7,three:3,five:5,seven:7};
 function draw(g,t,a,e,q){
  if(q.self)e=a;
@@ -176,7 +191,7 @@ function draw(g,t,a,e,q){
  const x=(a.x-e.x)*d,y=a.y-e.y;
  g.save();g.translate(e.x,e.y);g.scale(d,1);g.globalAlpha=Math.min(1,6*t,4*(1-t));
  flare(g,m,t,s,x,y);
- if(okI(art))g.globalAlpha*=.59;
+ if(okI(art))g.globalAlpha*=soft.has(m)?.22:.59;
  const ray=(v,len,w,col,ox=0,oy=0)=>path(g,col,w,ox,oy,ox+Math.cos(v)*len,oy+Math.sin(v)*len);
  const arrow=(z,h,b,col,l=s*.62)=>{
   g.save();g.translate(z,h);g.rotate(b);path(g,col,4,-l,0,0,0);path(g,white,1.5,-l,0,0,0);shard(g,0,0,s*.21,col,1.57,.55);path(g,col,2,-l,-5,-l+9,0,-l,5);g.restore();
