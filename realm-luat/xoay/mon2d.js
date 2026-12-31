@@ -30,13 +30,16 @@ window.MON=(()=>{const J=/*TOADO*/{},CAP=['01','06','16','28','45','60'],O=['wea
   for(let i=0;i<d.length;i+=4){if(d[i+3]<=62){d[i+3]=0;continue}d[i+3]=255;const v=(d[i]>>2)<<12|(d[i+1]>>2)<<6|d[i+2]>>2;let b=nho.get(v);if(b==null){let m=1e9;for(let p=0;p<P.length;p+=3){const e=d[i]-P[p],f=d[i+1]-P[p+1],l=d[i+2]-P[p+2],t=e*e*.9+f*f*1.6+l*l*.7;if(t<m){m=t;b=p}}nho.set(v,b)}d[i]=P[b];d[i+1]=P[b+1];d[i+2]=P[b+2]}
   o=document.createElement('canvas');o.width=w;o.height=h;o.getContext('2d').putImageData(D,0,0);if(HT.size>700)HT.delete(HT.keys().next().value);HT.set(k,o);return o}
  // ---- hướng và bước chân
- let lx,ly,lt=0,vx=0,vy=0,pha=0,huong='d',ko0=0,di=0,tdi=-9e9;const PHEP={mage:1,sage:1,archer:1};
+ let lx,ly,lt=0,vx=0,vy=0,pha=0,huong='d',ko0=0,di=0,tdi=-9e9,ox=0,oy=0,vet='',tv=0;const PHEP={mage:1,sage:1,archer:1};
  function theo(now){if(lx==null){lx=CAM.hx;ly=CAM.hy}if(now==lt)return;const dt=Math.max(1,now-lt),dx=CAM.hx-lx,dy=CAM.hy-ly,d=Math.hypot(dx,dy);lx=CAM.hx;ly=CAM.hy;lt=now;
-  if(d>1.6||dt>400){vx=vy=0;di=0;return}// đổi bản đồ hoặc nhảy chỗ: không tính là bước
+  if(d>1.6||dt>400){vx=vy=0;di=0;vet='';ox=Math.floor(lx);oy=Math.floor(ly);return}// đổi bản đồ hoặc nhảy chỗ: không tính là bước
   const k=1-Math.exp(-dt/70);vx+=(dx/dt*1000-vx)*k;vy+=(dy/dt*1000-vy)*k;const v=Math.hypot(vx,vy);
   if(d>1e-4){pha+=d;tdi=now}di=now-tdi<70&&v>.25;if(!di&&now-tdi>160)pha=0;
+  {const X=Math.floor(lx),Y=Math.floor(ly);if(now-tv>1100)vet='';if(X!=ox){vet+='n';tv=now}if(Y!=oy){vet+='d';tv=now}ox=X;oy=Y;vet=vet.slice(-3)}
+  // đi bậc thang (ngang, dọc xen kẽ) là đi chéo: giữ nguyên hướng nghiêng, không quay qua quay lại
+  const cheo=/dn$|dnd$/.test(vet);
   if(di){const ax=Math.abs(vx),ay=Math.abs(vy),ng=huong=='l'||huong=='r';// đi chéo: nhìn nghiêng theo chiều ngang; chỉ quay mặt/lưng khi đi dọc rõ rệt
-   if(ax>=ay*(ng?.42:.62))huong=vx<0?'l':'r';else huong=vy<0?'u':'d'}}
+   if(ax>=ay*(ng?.42:.62))huong=vx<0?'l':'r';else if(!ng||!cheo)huong=vy<0?'u':'d'}}
  // một chu kỳ hai bước dài bằng đúng quãng bàn chân quét trên đất (đo theo chiều cao người)
  // một vòng = 224 điểm ảnh gốc, người cao 2*_h điểm; đo trong game: người cao 58,2 px khi một ô rộng 28,87 px
  const VONG=()=>225.8/J[S.cls]._h;

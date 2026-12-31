@@ -36,7 +36,7 @@ Chạy trong `realm-luat/`:
 - Đi 4 hướng, chân bước theo quãng đường, 6 món thay riêng từng món (`xoay/mon2d.js` → `nhan-vat.js`, hình ở `xoay-mon/`). Nút **Thay đồ** bên trái màn hình bản thử: chỉ đổi hình, không đổi chỉ số. Đặt `window.MONTAT=1` để so với cách vẽ cũ.
 
 ## Còn dở
-- Pháp sư đi trái: chưa có bảng `mage-trai.png.b64`, đang lật hình bên phải. Khi có: thêm vùng cắt `('mage','trai')` vào `V` trong `mon27.py` rồi chạy `TAM=r python -X utf8 mon27.py ../xoay-mon mage`.
+- Pháp sư đi trái đã có bảng riêng `mage-trai` (đủ 6 bậc); cả 5 lớp đủ 4 hướng.
 - Lưới đo FPS ngoài Bờ Suối chưa làm hết.
 - Lưng Paladin phải lật ngang từng ô (mã đã làm) để kiếm ở bên phải, khiên bên trái.
 - Các vùng ngoài Bờ Suối mới đo FPS vùng 7 (Rừng): 50,5 → 52,8 FPS trên Vega 8, 1280x720.
