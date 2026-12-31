@@ -8,7 +8,7 @@ function taoCanhD(atlas,images){
    for(const [name,u,v,w,depth=.18,lift=0] of d.chart.khoi){
     const x=u*90/d.chart.size[0],z=v*50/d.chart.size[1]
     const g=new T.Group()
-    g.position.set(x,height(x,z)-w*.065+lift,z)
+    g.position.set(x,height(x,z)+lift,z)
     scene.add(g)
     props.push({g,x,z,w,depth})
     const key=name+':'+depth
@@ -21,6 +21,7 @@ function taoCanhD(atlas,images){
         const peak=name==='dau'||name==='su-tu'
         return [(peak?.07:0)*r-.04*b,t*(.46+.54*(1-b))]
        })
+       model.computeBoundingBox()
        resolve(model)
       }
       image.src=src[name]
@@ -29,6 +30,7 @@ function taoCanhD(atlas,images){
     cache.get(key).then(model=>{
      const item=model.clone()
      item.scale.setScalar(w/9)
+     item.position.y=-model.boundingBox.min.y*w/9-w*.025
      item.castShadow=w>6
      g.add(item)
     })
