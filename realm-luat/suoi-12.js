@@ -41,6 +41,9 @@ const BS=(()=>{const q=new URLSearchParams(location.search),v=q.get('buoc'),n=v=
    // sương mỏng phía núi
    if(n>=10){const c=document.createElement('canvas');c.width=256;c.height=48;const g=c.getContext('2d');for(let y=0;y<48;y+=2)for(let x=0;x<256;x+=2){const u=x/256*6.283,d=y/48,w=.5+.24*Math.sin(u*2+d*3)+.16*Math.sin(u*5-d*5)+.1*Math.sin(u*11+d*2),a=Math.max(0,w*Math.sin(Math.PI*Math.min(1,d*1.02))**1.3);g.fillStyle='rgba(238,248,246,'+(Math.round(a*9)/9).toFixed(2)+')';g.fillRect(x,y,2,2)}
     for(const[z,y,h,a]of[[-9,1.5,3.4,.36],[-16,2.8,5.4,.42],[-25,4.6,8,.4]]){const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.repeat.set(3,1);t.magFilter=T.NearestFilter;const m=new T.Mesh(new T.PlaneGeometry(190,h),new T.MeshBasicMaterial({map:t,transparent:true,opacity:a,depthWrite:false,fog:false}));m.position.set(44,y,z);scene.add(m);suong.push([t,.0022+.0012*suong.length])}}
-   nuoc=n>=4&&!!window.SUOI;if(nuoc){SUOI.init({T,scene,camera:o.camera,renderer:o.renderer,height,waterAt,tam,D:o.D});scene.getObjectByName('BoSuoiFlow').renderOrder=2}},
+   nuoc=n>=4&&!!window.SUOI;if(nuoc){SUOI.init({T,scene,camera:o.camera,renderer:o.renderer,height,waterAt,tam,D:o.D});const f=scene.getObjectByName('BoSuoiFlow');f.renderOrder=2;
+    // gợn và giọt của Codex mảnh hơn một điểm ảnh ở cỡ cảnh này: làm dày cho hợp hạt pixel, giữ nguyên nhịp và luật
+    f.material.fragmentShader=f.material.fragmentShader.replace('smoothstep(.015,.069,abs(s-a*.95))','smoothstep(.045,.10,abs(s-.16-a*.95))').replace('*(1.-a/.78);','*1.25*(1.-a/.78);');
+    for(const o of scene.children)if(o.isPoints){o.material.size=.085;o.material.opacity=1;o.renderOrder=4}}},
   update(t,o){if(may)may.offset.x=t*.0011;for(const[x,v]of suong)x.offset.x=t*v;if(nuoc)SUOI.update(t,{buoc:n,...o})},
   dispose(){if(nuoc)SUOI.dispose();S=null;may=null;suong=[];nuoc=false}}})();

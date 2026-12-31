@@ -3181,8 +3181,8 @@ const X2D=window.X2D=(()=>{const J={"paladin": {"truoc": [0, 0, 96, 126, 58.0, 1
   c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(D,0,0);if(H.size>700)H.delete(H.keys().next().value);H.set(k,c);return c}
  // vẽ vào khung cùng cỡ với hình cũ để bóng đổ và phần che khuất dùng lại được
  function ve(img,now){if(c.width!=img.width||c.height!=img.height){c.width=img.width;c.height=img.height;x=c.getContext('2d')}
-  const [t,up]=dang(now),Q=J[K2],[sx,sy,w,h,ax,ay,...vk]=Q[t]||Q.truoc||Q.dung0,z=X2D.cao/130*(130/(Q._h||130)),by=c.height-8;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);
-  X2D.ten=t;return{t,sx,sy,w,h,ax,ay,z,by,up,vk,A:A[K2]}}
+  let [t,up]=dang(now);const Q=J[K2],gi=window.GIO&&GIO(K2,t,now,view=='battle'&&B&&B.m?CAM.flip:huong=='l');if(gi)t=gi.t;const [sx,sy,w,h,ax,ay,...vk]=gi?gi.q:Q[t]||Q.truoc||Q.dung0,z=X2D.cao/130*(130/(Q._h||130)),by=c.height-8;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);
+  X2D.ten=t;return{t,sx,sy,w,h,ax,ay,z,by,up,vk,A:gi?gi.A:A[K2]}}
  // cánh vẽ sẵn của bộ 2027 là lớp riêng: neo vào lưng, vỗ nhẹ, trong trận thu gọn, tủ đồ mở đủ
  const canhQ=(q,now,gap)=>{const C=J[K2].canh;if(!C||q.vk.length<6)return null;const nh=now-(CAM.cast||-9e9)<700||now-(CAM.sw||-9e9)<260,v=Math.sin(now/(nh?95:430))*(nh?.16:.07);return{t:'canh',A:A[K2],sx:C[0],sy:C[1],w:C[2],h:C[3],ax:C[4],ay:C[5],lx:C[6],ly:C[7],k:gap,fx:Math.round((1+v)*25)/25,X:q.vk[4]-q.ax,Y:q.vk[5]-q.ay}};
  const gapCanh=()=>view=='battle'?.62:.82;

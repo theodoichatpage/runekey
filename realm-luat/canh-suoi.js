@@ -250,7 +250,7 @@ function verge(){
 }
 
 function ink(){return 0x211928}
- if(Z2){finishProp();merge();x=BS.tam(20.5);z=20.5;y=height(x,z);BS.cau({B,C,O});merge();BS.ven({B,C,O,dat(a,b){x=a;z=b;y=height(a,b)}});merge()}
+ if(Z2){finishProp();merge();const item0={cau:1};x=BS.tam(20.5);z=20.5;y=height(x,z);const n0=scene.children.length;BS.cau({B,C,O});merge();for(const m of scene.children.slice(n0))m.userData.foreground93=item0;BS.ven({B,C,O,dat(a,b){x=a;z=b;y=height(a,b)}});merge()}
  if(Z===9){
   x=14+1.05*Math.sin(20.5*.33);z=20.5;y=height(x,z);
   for(let i=-7;i<=7;i++)B(i%2?board:oak,i*.41,.127,0,.387,.18,2.92);
@@ -1003,7 +1003,7 @@ function paint(g,W,H,sc,now,dt){
  if(N>=3)air(g,W,H,now);sc.plantLayer=[];RK.frame={three:true,id:0,ox:0,oy:0,unit:H/20,W,H};
  const p=new T.Vector3(),factor=H/(2*Math.tan(24*pi/180));
  return (x,z)=>{
-  const y=height(x,z);
+  const y=height(x,z)+(Z2&&Math.abs(z-20.5)<1.45?.2*Math.max(0,Math.min(1,(3.05-Math.abs(x-BS.tam(20.5)))/.4)):0);
   p.set(x,y,z).applyMatrix4(camera.matrixWorldInverse);
   const depth=-p.z;
   p.applyMatrix4(camera.projectionMatrix);

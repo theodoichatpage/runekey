@@ -7,7 +7,7 @@ def R(a,b):
 # khung chung: Z2 là Bờ Suối, N là bước
 R("function CANH_F(D,Z,RKRoutes,TowerMesh){","function CANH_F(D,Z,RKRoutes,TowerMesh){const Z2=Z===2,N=Z2?BS.n:99;if(Z2)D={...D,objects:D.objects.map(o=>o.type==='lamp'&&o.x>18?{...o,x:22,z:17}:o)};")
 R("  if(t==='tree')continue;detail(t,h,v);","  if(t==='tree'||Z2&&(t==='reed'||N<1))continue;detail(t,h,v);")
-i=s.index(" if(Z===2||Z===9){\n");R(" if(Z===2||Z===9){\n"," if(Z2){finishProp();merge();x=BS.tam(20.5);z=20.5;y=height(x,z);BS.cau({B,C,O});merge();BS.ven({B,C,O,dat(a,b){x=a;z=b;y=height(a,b)}});merge()}\n if(Z===9){\n")
+i=s.index(" if(Z===2||Z===9){\n");R(" if(Z===2||Z===9){\n"," if(Z2){finishProp();merge();const item0={cau:1};x=BS.tam(20.5);z=20.5;y=height(x,z);const n0=scene.children.length;BS.cau({B,C,O});merge();for(const m of scene.children.slice(n0))m.userData.foreground93=item0;BS.ven({B,C,O,dat(a,b){x=a;z=b;y=height(a,b)}});merge()}\n if(Z===9){\n")
 R("function border(id,water){","function border(id,water){if(Z2&&N<1)return;")
 R("id===7?0x254447:0x385329;","id===7?0x254447:Z2?0x5b7f3a:0x385329;")
 # đất: bước 0-1 mảng màu, bước 2 có vật liệu; từ bước 4 hạ đáy suối và lót cuội
@@ -39,6 +39,8 @@ R("transformed.y-=uv.y*b*.32;transformed.z+=uv.y*b*.14;}","${N<9?'':'transformed
 R("if(tr.visible)tr.rotation.z=.012*sin(clock.value*1.72+tr.position.x*.61+tr.position.z*.87);","if(tr.visible)tr.rotation.z=N<8?0:Z2?-.012-.016*(.6+.4*sin(tr.position.x*.35+tr.position.z*.21-clock.value*1.1)):.012*sin(clock.value*1.72+tr.position.x*.61+tr.position.z*.87);if(N<1)tr.visible=false;")
 R("tail.value.lerp(hero.value,1-exp(-dt*5.5));","tail.value.lerp(hero.value,1-exp(-dt*(Z2?1.9:5.5)));")
 R("  m.visible=dz<14&&dz>-31&&d<34&&view.intersectsObject(m);","  m.visible=N>=2&&dz<14&&dz>-31&&d<34&&view.intersectsObject(m);")
+# người và quái đứng đúng trên mặt ván cầu
+R("  const y=height(x,z);\n  p.set(x,y,z)","  const y=height(x,z)+(Z2&&Math.abs(z-20.5)<1.45?.2*Math.max(0,Math.min(1,(3.05-Math.abs(x-BS.tam(20.5)))/.4)):0);\n  p.set(x,y,z)")
 # cân màu: trước bước 12 chỉ làm tròn bậc màu
 R("vec3 dayColor=clamp((gl_FragColor.rgb-.39)*1.12+.39,0.,1.);","vec3 dayColor=${N<12?'gl_FragColor.rgb':Z2?'clamp((gl_FragColor.rgb-.42)*1.08+.43,0.,1.)':'clamp((gl_FragColor.rgb-.39)*1.12+.39,0.,1.)'};")
 R("dayColor=mix(vec3(luma),dayColor,1.12);","${N<12?'':Z2?'dayColor=mix(vec3(luma),dayColor,1.04)*mix(vec3(.96,1.,1.05),vec3(1.03,1.005,.95),smoothstep(.2,.75,luma));':'dayColor=mix(vec3(luma),dayColor,1.12);'}")
@@ -49,7 +51,11 @@ R("detach(){for(const tr of trees)","detach(){if(Z2)BS.dispose();for(const tr of
 open('canh-suoi.js','w',encoding='utf-8',newline='\n').write(c[:K]+s+c[L:])
 # trang chơi thử: vào thẳng Bờ Suối bằng nhân vật giả, không ghi bản lưu nào
 t=open('_xoay.html',encoding='utf-8').read()
-a='<script src="canh.js"></script>';assert t.count(a)==1;t=t.replace(a,'<script src="suoi.js"></script><script src="suoi-12.js"></script><script src="canh-suoi.js"></script>')
+import json,glob,os
+GJ={os.path.basename(f)[:-7]:json.load(open(f)) for f in glob.glob('xoay/*_g[0-9][0-9]2d.json')};assert len(GJ)==30
+# tà áo bay cùng chiều gió của cảnh: chỉ khi đứng hoặc thủ thế, đang ở Bờ Suối, từ bước 8
+GIO='''<script>window.GIO=(()=>{const J=%s,A={};return(K,t,now,trai)=>{if(BS.n<8||CANH.key!==2||view!='battle')return null;const d=/^(dung|thu)/.exec(t);if(!d)return null;const k=K.replace('_d','_g');if(!J[k])return null;let a=A[k];if(!a){a=A[k]=new Image();a.src='xoay/'+k+'2d.webp'}if(!a.complete||!a.naturalWidth)return null;const n=d[1]+(trai?'n':'p')+(now/(d[1]=='dung'?280:215)|0)%%4;return{t:n,q:J[k][n],A:a}}})()</script>'''%json.dumps(GJ,separators=(',',':'))
+a='<script src="canh.js"></script>';assert t.count(a)==1;t=t.replace(a,'<script src="suoi.js"></script><script src="suoi-12.js"></script><script src="canh-suoi.js"></script>'+GIO)
 V="""<script>(async()=>{const q=new URLSearchParams(location.search);if(q.get('tay')==='1')return;for(let i=0;i<150&&!(window.DICHVU&&window.T0);i++)await new Promise(r=>setTimeout(r,100));
 const c=ALLC.includes(q.get('lop'))?q.get('lop'):'paladin',l=Math.max(1,Math.min(60,+q.get('cap')||60));const nr=Math.random;let sd=+q.get('seed')||673;Math.random=()=>{sd=(Math.imul(sd,1664525)+1013904223)>>>0;return sd/4294967296};await T0(c,l,2);Math.random=nr;if(q.get('en')==='1')setUI('en');window.VAOXONG=true})()</script><script src="do-khung.js"></script>"""
 i=t.rindex('</body>') if '</body>' in t else len(t);t=t[:i]+V+t[i:]
