@@ -47,3 +47,5 @@ Tham khảo nhịp và độ mạnh của các video chủ dự án gửi (`C:\U
 **Bắt đầu ngay từ Lô 1 và mục "Sửa ngay".** Xong lô nào đẩy lô đó rồi làm tiếp lô sau, không chờ. Ghi mã commit và phần còn dở vào cuối tệp này.
 
 ## Nhật ký
+
+- Lô 1 có 12 mẫu PNG, 8 tư thế dựng từ mẫu mỗi loài. Chờ ảnh thử và kiểm tra FPS. Còn hiệu ứng chuyên biệt, chiêu lớp và kiểm tra tích hợp.
