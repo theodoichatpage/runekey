@@ -1,5 +1,5 @@
 """Bản thử Bờ Suối 12 bước: python ghep-suoi.py  (sau ghep-xoay.py) → canh-suoi.js, ban-suoi.html. Không đổi main92/canh.js."""
-import re
+import re,sys
 c=open('main92/canh.js',encoding='utf-8').read();K=c.index('function CANH_F(');L=c.index('function CANH_T(');s=c[K:L]
 def R(a,b):
     global s
@@ -102,9 +102,39 @@ R("(guard?'-pixel-clear93':'-pixel-day')","(guard?'-pixel-clear93':'-pixel-day')
 R("nursery[i%3===2&&i!==14?'oak':'tree_maple_2'].clone()","nursery.tree_maple_2.clone()");R("if(i%3===2&&i!==14)tr.scale.set(h*.56,h*.76,h*.56);\n  else if(","if(")
 MOI('3','(x,z)=>z>17.5&&z<44.5?Math.abs(x-creek(z))-1.1:9','mix(${MT.CA},')
 dau=c[:K];i=dau.index('\n')+1;dau=dau[:i]+'window.RKRelics?.paths(DayAtlas[11]);\n'+dau[i:] # nhánh đường của phe-tich.js, chỉ Núi Tuyết
+dau=dau.replace("window.RKRelics?.paths(DayAtlas[11]);","window.RKRelics?.paths(DayAtlas[11]);\nRKForest.build(DayAtlas[7]);\nRKExpedition.build(DayAtlas);",1)
+s0=s0.replace("return a*(sin(x*.34","return (Z===7?RKForest.rise(x,z):D.hills?RKExpedition.rise(D,x,z):0)+a*(sin(x*.34",1)
+s0=s0.replace("if(t==='tree'||Z2","if(Z===7)RKForest.draw(t,{B,C,O,K,fire,scene,T,motions,x,y,z,height});\n  if(t==='tree'||Z2",1)
+s0=s0.replace('if(!M.g[z][x])return false;', 'if(Z===7||D.expanded)return !!M.g[z][x];\n if(!M.g[z][x])return false;',1)
+s0=s0.replace("for(const mesh of foreground93){","for(const mesh of foreground93){\n   if(mesh.userData.foreground93.type==='span')continue;",1)
+s0=s0.replace(" border(Z,waterAt);"," if(D.expanded)RKExpedition.bridges(D,waterAt,height,put,slab,merge);\n border(Z,waterAt);",1)
+s0=s0.replace(" border(Z,waterAt);"," RKExpedition.skyline(Z,{put,slab,log,stone,loop,T});merge();\n border(Z,waterAt);",1)
+s=s.replace(" merge();\n for(let j=0;j<640;j++){"," RKExpedition.skyline(3,{put,slab,log,stone,loop,T});\n merge();\n for(let j=0;j<640;j++){",1)
+dau=dau.replace("return RKRoutes[0]})(),CANH_D3","RKRoutes[0].paths.push([1.23,30,32,25,36,19,41,10,39,6,33,6,26],[1.24,46,43,55,43,66,40,74,37,78,30]);\nreturn RKRoutes[0]})(),CANH_D3",1)
+s0=s0.replace("function waterAt(x,z){let m=500;","function waterAt(x,z){if(D.coast)return D.coast.at(x,z);let m=500;",1)
+s0=s0.replace("const waterGL=D.water.map","const coast=D.coast&&new T.DataTexture(D.coast.data,D.coast.width,D.coast.height,T.RedFormat);\nif(coast){coast.minFilter=coast.magFilter=T.LinearFilter;coast.needsUpdate=true}\nconst waterGL=coast?'((texture2D(rkShore,clamp(field.xz/vec2(90.,50.),0.,1.)).r*255.-128.)/32.)':D.water.map",1)
+s0=s0.replace("Object.assign(s.uniforms,{rtime:clock,rhero:hero,stepOrigin:step});","Object.assign(s.uniforms,{rtime:clock,rhero:hero,stepOrigin:step});if(coast){s.uniforms.rkShore={value:coast};s.fragmentShader='uniform sampler2D rkShore;\\n'+s.fragmentShader}",1)
+s0=s0.replace("detach(){MT.dispose();if(Z2)","detach(){coast?.dispose();MT.dispose();if(Z2)",1)
+s0=s0.replace("water+=.008*wave","${Z===6?'water=mix(vec3(.006,.095,.22),vec3(.035,.54,.55),smoothstep(-2.7,.95,edge));water+=vec3(.38,.35,.3)*smoothstep(.86,1.07,edge);':''} water+=.008*wave",1)
+s0=s0.replace("return (Z===7?RKForest.rise","return (Z===6?coralRise(x,z):0)+(Z===7?RKForest.rise",1)
+s0=s0.replace("pos[i+1]=height(pos[i],pos[i+2]);if(Z2","pos[i+1]=height(pos[i],pos[i+2])-(Z===6?coralRise(pos[i],pos[i+2]):0);if(Z2",1)
+s0=s0.replace(" if(D.expanded)RKExpedition.bridges"," if(Z===6)coralCoast({put,T,stone,slab,log,merge,height,scene,motions});\n if(D.expanded)RKExpedition.bridges",1)
+s0=s0.replace("if(Z===7)RKForest.draw","if(Z===-1)DawnQuay.prop(t,{B,C,O,P,K,x,y,z,T,scene,motions,loop});\n  if(Z===7)RKForest.draw",1)
+s0=s0.replace("return (Z===6?coralRise","return (Z===-1?DawnQuay.rise(x,z):0)+(Z===6?coralRise",1)
+s0=s0.replace("if(D.coast)return","if(Z===-1)return Math.abs(x-DawnQuay.canal(z))-2.6;if(D.coast)return",1)
+s0=s0.replace("const waterGL=coast?","const waterGL=Z===-1?'abs(field.x-30.+.24*field.z-2.7*sin(.29*field.z))-2.6':coast?",1)
+s0=s0.replace("-(Z===6?coralRise(pos[i],pos[i+2]):0);if(Z2","-(Z===6?coralRise(pos[i],pos[i+2]):Z===-1&&pos[i+2]>10?DawnQuay.rise(pos[i],pos[i+2]):0);if(Z2",1)
+s0=s0.replace(" if(Z===6)coralCoast"," if(Z===-1)DawnQuay.draw({put,slab,log,stone,height,merge});\n if(Z===6)coralCoast",1)
+s0=s0.replace("   if(mesh.userData.foreground93.type==='span')continue;","   if(mesh.userData.foreground93.type==='span')continue;\n   if(mesh.userData.foreground93.type==='cave'){\n    const alpha=T.MathUtils.smoothstep(hz,30,33.3);\n    mesh.visible=alpha>0;mesh.material.opacity=alpha;mesh.material.transparent=alpha<1;mesh.material.depthWrite=alpha===1;continue\n   }",1)
+s0=s0.replace("o.type==='tree'&&!(Z===-1","(o.type==='tree'||o.type==='bloom')&&!(Z===-1",1)
+s0=s0.replace("const colorsOfFall=[0,.43,.93]","const colorsOfFall=[0,.43,.93,2]",1)
+s0=s0.replace("     `).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>","     ${v===2?'diffuseColor.rgb=mix(vec3(.43,.028,.125),vec3(1.55,.72,.88),clamp(diffuseColor.r*2.4,0.,1.));':''}\n     `).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>",1)
+s0=s0.replace("leaf.material=colorsOfFall[[0,1,0,2,1][i%5]];","const blossom=Z===-1&&D.objects.some(o=>o.type==='bloom'&&o.x===tr.position.x&&o.z===tr.position.z);\n    leaf.material=colorsOfFall[blossom?3:[0,1,0,2,1][i%5]];",1)
+s0=s0.replace("singleProp?0:Z===7?","singleProp?0:(Z===7||Z===6)?",1)
+s0=s0.replace("   if(mesh.userData.foreground93.type==='span')continue;","   if(Z===6&&['palm','coral'].includes(mesh.userData.foreground93.type)){\n    const o=mesh.userData.foreground93;\n    const distance=Math.hypot(o.x-hx,o.z-hz);\n    mesh.visible=distance<(o.type==='palm'?40:27)&&o.z<hz+9;\n    mesh.castShadow=distance<17;\n    if(!mesh.visible)continue\n   }\n   if(mesh.userData.foreground93.type==='span')continue;",1)
 open('canh-suoi.js','w',encoding='utf-8',newline='\n').write(dau+s0+s);s=s0
 # trang chơi thử: vào thẳng Bờ Suối bằng nhân vật giả, không ghi bản lưu nào
-t=open('_xoay.html',encoding='utf-8').read()
+t=open('ban-xoay.html' if '--chinh' in sys.argv else '_xoay.html',encoding='utf-8').read()
 import json,glob,os
 GJ={os.path.basename(f)[:-7]:json.load(open(f)) for f in glob.glob('xoay/*_g[0-9][0-9]2d.json')};assert len(GJ)==30
 # tà áo bay cùng chiều gió của cảnh: chỉ khi đứng hoặc thủ thế, đang ở Bờ Suối, từ bước 8
@@ -119,8 +149,10 @@ Q("h:(MSM.has(tt(c)[0])?.7:1.12)+(c%4)*.03,","h:COQ(tt(c)[0])*(.95+(c%4)*.03),")
 Q("h:q.boss?2.9:(MSM.has(q.t[0])?.8:1.3)*(en&&B.m.el?1.25:1),","h:q.boss?3.6:COQ(q.t[0])*(en&&B.m.el?1.15:1),")
 Q("(wide&&e.t=='mon'&&!e.en?(e.q.boss?.8:.79):1)","1")
 a='<script src="canh.js"></script>';assert t.count(a)==1;t=t.replace(a,'<script src="suoi.js"></script><script src="nui-suoi.js"></script><script src="suoi-12.js"></script><script src="vung-xa.js"></script><script src="moi-truong.js"></script><script src="phe-tich.js"></script><script src="vat-v4.js"></script><script src="vat-moi.js"></script><script src="canh-suoi.js"></script>'+GIO)
+CHINH="--chinh" in sys.argv # --chinh: bản game chính, không có công cụ thử, dùng bản lưu thật
 V="""<script>(async()=>{const q=new URLSearchParams(location.search);if(q.get('tay')==='1')return;for(let i=0;i<150&&!(window.DICHVU&&window.T0);i++)await new Promise(r=>setTimeout(r,100));
-const c=ALLC.includes(q.get('lop'))?q.get('lop'):'paladin',l=Math.max(1,Math.min(60,+q.get('cap')||60));const nr=Math.random;let sd=+q.get('seed')||673;Math.random=()=>{sd=(Math.imul(sd,1664525)+1013904223)>>>0;return sd/4294967296};{const im=RK.image;RK.image=function(){const a=im.apply(this,arguments);if(CANH.key===11&&TUYET.on&&window.RKRelics)a.addEventListener('load',()=>{const c=document.createElement('canvas'),W=c.width=a.naturalWidth,H=c.height=a.naturalHeight,b=c.getContext('2d');b.drawImage(a,0,0);b.scale(W/90,H/50);b.lineCap=b.lineJoin='round';b.strokeStyle='#dfe9f6a0';b.lineWidth=.9;for(const[r,...p]of CANH.D.paths.slice(8)){b.beginPath();for(let i=0;i<p.length;i+=2)b.lineTo(p[i]+.5,p[i+1]+.5);b.stroke()}a.src=c.toDataURL()},{once:true});return a}}const vg=+(q.get('vung')??2);await T0(c,l,vg>=0&&vg<=17?vg:2);Math.random=nr;if(q.get('en')==='1')setUI('en');window.VAOXONG=true})()</script><script src="do-khung.js"></script><script src="hud-moi.js"></script><script src="font-game.js"></script><script src="qa.js"></script>"""
+const c=ALLC.includes(q.get('lop'))?q.get('lop'):'paladin',l=Math.max(1,Math.min(60,+q.get('cap')||60));const nr=Math.random;let sd=+q.get('seed')||673;Math.random=()=>{sd=(Math.imul(sd,1664525)+1013904223)>>>0;return sd/4294967296};{const im=RK.image;RK.image=function(){const a=im.apply(this,arguments);if(CANH.key===11&&TUYET.on&&window.RKRelics)a.addEventListener('load',()=>{const c=document.createElement('canvas'),W=c.width=a.naturalWidth,H=c.height=a.naturalHeight,b=c.getContext('2d');b.drawImage(a,0,0);b.scale(W/90,H/50);b.lineCap=b.lineJoin='round';b.strokeStyle='#dfe9f6a0';b.lineWidth=.9;for(const[r,...p]of CANH.D.paths.slice(8)){b.beginPath();for(let i=0;i<p.length;i+=2)b.lineTo(p[i]+.5,p[i+1]+.5);b.stroke()}a.src=c.toDataURL()},{once:true});return a}}const vg=+(q.get('vung')??2);await T0(c,l,vg===18?0:vg>=0&&vg<=17?vg:2,vg===18);Math.random=nr;if(q.get('en')==='1')setUI('en');window.VAOXONG=true})()</script><script src="do-khung.js"></script><script src="hud-moi.js"></script><script src="font-game.js"></script><script src="qa.js"></script>"""
+if CHINH:V='<script>window.CHINH=1</script><script src="do-khung.js"></script><script src="hud-moi.js"></script><script src="font-game.js"></script>'
 i=t.rindex('</body>') if '</body>' in t else len(t);t=t[:i]+V+t[i:]
 # số sát thương gọn: cộng dồn theo từng con, đứng lệch bên, chớp nhẹ hơn. Chỉ hiển thị, chỉ ở Bờ Suối
 def U(a,b):
@@ -135,7 +167,7 @@ U("const k=t<.15?1.5-t*3.3:1,fs=(q.sm?15:q.big?26:20)*rt*(q.crit?1.35:1)*k;","co
 U("g.lineWidth=9*rt;g.strokeStyle='rgba(16,6,4,.62)';g.strokeText(q.s,q.x,q.y-t*(q.r||50)*rt+2*rt);g.lineWidth=5*rt;","g.lineWidth=9*rt*vn;g.strokeStyle='rgba(16,6,4,.62)';g.strokeText(q.s,q.x,q.y-t*(q.r||50)*rt+2*rt);g.lineWidth=5*rt*vn;")
 U("if(CAM.fx.length){g.save();g.globalAlpha=1;g.globalCompositeOperation='source-over';g.imageSmoothing","if(CAM.fx.length){g.save();g.globalAlpha=SV()?.74:1;g.globalCompositeOperation='source-over';g.imageSmoothing")
 U("g.globalAlpha=.85*(1-t)*(1-t);g.fillStyle=q.c||'#fff';","g.globalAlpha=(typeof SV=='function'&&SV()?.34:.85)*(1-t)*(1-t);g.fillStyle=q.c||'#fff';")
-t=t.replace('<head>',"<head><script>/* bản thử: bộ nhớ riêng trong trang, không đụng bản lưu nào */{const m={};const st=new Proxy({},{get:(_,k)=>k==='getItem'?a=>m[a]??null:k==='setItem'?(a,b)=>{m[a]=''+b}:k==='removeItem'?a=>{delete m[a]}:k==='clear'?()=>{for(const a in m)delete m[a]}:m[k],set:(_,k,v)=>(m[k]=''+v,true),deleteProperty:(_,k)=>delete m[k],has:(_,k)=>k in m,ownKeys:()=>Object.keys(m),getOwnPropertyDescriptor:(_,k)=>k in m?{value:m[k],enumerable:true,configurable:true}:undefined});Object.defineProperty(window,'localStorage',{value:st})}</script>",1)
+if not CHINH:t=t.replace('<head>',"<head><script>/* bản thử: bộ nhớ riêng trong trang, không đụng bản lưu nào */{const m={};const st=new Proxy({},{get:(_,k)=>k==='getItem'?a=>m[a]??null:k==='setItem'?(a,b)=>{m[a]=''+b}:k==='removeItem'?a=>{delete m[a]}:k==='clear'?()=>{for(const a in m)delete m[a]}:m[k],set:(_,k,v)=>(m[k]=''+v,true),deleteProperty:(_,k)=>delete m[k],has:(_,k)=>k in m,ownKeys:()=>Object.keys(m),getOwnPropertyDescriptor:(_,k)=>k in m?{value:m[k],enumerable:true,configurable:true}:undefined});Object.defineProperty(window,'localStorage',{value:st})}</script>",1)
 # vật che: mỗi vật giữ một tấm mép mềm riêng, vẽ lại khi góc nhìn đổi. Trước đây 14 vật dùng chung một tấm nên trình duyệt sao chép 14 lần mỗi khung
 _c=open('main92/che-khuat.js',encoding='utf-8').read()
 def K(a,b):
@@ -164,11 +196,11 @@ U('<script src="che-khuat.js"></script>','<script src="che-khuat-suoi.js"></scri
 # khung đầu sau khi đổi lớp chưa có tên bộ cũ
 U('(J[K2]._h||130)','(J[K2]?._h||130)')
 # ---- chủ dự án: tầm đánh rộng hơn, quái dày hơn. Sát thương từng con và số con ra đòn mỗi lượt giữ nguyên (trần 2 con ở vùng tập, 3 con ở vùng sau)
-U("const VISN=3;","const VISN=5;/* đàn hiện 6 con, chiêu lan trúng cả 6 */const TAMV=()=>S.cls=='archer'?5:isMage(S.cls)?4:3;")
-U("isMage(S.cls)?(rngM(q)?3:2):S.cls=='berserk'?1:2;","S.cls=='archer'?4:isMage(S.cls)?(rngM(q)?4:3):S.cls=='berserk'?1:2;")
-U("const fightD=q=>q.boss||bigM(q)?2:","const fightD=q=>q.boss||bigM(q)?(S.cls=='archer'?4:isMage(S.cls)?3:2):")
+U("const VISN=3;","const VISN=5;/* đàn hiện 6 con, chiêu lan trúng cả 6 */const TAMV=()=>S.cls=='archer'?8:isMage(S.cls)?4:3;")
+U("isMage(S.cls)?(rngM(q)?3:2):S.cls=='berserk'?1:2;","S.cls=='archer'?7:isMage(S.cls)?(rngM(q)?4:3):S.cls=='berserk'?1:2;")
+U("const fightD=q=>q.boss||bigM(q)?2:","const fightD=q=>q.boss||bigM(q)?(S.cls=='archer'?7:isMage(S.cls)?3:2):")
 U("if(R>(q.boss?3:2))continue;let d=99;","if(R>(q.boss?Math.max(3,TAMV()):TAMV()))continue;let d=99;")
-U("if(CHB(...c,4,4)>2)return;","if(CHB(...c,4,4)>TAMV())return;")
+if not CHINH:U("if(CHB(...c,4,4)>2)return;","if(CHB(...c,4,4)>TAMV())return;")
 # quái đã ở gần thì đứng đánh luôn, không lùi ra cho đủ tầm; quái lao tới vừa vào tầm là vào trận
 U("function placeFight(M,q){const D=fightD(q),l=q.n-1,c0=memCell(q,l),","function placeFight(M,q){const l=q.n-1,c0=memCell(q,l),D0=fightD(q),D=Math.min(D0,Math.max(S.cls=='berserk'&&!q.boss&&!bigM(q)?1:2,CHB(c0[0],c0[1],M.px,M.py))),")
 U("(x,y)=>!terr(M,x,y)),mx=D+1;let b=null","(x,y)=>!terr(M,x,y)),mx=D0+1;let b=null")
@@ -199,4 +231,13 @@ U("return{on,J,A,anh,hat,mat,nguoi,","return{on,J,A,anh,hat,mat,nguoi,phu,")
 MJ={os.path.basename(f)[2:-5]:json.load(open(f)) for f in glob.glob('xoay-mon/m_*.json')}
 open('nhan-vat.js','w',encoding='utf-8',newline='\n').write(open('xoay/ken-codex.js',encoding='utf-8').read()+open('xoay/mon2d.js',encoding='utf-8').read().replace('/*TOADO*/{}',json.dumps(MJ,separators=(',',':'))))
 U('<script src="do-khung.js"></script>','<script src="nhan-vat.js"></script><script src="do-khung.js"></script>')
-open('ban-suoi.html','w',encoding='utf-8',newline='\n').write(t);print('ban-suoi.html',len(t))
+U("pixelField?1/Math.max(1,Math.round(innerHeight/360))","pixelField?(location.search.includes('net=1')?1:1/Math.max(1,Math.round(innerHeight/360)))")
+U("if(adj(q,Math.max(2,TAMV()-1)))","if(adj(q,S.cls=='archer'?4:Math.max(2,TAMV()-1)))")
+if CHINH:
+    U('<script src="nhan-vat.js"></script><script src="do-khung.js"></script>','<script src="nhan-vat.js"></script>')
+    # nhân vật lưu từ trước khi có Cung thủ: thêm chỗ cho lớp mới, giữ nguyên mọi thứ đang có
+    U("function fixS(s){","function fixS(s){{const f=fresh().heroes;s.heroes=s.heroes||{};for(const k in f)if(!s.heroes[k])s.heroes[k]=f[k]}")
+    # tấm hình nhân vật đời trước không đóng kèm
+    U("const anh=k=>{if(!J[k])return null;","const anh=k=>{return null;")
+TEN='ban-chinh.html' if CHINH else 'ban-suoi.html'
+open(TEN,'w',encoding='utf-8',newline='\n').write(t);print(TEN,len(t))
