@@ -53,3 +53,11 @@ Luật gõ, sát thương, va chạm, chỉ số, bản lưu. Không sửa tay `
 - Nằm trong `xoay/mon2d.js`, hiệu ứng kén của Codex ở `xoay/ken-codex.js`. Chỉ đổi hình; giờ trúng đòn, vị trí, bản lưu giữ nguyên.
 - Kén chạy khi `gainXp` vượt mốc 6, 16, 28, 45, 60. Đồ khởi đầu lớn theo bậc; món nhặt giữ hình của chính nó.
 - Thử: **Thay đồ** → **Lên 1 cấp** (không có kén) hoặc **Lên bậc kế** (có kén). Mở link với `&cap=44` cho nhanh.
+
+## Tầm đánh và mật độ quái (chủ dự án yêu cầu)
+Sửa trong `realm-luat/ghep-suoi.py`, tìm "tầm đánh rộng hơn".
+- Tầm khai chiến (ô): Cung thủ 5, Pháp sư và Hiền triết 4, Thánh kỵ sĩ và Cuồng chiến 3 (trước đây mọi lớp là 2). Chỗ đứng đánh ở nơi trống: Cung thủ 4, hệ phép 3–4, Thánh kỵ sĩ 2, Cuồng chiến 1.
+- Quái đã ở gần thì không lùi ra. Có cây, đá chắn thì đứng gần hơn hoặc chưa khai chiến.
+- Mỗi đàn hiện tối đa 6 con (trước 4), nhiều đàn hơn. Sát thương từng con và số con ra đòn mỗi lượt giữ nguyên.
+- Chiêu lan trúng cả 6 con đang hiện.
+- FPS 1280x720, Vega 8, đang gõ đánh: Rừng 55 quái 46,2; Núi Tuyết 73 quái 47,2.

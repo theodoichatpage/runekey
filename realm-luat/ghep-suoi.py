@@ -135,6 +135,20 @@ open('che-khuat-suoi.js','w',encoding='utf-8',newline='\n').write(_c)
 U('<script src="che-khuat.js"></script>','<script src="che-khuat-suoi.js"></script>')
 # khung đầu sau khi đổi lớp chưa có tên bộ cũ
 U('(J[K2]._h||130)','(J[K2]?._h||130)')
+# ---- chủ dự án: tầm đánh rộng hơn, quái dày hơn. Sát thương từng con và số con ra đòn mỗi lượt giữ nguyên (trần 2 con ở vùng tập, 3 con ở vùng sau)
+U("const VISN=3;","const VISN=5;/* đàn hiện 6 con, chiêu lan trúng cả 6 */const TAMV=()=>S.cls=='archer'?5:isMage(S.cls)?4:3;")
+U("isMage(S.cls)?(rngM(q)?3:2):S.cls=='berserk'?1:2;","S.cls=='archer'?4:isMage(S.cls)?(rngM(q)?4:3):S.cls=='berserk'?1:2;")
+U("const fightD=q=>q.boss||bigM(q)?2:","const fightD=q=>q.boss||bigM(q)?(S.cls=='archer'?4:isMage(S.cls)?3:2):")
+U("if(R>(q.boss?3:2))continue;let d=99;","if(R>(q.boss?Math.max(3,TAMV()):TAMV()))continue;let d=99;")
+U("if(CHB(...c,4,4)>2)return;","if(CHB(...c,4,4)>TAMV())return;")
+# quái đã ở gần thì đứng đánh luôn, không lùi ra cho đủ tầm; quái lao tới vừa vào tầm là vào trận
+U("function placeFight(M,q){const D=fightD(q),l=q.n-1,c0=memCell(q,l),","function placeFight(M,q){const l=q.n-1,c0=memCell(q,l),D0=fightD(q),D=Math.min(D0,Math.max(S.cls=='berserk'&&!q.boss&&!bigM(q)?1:2,CHB(c0[0],c0[1],M.px,M.py))),")
+U("(x,y)=>!terr(M,x,y)),mx=D+1;let b=null","(x,y)=>!terr(M,x,y)),mx=D0+1;let b=null")
+U("if(adj(q)){q.al=0;tryEngage();","if(adj(q,Math.max(2,TAMV()-1))){q.al=0;tryEngage();")
+# chỉ khai chiến từ xa khi đường tới con đó gần thẳng, tránh đánh vòng qua cây, đá
+U("if(d<=8)L.push({d,i,j,","if(d<=(R>2?R+2:8))L.push({d,i,j,")
+U("gn=zz.per+(z<5?13:26);","gn=Math.round((zz.per+(z<5?13:26))*1.25);")
+U("Math.abs(q.x-free[j][0])<6&&Math.abs(q.y-free[j][1])<4","Math.abs(q.x-free[j][0])<5&&Math.abs(q.y-free[j][1])<4")
 # nhân vật ghép từng món, 4 hướng: nhan-vat.js nạp ngay sau phần nhân vật cũ
 U("return{on,J,A,anh,hat,mat,nguoi,","return{on,J,A,anh,hat,mat,nguoi,phu,")
 MJ={os.path.basename(f)[2:-5]:json.load(open(f)) for f in glob.glob('xoay-mon/m_*.json')}
