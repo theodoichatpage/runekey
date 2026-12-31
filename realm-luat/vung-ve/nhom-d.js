@@ -21,7 +21,7 @@ function taoCanhD(atlas,images){
         const peak=name==='dau'||name==='su-tu'
         return [(peak?.07:0)*r-.04*b,t*(.46+.54*(1-b))]
        })
-       model.computeBoundingBox()
+       model.geometry.computeBoundingBox()
        resolve(model)
       }
       image.src=src[name]
@@ -30,7 +30,7 @@ function taoCanhD(atlas,images){
     cache.get(key).then(model=>{
      const item=model.clone()
      item.scale.setScalar(w/9)
-     item.position.y=-model.boundingBox.min.y*w/9-w*.025
+     item.position.y=-model.geometry.boundingBox.min.y*w/9-w*.025
      item.castShadow=w>6
      g.add(item)
     })
