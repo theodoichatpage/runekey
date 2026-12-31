@@ -61,3 +61,9 @@ Sửa trong `realm-luat/ghep-suoi.py`, tìm "tầm đánh rộng hơn".
 - Mỗi đàn hiện tối đa 6 con (trước 4), nhiều đàn hơn. Sát thương từng con và số con ra đòn mỗi lượt giữ nguyên.
 - Chiêu lan trúng cả 6 con đang hiện.
 - FPS 1280x720, Vega 8, đang gõ đánh: Rừng 55 quái 46,2; Núi Tuyết 73 quái 47,2.
+
+## HUD, kén, vật phẩm và Núi Tuyết (31/12)
+- HUD và thanh EXP của Codex: `realm-luat/hud-moi.js`; kén mới: `realm-luat/xoay/ken-codex.js`. Cả hai lấy từ nhánh `codex/bang-tuyet-hud-3112` (7f20965).
+- `realm-luat/vat-moi.js`: rương nẹp sắt, rương quý, giếng, thương nhân, Tiên Rừng vẽ hạt pixel; phủ tuyết, cát, rêu, tro theo vùng. Cũng trong tệp này: thông, vách đá, cụm băng của Núi Tuyết và Cung Điện Băng. Vị trí, va chạm, cách tương tác giữ nguyên.
+- Thêm `&vat=0` vào link để so với cảnh cũ.
+- Đo xen kẽ, Núi Tuyết 73 quái, cùng điều kiện máy: cảnh cũ 31,9 và 31,5 FPS (p95 60,3 và 73,1 ms), cảnh mới 31,5 FPS (p95 72,1 ms). Lúc đo máy đang chạy UltraViewer và trình duyệt khác nên số thấp hơn lượt trước.

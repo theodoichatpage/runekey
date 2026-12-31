@@ -158,7 +158,7 @@ const copper=0xb46c3c,shale=0x524960;
  C(0xb4bd87,a,b*.5,.43,.081,b,.09);O(j%2?0xba6446:0xf5ad62,a,b,.43,.37,.21,.35)}
 
 const sides=[-1,1],gold=0xffcb65,mint=0x76f5e1;
-if(t==='pine')for(let j=0;j<3;j++)for(let i=0;i<7;i++){
+if(t==='pine'&&!TUYET.on)for(let j=0;j<3;j++)for(let i=0;i<7;i++){
  let a=.898*i+j*.54,r=h*(.252-j*.047);
  O(i%2?0xcfe8ff:0xeafbff,Math.sin(a)*r,h*(.269+.154*j)+.11*Math.cos(i*3),Math.cos(a)*r,.62*r,.45*r,.62*r)}
  if(t==='keep'){
@@ -314,6 +314,7 @@ function extra(t,h,v,q){const q91=q.q91;
  if(t==='root'){for(let i of [-1,1]){B(beam,.53*i,1.16,0,.38,2.8,.4,.53*i);B(oak,.75*i,3,0,.33,2.6,.35,-.83*i);B(beam,1.68*i,3.93,0,.18,1.23,.22,.22*i);for(let j=0;j<4;j++)C(0x485226,(1.15+j*.12)*i,3-.38*j,.11,.09,1.58+.32*j,.09)}C(oak,0,1.43,0,.72,3.43,.72,.13)}
  if(t==='lily'){O(leaf,0,.1,0,1.28,.14,.9);for(let j=0;j<3;j++){let m=new T.Mesh(new T.IcosahedronGeometry(.34,1),new T.MeshBasicMaterial({color:0xb2f871,transparent:true,depthWrite:false}));scene.add(m);motions.push(s=>{let f=(s*.47+x+j*.33)%1;m.position.set(x+.41*Math.sin(s+j),y+.22+f*2,z);m.scale.setScalar(.32+f*1.78);m.material.opacity=.44*(1-f)})}}
  const ice=Z===11||Z===15,nightRock=0x322940,azure=0x73c9ed;
+ if(ice&&TUYET.ve(t,h,{T,P,x,z}))return;
  if(t==='cliff'&&Z===10){
  const shift=Math.sin(x*.61+z*1.4);
  for(let i=-1;i<=1;i++){
@@ -799,7 +800,7 @@ if(edge<1.27&&${Z2?'false':'true'}){
        #include <dithering_fragment>
        vec3 dayColor=${N<12?'gl_FragColor.rgb':Z2?'clamp((gl_FragColor.rgb-.42)*1.08+.43,0.,1.)':'clamp((gl_FragColor.rgb-.39)*1.12+.39,0.,1.)'};
        float luma=dot(dayColor,vec3(.299,.587,.114));
-       ${N<12?'':Z2?'dayColor=mix(vec3(luma),dayColor,1.04)*mix(vec3(.96,1.,1.05),vec3(1.03,1.005,.95),smoothstep(.2,.75,luma));':'dayColor=mix(vec3(luma),dayColor,1.12);'}
+       ${N<12?'':Z2?'dayColor=mix(vec3(luma),dayColor,1.04)*mix(vec3(.96,1.,1.05),vec3(1.03,1.005,.95),smoothstep(.2,.75,luma));':'dayColor=mix(vec3(luma),dayColor,1.12);'}${Z===11||Z===15?'dayColor=mix(dayColor,vec3(luma)*vec3(.965,1.02,1.1)*(1.+.13*smoothstep(.5,.85,luma)),.62*smoothstep(.34,.66,luma));':''}
        ${N<12?'':'dayColor+=vec3(-.018,.002,.028)*(1.-smoothstep(.13,.55,luma));'}
        ${Z2?(N>=3?BS.XA:''):VX.co(Z)?VX.XA(Z):''}
        gl_FragColor.rgb=floor(dayColor*23.+.5)/23.;

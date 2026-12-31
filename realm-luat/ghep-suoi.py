@@ -48,9 +48,13 @@ R("tail.value.lerp(hero.value,1-exp(-dt*5.5));","tail.value.lerp(hero.value,1-ex
 R("  m.visible=dz<14&&dz>-31&&d<34&&view.intersectsObject(m);","  m.visible=N>=2&&dz<14&&dz>-31&&d<34&&view.intersectsObject(m);")
 # người và quái đứng đúng trên mặt ván cầu
 R("  const y=height(x,z);\n  p.set(x,y,z)","  const y=height(x,z)+(Z2&&Math.abs(z-20.5)<1.45?.2*Math.max(0,Math.min(1,(3.05-Math.abs(x-BS.tam(20.5)))/.4)):0);\n  p.set(x,y,z)")
+# thông, vách đá, cụm băng dựng lại ở vùng tuyết (vat-moi.js)
+R(" if(t==='cliff'&&Z===10){"," if(ice&&TUYET.ve(t,h,{T,P,x,z}))return;\n if(t==='cliff'&&Z===10){")
+# bỏ các cục tuyết tròn cũ trên thông
+R("if(t==='pine')for(let j=0;j<3;j++)for(let i=0;i<7;i++){","if(t==='pine'&&!TUYET.on)for(let j=0;j<3;j++)for(let i=0;i<7;i++){")
 # cân màu: trước bước 12 chỉ làm tròn bậc màu
 R("vec3 dayColor=clamp((gl_FragColor.rgb-.39)*1.12+.39,0.,1.);","vec3 dayColor=${N<12?'gl_FragColor.rgb':Z2?'clamp((gl_FragColor.rgb-.42)*1.08+.43,0.,1.)':'clamp((gl_FragColor.rgb-.39)*1.12+.39,0.,1.)'};")
-R("dayColor=mix(vec3(luma),dayColor,1.12);","${N<12?'':Z2?'dayColor=mix(vec3(luma),dayColor,1.04)*mix(vec3(.96,1.,1.05),vec3(1.03,1.005,.95),smoothstep(.2,.75,luma));':'dayColor=mix(vec3(luma),dayColor,1.12);'}")
+R("dayColor=mix(vec3(luma),dayColor,1.12);","${N<12?'':Z2?'dayColor=mix(vec3(luma),dayColor,1.04)*mix(vec3(.96,1.,1.05),vec3(1.03,1.005,.95),smoothstep(.2,.75,luma));':'dayColor=mix(vec3(luma),dayColor,1.12);'}${Z===11||Z===15?'dayColor=mix(dayColor,vec3(luma)*vec3(.965,1.02,1.1)*(1.+.13*smoothstep(.5,.85,luma)),.62*smoothstep(.34,.66,luma));':''}")
 R("dayColor+=vec3(-.018,.002,.028)*(1.-smoothstep(.13,.55,luma));","${N<12?'':'dayColor+=vec3(-.018,.002,.028)*(1.-smoothstep(.13,.55,luma));'}")
 R(" dressing();\n"," dressing();if(Z2){BS.bui({T,scene,height,mat:colorsOfFall[0],geo:nursery.tree_maple_2.children[1].geometry});BS.init({T,scene,camera,renderer,height,waterAt,D})}else{if(VX.la(Z))BS.bui({T,scene,height,mat:colorsOfFall[0],geo:nursery.tree_maple_2.children[1].geometry});VX.init(Z,{T,scene,camera,renderer})}\n")
 R(" for(const fn of motions)fn(clock.value);"," for(const fn of motions)fn(clock.value);if(Z2)BS.update(clock.value,{hero:hero.value,foot:step.value,sun:light.position});")
@@ -92,7 +96,7 @@ import json,glob,os
 GJ={os.path.basename(f)[:-7]:json.load(open(f)) for f in glob.glob('xoay/*_g[0-9][0-9]2d.json')};assert len(GJ)==30
 # tà áo bay cùng chiều gió của cảnh: chỉ khi đứng hoặc thủ thế, đang ở Bờ Suối, từ bước 8
 GIO='''<script>window.GIO=(()=>{const J=%s,A={};return(K,t,now,trai)=>{if(BS.n<8||CANH.key!==2||view!='battle')return null;const d=/^(dung|thu)/.exec(t);if(!d)return null;const k=K.replace('_d','_g');if(!J[k])return null;let a=A[k];if(!a){a=A[k]=new Image();a.src='xoay/'+k+'2d.webp'}if(!a.complete||!a.naturalWidth)return null;const n=d[1]+(trai?'n':'p')+(now/(d[1]=='dung'?280:215)|0)%%4;return{t:n,q:J[k][n],A:a}}})()</script>'''%json.dumps(GJ,separators=(',',':'))
-a='<script src="canh.js"></script>';assert t.count(a)==1;t=t.replace(a,'<script src="suoi.js"></script><script src="nui-suoi.js"></script><script src="suoi-12.js"></script><script src="vung-xa.js"></script><script src="moi-truong.js"></script><script src="canh-suoi.js"></script>'+GIO)
+a='<script src="canh.js"></script>';assert t.count(a)==1;t=t.replace(a,'<script src="suoi.js"></script><script src="nui-suoi.js"></script><script src="suoi-12.js"></script><script src="vung-xa.js"></script><script src="moi-truong.js"></script><script src="vat-moi.js"></script><script src="canh-suoi.js"></script>'+GIO)
 V="""<script>(async()=>{const q=new URLSearchParams(location.search);if(q.get('tay')==='1')return;for(let i=0;i<150&&!(window.DICHVU&&window.T0);i++)await new Promise(r=>setTimeout(r,100));
 const c=ALLC.includes(q.get('lop'))?q.get('lop'):'paladin',l=Math.max(1,Math.min(60,+q.get('cap')||60));const nr=Math.random;let sd=+q.get('seed')||673;Math.random=()=>{sd=(Math.imul(sd,1664525)+1013904223)>>>0;return sd/4294967296};await T0(c,l,2);Math.random=nr;if(q.get('en')==='1')setUI('en');window.VAOXONG=true})()</script><script src="do-khung.js"></script><script src="hud-moi.js"></script>"""
 i=t.rindex('</body>') if '</body>' in t else len(t);t=t[:i]+V+t[i:]
@@ -151,6 +155,11 @@ U("gn=zz.per+(z<5?13:26);","gn=Math.round((zz.per+(z<5?13:26))*1.25);")
 U("Math.abs(q.x-free[j][0])<6&&Math.abs(q.y-free[j][1])<4","Math.abs(q.x-free[j][0])<5&&Math.abs(q.y-free[j][1])<4")
 # câu dài tự xuống dòng trong khung, cùng cỡ chữ; khung không chạm bàn phím gợi ý và ô chiêu
 U("#app.vbat2 .bfight #word .cur{background:#ffdb86","#app.vbat2 .bfight .bword{max-width:100%;box-sizing:border-box}#app.vbat2 .bfight #word{text-wrap:balance}\n@media(min-width:1001px){#app.vbat2 .bfight{max-width:min(760px,calc(100vw - 616px))!important}}\n#app.vbat2 .bfight #word .cur{background:#ffdb86")
+# bóng tiếp xúc nhỏ sát đáy vật phẩm
+U("  if(e.t=='item'&&e.glint&&al>.3){","  if(e.t=='item'&&VAT.on&&!e.portal&&img){softShade(g,X,Y-s*.01,w*.46,Math.max(3,s*.055),0,al*.62)}\n  if(e.t=='item'&&e.glint&&al>.3){")
+# rương nẹp sắt, giếng, NPC pixel theo vùng
+U("L.push({i:im(o[0]),x:i.x+.5,y:i.y+.5,h:o[1],t:'item'","const vm=VAT.on&&o[0]!='c_crystal.webp';L.push({get i(){return vm?VAT.hinh(i.t,z):im(o[0])},x:i.x+.5,y:i.y+.5,h:vm?{chest:.78,loot:.68,spring:1.86,merchant:1.85,fairy:1.8}[i.t]:o[1],t:'item'")
+U("(e.t=='mon'||e.t=='npc'&&!e.still||","(e.t=='mon'||e.t=='item'&&VAT.on||e.t=='npc'&&!e.still||")
 # nhân vật ghép từng món, 4 hướng: nhan-vat.js nạp ngay sau phần nhân vật cũ
 U("return{on,J,A,anh,hat,mat,nguoi,","return{on,J,A,anh,hat,mat,nguoi,phu,")
 MJ={os.path.basename(f)[2:-5]:json.load(open(f)) for f in glob.glob('xoay-mon/m_*.json')}
