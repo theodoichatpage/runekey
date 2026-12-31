@@ -2920,7 +2920,7 @@ function agPath(M,q,tx,ty,R){const st=q.x+','+q.y,prev={[st]:null},Q=[[q.x,q.y]]
  let n=0;while(Q.length&&n++<260){const[x,y]=Q.shift();if(Math.max(Math.abs(x-tx),Math.abs(y-ty))<=(tx==M.px&&ty==M.py?1:0)){let c=x+','+y,p=c;while(prev[c]!=null&&prev[c]!=st){c=prev[c]}return c==st?null:c.split(',').map(Number)}
   for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=y+dy,k=a+','+b;if(k in prev||bad(a,b))continue;prev[k]=x+','+y;Q.push([a,b])}}return null}
 setInterval(()=>{if(view!='battle'||!B||!B.map||!S.cls)return;const M=B.map,now=performance.now();
- if(DLG||MENU||B.dead||B.ko||B.m||B.ev||document.hidden){M.calm=Math.max(M.calm||0,now+(B.m||B.dead?2600:900));if(B.m)M.groups.forEach(q=>{q.al=0});return}
+ if(DLG||MENU||B.dead||B.ko||B.m||B.ev||document.hidden||CAM.ld!=null||CAM.op){M.calm=Math.max(M.calm||0,now+(B.m||B.dead?2600:900));if(B.m)M.groups.forEach(q=>{q.al=0});return}
  if(M.calm==null)M.calm=now+3000;
  const cz=ZONES[B.z].mode=='keys'?AG.les:AG.see,D=q=>Math.max(Math.abs(q.x-M.px),Math.abs(q.y-M.py));let ch=M.groups.find(q=>q.al&&q.n>0);
  if(!ch&&now>M.calm){const c=M.groups.filter(q=>q.n>0&&!q.boss&&!q.cur&&now>(q.cd||0)&&D(q)<=cz).sort((a,b)=>D(a)-D(b));for(const q of c){if(q.hx==null){q.hx=q.x;q.hy=q.y}if(!adj(q)&&!agPath(M,q,M.px,M.py,AG.leash)){q.cd=now+1500;continue}q.al=now;ch=q;snd(150,.18,'sawtooth',.05);snd(110,.25,'sawtooth',.05);log(`❗ ${q.t[1]} ${q.t[0]} phát hiện ngươi!`);break}}
