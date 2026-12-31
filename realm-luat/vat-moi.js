@@ -6,19 +6,14 @@ const PHU={tuyet:['#f4fbff','#cfe4f2','#9dbdd6'],cat:['#ecca86','#d3a863','#b083
 // ánh sáng vùng nhuộm nhẹ lên vật để hòa với cảnh
 const ANH={tuyet:'#dcebfa',cat:'#fff0d0',reu:'#eef6dc',da:'#d8dce6',toi:'#cfc4ea',tro:'#f4dccb'};
 const rn=(x,y)=>{const v=Math.sin(x*12.9898+y*78.233)*43758.5453;return v-Math.floor(v)},M={};
+function lopGieng(z){return ['cat','tro'].includes(LOP[z])?'c_well2.png':'c_well.png'}
 function lam(ten,file,z,o={}){
  const lop=LOP[z]||'',k=ten+lop;if(M[k])return M[k];
  const src=im(file);if(!okI(src))return src;
  const w=src.naturalWidth,h=src.naturalHeight,le=Math.round(h*.05),c=document.createElement('canvas');c.width=w+le*2;c.height=h+le;
  const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(src,le,le);
  const I=g.getImageData(0,0,c.width,c.height),d=I.data,W=c.width,H=c.height,A=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&d[(y*W+x)*4+3]>110;
- // nẹp vàng thành sắt; vùng ổ khóa giữa thân giữ vàng cho sáng
- if(o.sat)for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;if(!d[i+3])continue;const r=d[i],gg=d[i+1],b=d[i+2];
-  const u=(x-le)/w,v=(y-le)/h,khoa=u>.2&&u<.42&&v>.36&&v<.68;
-  if(!khoa&&r>135&&gg>r*.665&&b<gg*.8){const l=(r*.34+gg*.56+b*.1)/255,q=Math.pow(l,1.15);d[i]=44+165*q;d[i+1]=52+172*q;d[i+2]=66+178*q}
-  else if(khoa&&r>120&&gg>r*.56){d[i]=Math.min(255,r*1.12);d[i+1]=Math.min(255,gg*1.1)}}
- // người: nâng sáng vùng tối để còn đọc được mặt và áo khi thu nhỏ
- if(o.nguoi)for(let i=0;i<d.length;i+=4)if(d[i+3]){const m=Math.max(1,d[i],d[i+1],d[i+2]),q=Math.min(255,262*Math.pow(m/255,ten=='buon'?.5:.62))/m;for(let k=0;k<3;k++)d[i+k]*=q};
+ // Atlas mới đã cân màu, giữ nẹp vàng và vùng tối tự nhiên.
  g.putImageData(I,0,0);
  if(lop){
   const t=ANH[lop];g.save();g.globalCompositeOperation='multiply';const c2=document.createElement('canvas');c2.width=W;c2.height=H;const g2=c2.getContext('2d');g2.fillStyle=t;g2.fillRect(0,0,W,H);g2.globalCompositeOperation='destination-in';g2.drawImage(c,0,0);g.globalAlpha=.8;g.drawImage(c2,0,0);g.restore();
@@ -33,11 +28,15 @@ function lam(ten,file,z,o={}){
   }}
  // cắt lề trống dưới đáy: đáy hình chạm đúng điểm đứng trên đất
  const E=g.getImageData(0,0,W,H).data;let day=H;do{day--;let n=0;for(let x=0;x<W;x++)if(E[(day*W+x)*4+3]>110)n++;if(n>W*.06)break}while(day>H*.6);
- const f=document.createElement('canvas');f.width=W;f.height=day+1;f.getContext('2d').drawImage(c,0,0);
+ // Đồng bộ chiều cao người lớn với mức 1.5 trong làng, giữ đáy tại điểm đứng.
+ const pad=o.nguoi?Math.max(0,Math.round(h*(ten==='buon'?1.85:1.8)/1.5)-day-1):0;
+ const f=document.createElement('canvas');f.width=W;f.height=day+1+pad;f.getContext('2d').drawImage(c,0,pad);
  f.naturalWidth=W;f.naturalHeight=day+1;f.complete=true;f.src='vat:'+k;return M[k]=f}
 return{
  on:!/[?&]vat=0/.test(location.search),
- hinh(t,z){return t=='chest'?lam('bau','c_chest.webp',z):t=='loot'?lam('go','c_chest.webp',z,{sat:1}):t=='spring'?lam('gieng','c_well2.webp',z):t=='merchant'?lam('buon','npc_thuong_nhan.png',z,{nguoi:1}):lam('tien','npc_tien.png',z,{nguoi:1})},
+ hinh(t,z){return t=='chest'?lam('bau','c_chest.png',z):t=='loot'?lam('go','c_crate.png',z):t=='spring'?lam('gieng',lopGieng(z),z):t=='merchant'?lam('buon','npc_thuong_nhan.png',z,{nguoi:1}):lam('tien','npc_tien.png',z,{nguoi:1})},
+ // Biến thể rương mở dành cho giao diện đã có trạng thái mở.
+ mo(z){return lam('bau-mo','c_chestopen.png',z)},
  M}
 })();
 /* Núi Tuyết, Cung Điện Băng: thông tán lệch từng cành phủ tuyết, vách đá nhiều bậc có mép tuyết, cụm băng nhọn.
