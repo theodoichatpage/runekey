@@ -21,7 +21,9 @@ Chạy trong `realm-luat/`:
     python -X utf8 ghep-xoay.py        # nhân vật 2D → _xoay.html, ban-xoay.html
     python -X utf8 ghep-suoi.py        # Bờ Suối và các vùng → canh-suoi.js, ban-suoi.html
     cd xoay && python -X utf8 mon27.py ../xoay-mon [lớp…]   # hình tách món, 4 hướng, bước chân (~1 phút/lớp)
-    python -X utf8 xemmon.py <thư mục>                      # xem nhanh ghép chéo món
+    python canh-sach.py                                     # gọt mẩu thừa ở lớp cánh, chạy sau mon27.py
+    cd .. && python -X utf8 ghep-suoi.py                    # nối lại vào game (nhan-vat.js)
+    python -X utf8 xoay/xemmon.py <thư mục>                      # xem nhanh ghép chéo món
 
 ## Có gì
 - `nguon-codex/Pixel2027/`, `nguon-codex/NhanVat/`: ảnh gốc của Codex (`.png.b64`): nghiêng phải, trước, lưng, trái. Mã dựng tự đọc các tệp này khi máy không có thư mục gốc.
@@ -31,13 +33,13 @@ Chạy trong `realm-luat/`:
 ## Đã xong
 - Bờ Suối V2; các vùng còn lại đã có núi, chân trời, cây mới. Va chạm 18 vùng giống bản cũ.
 - 5 lớp Pixel2027 chơi được, gồm Cung thủ.
+- Đi 4 hướng, chân bước theo quãng đường, 6 món thay riêng từng món (`xoay/mon2d.js` → `nhan-vat.js`, hình ở `xoay-mon/`). Nút **Thay đồ** bên trái màn hình bản thử: chỉ đổi hình, không đổi chỉ số. Đặt `window.MONTAT=1` để so với cách vẽ cũ.
 
 ## Còn dở
-- Nhân vật 4 hướng, bước chân theo quãng đường, thay riêng từng món: mã dựng hình đã có, **chưa nối vào game** (trong game vẫn là một góc nghiêng, đổi cả bộ).
-- Bảng nhìn trái: chờ đủ 5 lớp; `mon27.py` chưa khai báo vùng cắt cho hướng `trai`.
+- Pháp sư đi trái: chưa có bảng `mage-trai.png.b64`, đang lật hình bên phải. Khi có: thêm vùng cắt `('mage','trai')` vào `V` trong `mon27.py` rồi chạy `TAM=r python -X utf8 mon27.py ../xoay-mon mage`.
+- Lưới đo FPS ngoài Bờ Suối chưa làm hết.
 - Lưng Paladin phải lật ngang từng ô (mã đã làm) để kiếm ở bên phải, khiên bên trái.
 - Các vùng ngoài Bờ Suối mới đo FPS vùng 7 (Rừng): 50,5 → 52,8 FPS trên Vega 8, 1280x720.
-- `xoay-mon/` là hình dựng ra; dựng lại bằng lệnh trên nếu chưa có trong nhánh.
 
 ## Giữ nguyên
 Luật gõ, sát thương, va chạm, chỉ số, bản lưu. Không sửa tay `choi/`.

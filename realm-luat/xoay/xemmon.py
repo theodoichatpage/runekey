@@ -14,9 +14,9 @@ def hang(c,h):
     S.append(chong(X,{**{j:5 for j in range(1,7)},5:0,4:0},O));return S
 if __name__=='__main__':
     from multiprocessing import Pool
-    Q=[(c,h) for c in LOP for h in('truoc','lung')]
+    H=sys.argv[2].split(',') if len(sys.argv)>2 else('truoc','lung');Q=[(c,h) for c in LOP for h in H if (c,h) in V and co(c,h)]
     with Pool(4) as p:R=p.starmap(hang,Q)
-    for n,part in enumerate((R[:4],R[4:8],R[8:])):
+    for n,part in enumerate(R[k:k+4] for k in range(0,len(R),4)):
         o2=Image.new('RGB',(10*200,len(part)*185),(120,130,110))
         for y,S in enumerate(part):
             for x,z in enumerate(S):p=Image.fromarray(z).resize((200,180),Image.BOX);o2.paste(p,(x*200,y*185),p)

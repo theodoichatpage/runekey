@@ -29,6 +29,10 @@ V={('paladin','ngang'):dict(h=[(120,-60),(420,-60),(420,168),(280,178),(262,182)
 ('mage','truoc'):dict(h=[(130,-60),(345,-60),(345,165),(275,168),(255,172),(225,165),(200,180),(192,234),(130,234)],g=[R4(142,247,196,322),R4(315,223,362,261)],w=R4(312,100,400,294),k=R4(214,227,297,255),b=385,bx=(190,320),q=305),
 ('mage','lung'):dict(h=[(175,-60),(400,-60),(400,240),(340,240),(318,190),(300,165),(175,165)],g=[R4(156,223,202,262),R4(302,250,358,304)],w=R4(105,105,196,282),k=R4(212,227,295,255),b=385,bx=(190,320),q=330),
 ('sage','truoc'):dict(h=[(150,-60),(332,-60),(332,155),(312,160),(312,188),(254,192),(150,200)],g=[R4(311,248,353,290),R4(156,268,194,328)],w=[(332,80),(425,80),(425,190),(362,215),(348,420),(312,425),(325,230),(312,188),(312,158),(332,150)],k=R4(214,242,295,279),b=368,bx=(212,302),q=335),
+('paladin','trai'):dict(h=[(170,-60),(360,-60),(360,140),(315,165),(268,167),(235,168),(170,140)],g=[R4(176,262,212,308)],w=R4(0,250,176,325),k=R4(276,216,368,340),b=366,bx=(180,336),q=300),
+('berserk','trai'):dict(h=[(180,-60),(380,-60),(380,150),(320,168),(290,172),(225,172),(180,140)],g=[R4(186,266,224,316),R4(326,264,374,330)],w=[(40,270),(110,270),(172,270),(198,292),(196,318),(165,340),(165,430),(40,430)],k=R4(232,244,306,290),b=350,bx=(180,348),q=300),
+('sage','trai'):dict(h=[(170,-60),(365,-60),(365,172),(320,175),(285,182),(230,183),(175,165)],g=[R4(155,246,201,283),R4(296,272,334,326)],w=[(85,85),(183,85),(190,178),(165,195),(180,250),(206,352),(192,356),(150,260),(130,215),(85,200)],k=R4(211,238,250,282),b=373,bx=(172,308),q=330),
+('archer','trai'):dict(h=[(178,-60),(440,-60),(440,232),(350,232),(338,150),(300,140),(262,165),(215,165),(178,150)],g=[R4(153,218,194,256),R4(290,258,342,318)],w=[(85,20),(186,20),(186,100),(198,225),(192,330),(182,432),(85,432)],k=R4(204,226,264,256),b=350,bx=(167,325),q=290),
 ('sage','lung'):dict(h=R4(182,-60,375,186),g=[R4(170,242,218,277),R4(329,268,369,318)],w=[(80,80),(182,80),(204,180),(190,235),(212,362),(180,380),(80,240)],k=R4(245,231,317,261),b=368,bx=(218,334),q=340)}
 def lech(c,h):# lệch của mỗi cấp so với cấp 01: khớp khuôn mặt, gót lấy theo khớp dọc
     if h=='ngang':C=CL[c];return[(C['dx'][i],C['dy']*(i>2)) for i in range(6)]
@@ -51,7 +55,7 @@ def giay01(c,h):# vùng chân của bộ cấp 01, nở ra để ôm cả giáp 
     v=V[c,h];m=o(c,h,0)[...,3]>0
     if h=='ngang':m=m&~dg(CL[c]['pg'])
     if 'w' in v:m&=~dg(v['w'])
-    y=np.arange(540)[:,None];x=np.arange(600)[None];m=m&(x>=v['bx'][0])&(x<=v['bx'][1]);return day(m&(y>=v['b']),dict(paladin=5,berserk=4).get(c,2))&(y>=v['b']),day(m&(y>=v['q'])&(y<v['b']+4),3)
+    y=np.arange(540)[:,None];x=np.arange(600)[None];m=m&(x>=v['bx'][0])&(x<=v['bx'][1]);return day(m&(y>=v['b']),dict(paladin=5,berserk=4).get(c,2))&(y>=v['b'])|day(m&(y>=np.where(m.any(1))[0].max()-46),6),day(m&(y>=v['q'])&(y<v['b']+4),3)
 # gậy của Hiền triết nhìn từ sau được vẽ nghiêng khác nhau ở bộ có cánh: đường bao và độ lệch bàn tay lấy riêng
 RIENG={('sage','lung',3):([(110,105),(175,105),(205,180),(195,198),(178,200),(192,250),(205,350),(212,362),(198,362),(172,262),(160,215),(140,225),(110,180)],(8,-4)),
 ('sage','lung',4):([(55,110),(122,110),(152,175),(150,198),(132,198),(142,215),(150,255),(158,290),(182,350),(172,356),(145,285),(120,205),(100,225),(85,220),(55,180)],(-26,-5)),
@@ -103,12 +107,12 @@ def _buoc(a,quan,p,cx,hong,de,A,lift,nhip,mau,ngang):
     for yy in range(hong,min(H_,de)):# lấp chỗ chân vừa rời đi nếu phía sau là vạt áo
         r=np.flatnonzero(chan[yy]);e=np.flatnonzero(tren[yy,:,4]==2)
         if not len(r) or len(e)<2:continue
-        k=np.searchsorted(e,r);ok=(k>0)&(k<len(e));r=r[ok];k=k[ok];q=e[k]-e[k-1]<130;r=r[q];k=k[q];g=np.where(r-e[k-1]<e[k]-r,e[k-1],e[k]);tren[yy,r]=tren[yy,g];tren[yy,r,:3]=(tren[yy,r,:3]*.62).astype(np.uint8)
+        k=np.searchsorted(e,r);ok=(k>0)&(k<len(e));r=r[ok];k=k[ok];q=e[k]-e[k-1]<74;r=r[q];k=k[q];g=np.where(r-e[k-1]<e[k]-r,e[k-1],e[k]);tren[yy,r]=tren[yy,g];tren[yy,r,:3]=(tren[yy,r,:3]*.62).astype(np.uint8)
     L2=[];P=[]
     for k in(0,1):
         s,l=gma(p+.5*k);m=chan&((x<cx+12*(1-t)) if k==0 else (x>=cx-12*(1-t)))
-        u=np.clip(np.rint(x-A*s*t2),0,W_-1).astype(int);v=np.broadcast_to(np.clip(np.rint(y+lift*l*t2-(0 if ngang else 6*s*t2)+bob*(1-np.clip(t*1.6,0,1))),0,H_-1).astype(int),u.shape);L2.append((l,a[v,u]*m[v,u][...,None]))
-    L2=L2[::-1] if ngang else sorted(L2,key=lambda q:-q[0])
+        u=np.clip(np.rint(x-A*s*t2),0,W_-1).astype(int);v=np.broadcast_to(np.clip(np.rint(y+lift*l*t2-(0 if ngang else 9*s*t2)+bob*(1-np.clip(t*1.6,0,1))),0,H_-1).astype(int),u.shape);L2.append((l,a[v,u]*m[v,u][...,None]))
+    L2=L2 if ngang<0 else L2[::-1] if ngang else sorted(L2,key=lambda q:-q[0])
     sy=np.clip(y[:,0]+bob,0,H_-1);T=tren[sy];lap=chan[sy]
     for z in(T*lap[...,None],L2[0][1],L2[1][1],T*(~lap)[...,None]):k=z[...,3]>0;out[k]=z[k]
     return out,bob
@@ -164,7 +168,7 @@ def khung3(c,chi):# mọi khung của 6 cấp: {tấm:{tên:[(màu,nhãn,điểm
             for k in range(4):
                 nh=[0,2,4,2][k];sy=np.clip(np.rint(yy-nh*tron(cao*2.2)),0,H-1).astype(int);kho.setdefault(t+'dung%d'%k,[]).append((a[sy,xx],f[sy,xx],[]))
             for p in range(8):
-                z,_=buocchan(np.dstack([a,f]),Q,p/8,AX,hg,AY,0,30,7,True,False);kho.setdefault(t+'di%d'%p,[]).append((z[...,:4],z[...,4],[]))
+                z,_=buocchan(np.dstack([a,f]),Q,p/8,AX,hg,AY,*((-56,34,7,True,-1) if t=='r' else (0,38,7,True,False)));kho.setdefault(t+'di%d'%p,[]).append((z[...,:4],z[...,4],[]))
     return R
 D27=D
 def gn(a):# đọc lại nhãn từ hình nhãn; nét vẽ thêm (dây cung, mũi tên) thuộc vũ khí

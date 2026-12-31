@@ -3205,7 +3205,7 @@ const X2D=window.X2D=(()=>{const J={"paladin": {"truoc": [0, 0, 96, 126, 58.0, 1
  // ô Nhân vật: mỗi điểm ảnh gốc thành đúng 2x2, đủ đầu và hào quang
  const nguoi=(cv,now)=>{const co=on();if(!M31(K2))return -1;if(!co||!M31(K2)||!A[K2])return 0;const Q=J[K2],t='dung'+(now/280|0)%4,[sx,sy,w,h,ax,ay,...vk]=Q[t],g=cv.getContext('2d'),f=figCanvas(S.cls),q={t,sx,sy,w,h,ax,ay,z:2,by:cv.height-4,up:0,vk};g.clearRect(0,0,cv.width,cv.height);
   const p=tr=>{if(!f||!f.lay)return;g.save();g.translate(cv.width/2-f.width/2,0);phu(g,f,now,q,tr);g.restore()};p(false);g.imageSmoothingEnabled=false;const W=canhQ(q,now,1);if(W)g.drawImage(A[K2],W.sx,W.sy,W.w,W.h,Math.round(cv.width/2+(W.X-W.lx*W.fx)*2),q.by+(W.Y-W.ly)*2,Math.round(W.w*W.fx)*2,W.h*2);g.drawImage(A[K2],sx,sy,w,h,Math.round(cv.width/2-ax*2),q.by-ay*2,w*2,h*2);p(true);return 1};
- return{on,J,A,anh,hat,mat,nguoi,cao:350,ten:'',
+ return{on,J,A,anh,hat,mat,nguoi,phu,cao:350,ten:'',
   // ảnh cho bóng đổ
   bong(img,now){if(!on())return img;const q=ve(img,now);x.imageSmoothingEnabled=true;const W=canhQ(q,now,gapCanh());if(W){const z=q.z*W.k;x.drawImage(q.A,W.sx,W.sy,W.w,W.h,c.width/2+W.X*q.z-W.lx*z,q.by-q.up+W.Y*q.z-W.ly*z,W.w*z,W.h*z)}x.drawImage(q.A,q.sx,q.sy,q.w,q.h,c.width/2-q.ax*q.z,q.by-q.ay*q.z-q.up,q.w*q.z,q.h*q.z);return c},
   // cùng lưới điểm ảnh với quái: thu nhỏ một lần rồi giữ lại, viền cứng, vẽ đúng ô, không làm mịn
@@ -3247,4 +3247,4 @@ const X2D=window.X2D=(()=>{const J={"paladin": {"truoc": [0, 0, 96, 126, 58.0, 1
 @media(min-width:1010px){#app.vbat2 .bwrap .bzone{left:50%!important;transform:translateX(-50%);right:auto!important;white-space:nowrap}}
 @media(max-width:760px){#app.vbat2 .bwrap .bzone{top:96px!important;left:12px!important;right:auto!important;font-size:11px!important;max-width:50vw!important}#app.vbat2 .bwrap .vhud{transform:scale(.75);transform-origin:top left}}
 </style><script>(async()=>{const q=new URLSearchParams(location.search);if(q.get('tay')==='1')return;for(let i=0;i<150&&!(window.DICHVU&&window.T0);i++)await new Promise(r=>setTimeout(r,100));
-const c=ALLC.includes(q.get('lop'))?q.get('lop'):'paladin',l=Math.max(1,Math.min(60,+q.get('cap')||60));const nr=Math.random;let sd=+q.get('seed')||673;Math.random=()=>{sd=(Math.imul(sd,1664525)+1013904223)>>>0;return sd/4294967296};await T0(c,l,2);Math.random=nr;if(q.get('en')==='1')setUI('en');window.VAOXONG=true})()</script><script src="do-khung.js"></script></body></html>
+const c=ALLC.includes(q.get('lop'))?q.get('lop'):'paladin',l=Math.max(1,Math.min(60,+q.get('cap')||60));const nr=Math.random;let sd=+q.get('seed')||673;Math.random=()=>{sd=(Math.imul(sd,1664525)+1013904223)>>>0;return sd/4294967296};await T0(c,l,2);Math.random=nr;if(q.get('en')==='1')setUI('en');window.VAOXONG=true})()</script><script src="nhan-vat.js"></script><script src="do-khung.js"></script></body></html>

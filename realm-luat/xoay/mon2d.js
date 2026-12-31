@@ -1,0 +1,86 @@
+/* ===== nhân vật ghép từng món, 4 hướng, bước theo quãng đường (chỉ đổi hình, không đụng luật, chỉ số, bản lưu) ===== */
+window.MON=(()=>{const J=/*TOADO*/{},CAP=['01','06','16','28','45','60'],O=['weapon','armor','helm','gloves','boots','shield'],
+ // món nào quyết định nhãn nào trong hình: 1 đầu 2 áo và cánh 3,7 găng 4 giày 5 vũ khí 6 khiên/đai
+ NH={1:'helm',2:'armor',3:'gloves',4:'boots',5:'weapon',6:'shield',7:'gloves'},THU=[2,4,6,1,3,5,7],
+ SETC={5:2,6:2,7:3,8:3,9:3,10:3,11:4,12:4,13:4,14:5,15:5,16:5},TC=[0,1,2,3,4,4,5],xem={};
+ // bậc hình của một món: theo bộ, rồi theo bậc đồ; ô trống là bộ khởi đầu
+ const bac=(c,s)=>xem[s]!=null?xem[s]:(it=>!it?0:it.hinh!=null?it.hinh:it.set!=null&&SETC[it.set]!=null?SETC[it.set]:it.leg?5:TC[Math.max(0,Math.min(6,it.tier|0))])(S.heroes[c]&&S.heroes[c].eq[s]);
+ const ANH={},tai=n=>{let a=ANH[n];if(!a){a=ANH[n]=new Image();a.src='xoay-mon/'+n+'2d.webp'}return a.complete&&a.naturalWidth?a:null};
+ const san=(c,tam,b)=>{let ok=true;for(const i of new Set(b))for(const p of['m_','ml_'])if(!tai(p+c+'_'+tam+CAP[i]))ok=false;return ok};
+ // giữ bộ cũ trên người tới khi hình bộ mới tải xong, tránh chớp
+ const giu={};function mac(c,tam){const b=O.map(s=>bac(c,s)),k=c+tam;if(san(c,tam,b))giu[k]=b;return giu[k]||null}
+ const on=c=>!window.MONTAT&&!!J[c]&&!!mac(c,'n');
+ const GH=new Map(),px=(n,q)=>{const c=document.createElement('canvas');c.width=q[2];c.height=q[3];const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(tai(n),q[0],q[1],q[2],q[3],0,0,q[2],q[3]);return g.getImageData(0,0,q[2],q[3]).data};
+ // ghép một khung từ món của nhiều cấp; vũ khí đứng ở đúng tay của áo đang mặc
+ function ghep(c,tam,t,b){const id=c+tam+t+b.join('');let R=GH.get(id);if(R){GH.delete(id);GH.set(id,R);return R}
+  const q=J[c]._s[tam][t],w=q[2],h=q[3],K={},L={},D=new ImageData(w,h),d=D.data,cap=n=>b[O.indexOf(NH[n])],a2=cap(2);for(const i of new Set(b)){K[i]=px('m_'+c+'_'+tam+CAP[i],q);const l=px('ml_'+c+'_'+tam+CAP[i],q),m=L[i]=new Uint8Array(w*h);for(let j=0;j<m.length;j++)m[j]=Math.round(l[j*4]/30)}
+  const of=(J[c]._o||{})[tam=='b'?t[0]:tam=='r'?'r':'_'];let gx=0,gy=0,gn=0;const V5=[];
+  for(const n of THU){const i=cap(n),A=K[i],l=L[i];let ox=0,oy=0;if(of&&(n==5||n==7)){ox=of[a2][0]-of[i][0];oy=of[a2][1]-of[i][1]}
+   for(let y=0;y<h;y++)for(let x=0,j=y*w;x<w;x++,j++)if(l[j]==n){const X=x+ox,Y=y+oy;if(X<0||Y<0||X>=w||Y>=h)continue;const e=(Y*w+X)*4,f=j*4;d[e]=A[f];d[e+1]=A[f+1];d[e+2]=A[f+2];d[e+3]=255;if(n==7){gx+=X;gy+=Y;gn++}else if(n==5)V5.push(X,Y)}}
+  // khe hở nhỏ giữa hai món khác cấp: lấy màu áo cùng hàng
+  const l2=L[a2],A2=K[a2];for(let y=0;y<h;y++){let tr=-1;for(let x=0;x<w;x++){const j=y*w+x;if(l2[j]==2){tr=x;continue}if(!l2[j]||d[j*4+3])continue;let p=x+1;while(p<w&&l2[y*w+p]!=2&&p-x<22)p++;const s=tr>=0&&x-tr<22?(p<w&&l2[y*w+p]==2&&p-x<x-tr?p:tr):-1;if(s<0||p>=w||l2[y*w+p]!=2)continue;const f=(y*w+s)*4,e=j*4;d[e]=A2[f];d[e+1]=A2[f+1];d[e+2]=A2[f+2];d[e+3]=255}}
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').putImageData(D,0,0);
+  let vk=q.slice(6);if(tam=='b'||tam=='r'){vk=[];if(gn&&V5.length){gx/=gn;gy/=gn;let m=-1,tx=0,ty=0;for(let j=0;j<V5.length;j+=2){const e=(V5[j]-gx)**2+(V5[j+1]-gy)**2;if(e>m){m=e;tx=V5[j];ty=V5[j+1]}}vk=[gx,gy,tx,ty]}}
+  R={cv,w,h,ax:q[4],ay:q[5],vk,id,P:[...new Set(b)]};if(GH.size>170)GH.delete(GH.keys().next().value);GH.set(id,R);return R}
+ // thu về đúng cỡ hạt của quái rồi ép vào bảng màu của các cấp đang mặc
+ const HT=new Map(),ht=document.createElement('canvas'),hx=ht.getContext('2d',{willReadFrequently:true}),BM=new Map();
+ function bang(c,P){const k=c+P;let r=BM.get(k);if(!r){const s=new Set();P.forEach(i=>{const p=J[c]._p[i];for(let j=0;j<p.length;j+=3)s.add(p[j]<<16|p[j+1]<<8|p[j+2])});r=Uint8Array.from([...s].flatMap(v=>[v>>16,v>>8&255,v&255]));BM.set(k,r)}return r}
+ function hat(c,R,s,fx=1){const k=R.id+'|'+s+'|'+fx;let o=HT.get(k);if(o)return o;const w=Math.max(1,Math.round(R.w*s*fx)),h=Math.max(1,Math.round(R.h*s)),P=bang(c,R.P);
+  if(ht.width<w||ht.height<h){ht.width=Math.max(ht.width,w);ht.height=Math.max(ht.height,h)}hx.clearRect(0,0,w,h);hx.imageSmoothingEnabled=true;hx.imageSmoothingQuality='high';hx.drawImage(R.cv,0,0,w,h);const D=hx.getImageData(0,0,w,h),d=D.data,nho=new Map();
+  for(let i=0;i<d.length;i+=4){if(d[i+3]<=62){d[i+3]=0;continue}d[i+3]=255;const v=(d[i]>>2)<<12|(d[i+1]>>2)<<6|d[i+2]>>2;let b=nho.get(v);if(b==null){let m=1e9;for(let p=0;p<P.length;p+=3){const e=d[i]-P[p],f=d[i+1]-P[p+1],l=d[i+2]-P[p+2],t=e*e*.9+f*f*1.6+l*l*.7;if(t<m){m=t;b=p}}nho.set(v,b)}d[i]=P[b];d[i+1]=P[b+1];d[i+2]=P[b+2]}
+  o=document.createElement('canvas');o.width=w;o.height=h;o.getContext('2d').putImageData(D,0,0);if(HT.size>700)HT.delete(HT.keys().next().value);HT.set(k,o);return o}
+ // ---- hướng và bước chân
+ let lx,ly,lt=0,vx=0,vy=0,pha=0,huong='d',ko0=0,di=0,tdi=-9e9;const PHEP={mage:1,sage:1,archer:1};
+ function theo(now){if(lx==null){lx=CAM.hx;ly=CAM.hy}if(now==lt)return;const dt=Math.max(1,now-lt),dx=CAM.hx-lx,dy=CAM.hy-ly,d=Math.hypot(dx,dy);lx=CAM.hx;ly=CAM.hy;lt=now;
+  if(d>1.6||dt>400){vx=vy=0;di=0;return}// đổi bản đồ hoặc nhảy chỗ: không tính là bước
+  const k=1-Math.exp(-dt/70);vx+=(dx/dt*1000-vx)*k;vy+=(dy/dt*1000-vy)*k;const v=Math.hypot(vx,vy);
+  if(d>1e-4){pha+=d;tdi=now}di=now-tdi<70&&v>.25;if(!di&&now-tdi>160)pha=0;
+  if(di){const ax=Math.abs(vx),ay=Math.abs(vy),ng=huong=='l'||huong=='r';// đi chéo: nhìn nghiêng theo chiều ngang; chỉ quay mặt/lưng khi đi dọc rõ rệt
+   if(ax>=ay*(ng?.42:.62))huong=vx<0?'l':'r';else huong=vy<0?'u':'d'}}
+ // một chu kỳ hai bước dài bằng đúng quãng bàn chân quét trên đất (đo theo chiều cao người)
+ // một vòng = 224 điểm ảnh gốc, người cao 2*_h điểm; đo trong game: người cao 58,2 px khi một ô rộng 28,87 px
+ const VONG=()=>225.8/J[S.cls]._h;
+ function dang(now){const c=S.cls,ph=PHEP[c],t=(a,q)=>{for(let i=0;i<a.length;i+=2)if(q<a[i])return a[i+1];return'hoi'};theo(now);
+  if(B&&B.ko){ko0=ko0||now;return[now-ko0<220?'nga':'nam',0]}ko0=0;
+  const u=(now-(CAM.cast||-9e9))/(ADUR[CAM.ck]||900),w=(now-(CAM.sw||-9e9))/300,h=(now-(CAM.mhit||-9e9))/420;
+  if(u>=0&&u<1)return ph?[t([.1,'phep0',.3,'phep1',.5,'phep'+(1+(now/110|0)%2),.55,'chem0',.7,'chem1',.86,'chem2'],u),u<.3?Math.sin(u/.3*1.57)*34:u<.5?34+Math.sin(now/90)*2:u<.72?34*(1-(u-.5)/.22):0]
+   :[t([.06,'vung0',.13,'vung1',.47,'nhay',.52,'chem0',.7,'chem1',.86,'chem2'],u),u<.13?0:u<.42?Math.sin((u-.13)/.29*1.57)*26:u<.52?26*(1-(u-.42)*10):0];
+  if(w>=0&&w<1.25)return[t([.1,'vung0',.2,'vung1',.3,'vung2',.38,'chem0',.65,'chem1',.95,'chem2'],w),0];
+  if(h>=0&&h<1)return[h<.5?'dau0':'dau1',0];
+  if(di)return['di'+Math.floor(pha/VONG()*8)%8,0];
+  if(view=='battle'&&B&&B.m&&!B.dead)return['thu'+(now/430|0)%2,0];
+  return['dung'+(now/280|0)%4,0]}
+ // chọn tấm hình: đi và đứng theo 4 hướng; ra đòn, thủ, trúng đòn luôn quay ngang về phía quái
+ function chon(now){const c=S.cls;let[t,up]=dang(now),h=MON.ep||huong,tam='n',lat=false;const danh=!/^d[iu]/.test(t);if(MON.epdang){t=MON.epdang;up=0}
+  if(danh)h=(view=='battle'&&B&&B.m?CAM.flip:h=='l')?'l':'r';
+  if(!danh&&(h=='u'||h=='d')){tam='b';t=(h=='u'?'l':'t')+t}
+  else if(h=='l'){if(!danh&&J[c]._s.r&&mac(c,'r')){tam='r';t='r'+t}else lat=true}
+  if(tam=='n'&&window.GIO&&/^(dung|thu)/.test(t)&&typeof BS!='undefined'&&BS.n>=8&&CANH.key===2&&view=='battle'){const n=t.replace(/\d/,'')+(lat?'n':'p')+(now/(t[0]=='d'?280:215)|0)%4;if(J[c]._s.g[n]&&mac(c,'g')){tam='g';t=n}}
+  let b=mac(c,tam);if(!b){if(tam=='b'||tam=='r'){lat=h=='l';t=t.slice(1)}tam='n';b=mac(c,'n')}
+  const R=ghep(c,tam,t,b);MON.ten=t;MON.huong=h;return{R,t,up,lat,b,z:350/J[c]._h}}
+ // cánh ở hình nghiêng là lớp riêng, vỗ nhẹ; mặt trước, lưng, trái có cánh vẽ liền
+ function canh(q,now,gap){const c=S.cls,C=J[c]._s.n.canh;if(!C||q.b[1]<3||q.R.vk.length<6)return null;const nh=now-(CAM.cast||-9e9)<700||now-(CAM.sw||-9e9)<260,v=Math.sin(now/(nh?95:430))*(nh?.16:.07),R=ghep(c,'n','canh',q.b.map(()=>q.b[1]));return{R,k:gap,fx:Math.round((1+v)*25)/25,X:q.R.vk[4]-q.R.ax,Y:q.R.vk[5]-q.R.ay,lx:C[6],ly:C[7]}}
+ let gk=1,gt=0;const gap=()=>{const n=performance.now(),d=view=='battle'&&B&&B.m?.62:1;gk+=Math.max(-1,Math.min(1,(n-gt)/180))*(d-gk);gt=n;return Math.abs(d-gk)<.02?gk=d:Math.round(gk*20)/20},tam=document.createElement('canvas');let tx;
+ const cu={draw:X2D.draw,bong:X2D.bong,mat:X2D.mat,nguoi:X2D.nguoi};
+ // ánh sáng vũ khí mượn đúng hàm cũ, theo chiều hình đang vẽ
+ function sang(g,img,now,q,tr){if(q.R.vk.length<4)return;const m=g.getTransform(),ng=m.a<0;g.save();if(ng!=q.lat){g.translate(img.width,0);g.scale(-1,1)}X2D.phu(g,img,now,{t:q.R.id,ax:q.R.ax,ay:q.R.ay,z:q.z,by:img.height-8,up:q.up,vk:q.R.vk},tr);g.restore()}
+ X2D.draw=(g,img,now)=>{if(!on(S.cls))return cu.draw.call(X2D,g,img,now);const c=S.cls,q=chon(now),m=g.getTransform(),sc=Math.hypot(m.a,m.b)||1,n=window.PXN||(sc*300<165?1:Math.max(2,Math.round(sc*300/135))),s=Math.round(sc*q.z/n*96)/96,X=img.width/2,y=img.height-8-q.up,o=hat(c,q.R,s);
+  X2D.px=s*130;X2D.n=n;X2D.ten=q.t;X2D.k=c+q.b.join('');MON.caoman=J[c]._h*s*n;MON.vt=[m.a*X+m.c*y+m.e,m.b*X+m.d*y+m.f];
+  sang(g,img,now,q,false);g.save();g.setTransform(q.lat?-1:1,0,0,1,Math.round(m.a*X+m.c*y+m.e),Math.round(m.b*X+m.d*y+m.f));g.imageSmoothingEnabled=false;
+  const C=canh(q,now,gap());if(C){const cs=Math.round(s*C.k*96)/96,cc=hat(c,C.R,cs,C.fx);g.drawImage(cc,Math.round(C.X*s-C.lx*cs*C.fx)*n,Math.round(C.Y*s-C.ly*cs)*n,cc.width*n,cc.height*n)}
+  g.drawImage(o,-Math.round(q.R.ax*s)*n,-Math.round(q.R.ay*s)*n,o.width*n,o.height*n);g.restore();sang(g,img,now,q,true);return true};
+ X2D.bong=(img,now)=>{if(!on(S.cls))return cu.bong.call(X2D,img,now);const q=chon(now),W=img.width,H=img.height;if(tam.width!=W||tam.height!=H){tam.width=W;tam.height=H;tx=tam.getContext('2d')}tx.setTransform(1,0,0,1,0,0);tx.clearRect(0,0,W,H);if(CAM.flip&&!q.lat){tx.translate(W,0);tx.scale(-1,1)}const z=q.z,C=canh(q,now,gap());if(C)tx.drawImage(C.R.cv,W/2+C.X*z-C.lx*z*C.k,H-8-q.up+C.Y*z-C.ly*z*C.k,C.R.w*z*C.k,C.R.h*z*C.k);tx.drawImage(q.R.cv,W/2-q.R.ax*z,H-8-q.up-q.R.ay*z,q.R.w*z,q.R.h*z);return tam};
+ // ảnh đại diện và ô Nhân vật: cùng món đang mặc
+ const mt=document.createElement('canvas');
+ X2D.mat=cv=>{const c=S.cls;if(!J[c])return cu.mat.call(X2D,cv);const b=mac(c,'n');if(!b)return 0;const R=ghep(c,'n','dung0',b),[u,v,n]=J[c]._m,N=cv.width,k=Math.max(1,Math.round(N/n)),w=Math.ceil(N/k),y=mt.getContext('2d'),q={R,b,z:1};mt.width=mt.height=w;const C=canh(q,0,1);y.imageSmoothingEnabled=false;const X=Math.round(w/2-u),Y=Math.round(w/2+J[c]._h-v);if(C)y.drawImage(C.R.cv,Math.round(X+C.X-C.lx),Math.round(Y+C.Y-C.ly));y.drawImage(R.cv,Math.round(X-R.ax),Math.round(Y-R.ay));const g=cv.getContext('2d');g.clearRect(0,0,N,N);g.imageSmoothingEnabled=false;g.drawImage(mt,0,0,w*k,w*k);cv._k=X2D.k=c+b.join('');return 1};
+ X2D.nguoi=(cv,now)=>{const c=S.cls;if(!J[c])return cu.nguoi.call(X2D,cv,now);const b=mac(c,'n');if(!b)return 0;const R=ghep(c,'n','dung'+(now/280|0)%4,b),q={R,b,z:2,up:0,lat:false},f=figCanvas(c),g=cv.getContext('2d'),X=cv.width/2,Y=cv.height-4;g.clearRect(0,0,cv.width,cv.height);
+  const p=tr=>{if(!f||!f.lay)return;g.save();g.translate(X-f.width/2,0);X2D.phu(g,f,now,{t:R.id,ax:R.ax,ay:R.ay,z:2,by:Y,up:0,vk:R.vk},tr);g.restore()};p(false);g.imageSmoothingEnabled=false;const C=canh(q,now,1);if(C)g.drawImage(C.R.cv,Math.round(X+(C.X-C.lx*C.fx)*2),Math.round(Y+(C.Y-C.ly)*2),Math.round(C.R.w*C.fx)*2,C.R.h*2);g.drawImage(R.cv,Math.round(X-R.ax*2),Math.round(Y-R.ay*2),R.w*2,R.h*2);p(true);return 1};
+ return{J,xem,bac,on,mac,O,CAP,ghep,get di(){return di},get v(){return[vx,vy]},get pha(){return pha},GH,HT}})();
+/* bản thử: đồ khởi đầu mang hình đúng cấp chọn trên link; món nhặt hay thay sau đó theo cấp của chính món */
+if(window.T0){const o=T0,gan=(c,lv)=>{const i=Math.max(0,[1,6,16,28,45,60].filter(v=>lv>=v).length-1);for(const it of Object.values(S.heroes[c].eq))if(it)it.hinh=i};if(S&&S.cls)gan(S.cls,S.heroes[S.cls].lv);T0=(c,lv,...a)=>{const t=o(c,lv,...a);gan(c,lv);return t}}
+/* ---- bảng thử đồ của bản thử: bấm mũi tên đổi hình từng món, không đổi chỉ số ---- */
+(()=>{const T={weapon:['Vũ khí','Weapon'],armor:['Áo, cánh','Armor, wings'],helm:['Mũ','Helm'],gloves:['Găng','Gloves'],boots:['Giày','Boots'],shield:['Khiên, đai','Shield, belt']},en=()=>typeof UI!='undefined'&&UI=='en',L=(a,b)=>en()?b:a;
+ const e=document.createElement('div');e.id='thudo';e.innerHTML='<style>#thudo{position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:60;font:600 13px/1.2 inherit;color:#f3e6c4;user-select:none}#thudo button{font:inherit;color:inherit;background:#3a2a1c;border:2px solid #8a6a3a;cursor:pointer;padding:5px 9px;image-rendering:pixelated}#thudo button:hover{background:#5a4026}#thudo .b{display:none;margin-top:6px;padding:8px;background:rgba(24,16,12,.93);border:2px solid #8a6a3a;width:212px}#thudo.mo .b{display:block}#thudo .h{display:flex;align-items:center;gap:6px;margin:4px 0}#thudo .h span{flex:1}#thudo .h b{width:34px;text-align:center;color:#ffd45a}#thudo .h button{padding:3px 8px}#thudo .c button{padding:4px 7px;margin:6px 4px 0 0}#thudo small{display:block;margin-top:8px;color:#c9b48a;font-weight:400}</style><button class="m"></button><div class="b"></div>';
+ const ve=()=>{e.querySelector('.m').textContent=L('Thay đồ','Change gear');e.querySelector('.b').innerHTML=MON.O.map(s=>`<div class="h"><span>${L(...T[s])}</span><button data-s="${s}" data-d="-1">◀</button><b>${+MON.CAP[MON.bac(S.cls,s)]}</b><button data-s="${s}" data-d="1">▶</button></div>`).join('')+`<div class="c">${MON.CAP.map((c,i)=>`<button data-b="${i}">${+c}</button>`).join('')}</div><div class="c"><button data-r="1">${L('Theo đồ đang mặc','Use equipped')}</button><button data-t="1">${L('Mở tủ đồ','Open wardrobe')}</button></div><small>${L('Số là cấp của món. Chỉ đổi hình, không đổi chỉ số.','Numbers are item levels. Looks only, stats stay.')}</small>`};
+ e.addEventListener('mousedown',v=>v.preventDefault());e.addEventListener('click',v=>{const b=v.target.closest('button');if(!b)return;const d=b.dataset;if(b.className=='m'){e.classList.toggle('mo');MON.mo=1}else if(d.s)MON.xem[d.s]=(MON.bac(S.cls,d.s)+ +d.d+6)%6;else if(d.b)MON.O.forEach(s=>MON.xem[s]=+d.b);else if(d.r)MON.O.forEach(s=>delete MON.xem[s]);else if(d.t)openTab('party');ve()});
+ const vao=()=>{if(typeof S!='undefined'&&S&&S.cls&&window.VAOXONG){ve();document.body.append(e)}else setTimeout(vao,300)};vao()})();

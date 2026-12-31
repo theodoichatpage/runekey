@@ -21,6 +21,10 @@ def bang(c,h):
         for _ in range(3):
             t=np.zeros_like(nen);t[1:]|=nen[:-1];t[:-1]|=nen[1:];t[:,1:]|=nen[:,:-1];t[:,:-1]|=nen[:,1:];nen|=t&(mn>165)&(mx-mn<46)
         a[...,3]=np.where(nen,0,255)
+    if (c,h)==('archer','trai'):# trắng đục còn kẹt trong lòng cung và khe tay
+        r=a[...,:3].astype(int);l=nhan((a[...,3]>110)&(r.min(2)>222)&(r.max(2)-r.min(2)<16));n=np.bincount(l.ravel());n[0]=0;k=np.isin(l,np.flatnonzero(n>420))
+        for _ in range(2):t=np.zeros_like(k);t[1:]|=k[:-1];t[:-1]|=k[1:];t[:,1:]|=k[:,:-1];t[:,:-1]|=k[:,1:];k|=t&(r.min(2)>170)&(r.max(2)-r.min(2)<40)
+        a[k]=0
     a[...,3]=np.where(a[...,3]>110,255,0);l=nhan(a[...,3]>0);n=np.bincount(l.ravel());a[...,3][np.isin(l,np.flatnonzero(n<14))]=0;a[a[...,3]==0]=0;KHO[c,h]=a;return a
 def khe(a):# mốc cắt theo khoảng trống thật giữa các ô
     m=a[...,3]>0;y=430+int(np.argmin(m[430:580].sum(1)));y=int(np.mean([v for v in range(430,580) if m[v].sum()==m[y].sum()]));X=[]

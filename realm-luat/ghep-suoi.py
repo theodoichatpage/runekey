@@ -94,4 +94,9 @@ U("g.lineWidth=9*rt;g.strokeStyle='rgba(16,6,4,.62)';g.strokeText(q.s,q.x,q.y-t*
 U("if(CAM.fx.length){g.save();g.globalAlpha=1;g.globalCompositeOperation='source-over';g.imageSmoothing","if(CAM.fx.length){g.save();g.globalAlpha=SV()?.74:1;g.globalCompositeOperation='source-over';g.imageSmoothing")
 U("g.globalAlpha=.85*(1-t)*(1-t);g.fillStyle=q.c||'#fff';","g.globalAlpha=(typeof SV=='function'&&SV()?.34:.85)*(1-t)*(1-t);g.fillStyle=q.c||'#fff';")
 t=t.replace('<head>',"<head><script>/* bản thử: bộ nhớ riêng trong trang, không đụng bản lưu nào */{const m={};const st=new Proxy({},{get:(_,k)=>k==='getItem'?a=>m[a]??null:k==='setItem'?(a,b)=>{m[a]=''+b}:k==='removeItem'?a=>{delete m[a]}:k==='clear'?()=>{for(const a in m)delete m[a]}:m[k],set:(_,k,v)=>(m[k]=''+v,true),deleteProperty:(_,k)=>delete m[k],has:(_,k)=>k in m,ownKeys:()=>Object.keys(m),getOwnPropertyDescriptor:(_,k)=>k in m?{value:m[k],enumerable:true,configurable:true}:undefined});Object.defineProperty(window,'localStorage',{value:st})}</script>",1)
+# nhân vật ghép từng món, 4 hướng: nhan-vat.js nạp ngay sau phần nhân vật cũ
+U("return{on,J,A,anh,hat,mat,nguoi,","return{on,J,A,anh,hat,mat,nguoi,phu,")
+MJ={os.path.basename(f)[2:-5]:json.load(open(f)) for f in glob.glob('xoay-mon/m_*.json')}
+open('nhan-vat.js','w',encoding='utf-8',newline='\n').write(open('xoay/mon2d.js',encoding='utf-8').read().replace('/*TOADO*/{}',json.dumps(MJ,separators=(',',':'))))
+U('<script src="do-khung.js"></script>','<script src="nhan-vat.js"></script><script src="do-khung.js"></script>')
 open('ban-suoi.html','w',encoding='utf-8',newline='\n').write(t);print('ban-suoi.html',len(t))
