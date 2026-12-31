@@ -43,3 +43,8 @@ Chạy trong `realm-luat/`:
 
 ## Giữ nguyên
 Luật gõ, sát thương, va chạm, chỉ số, bản lưu. Không sửa tay `choi/`.
+
+## Môi trường các vùng (31/12)
+- `realm-luat/moi-truong.js`: gió theo đợt, cỏ dày thưa và rẽ theo chân, bóng mây, tuyết nhiều lớp, dấu chân (tuyết, cát, bùn, đường đất). Thêm `&canh=0` vào link để so với bản cũ.
+- `che-khuat-suoi.js` do `ghep-suoi.py` sinh từ `main92/che-khuat.js`: mỗi vật che giữ một tấm riêng, hết nghẽn khi nhiều quái đứng sau vật cảnh.
+- FPS trung bình, 1280×720, Vega 8, mật độ quái gốc (tắt → bật): Suối 49,8 → 51,1; Rừng 47,2 → 46,2; Sa Mạc 52,7 → 48,7; Núi Tuyết 25,8 → 37,0 (đã gồm sửa vật che).

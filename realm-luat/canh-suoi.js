@@ -556,7 +556,7 @@ let rays93;function air(g,W,H,now){
  const t=now*.001;
  g.save();g.setTransform(1,0,0,1,0,0);
  if(!night){
-  for(let i=0;i<(Z===11?120:25);i++){
+  for(let i=0;i<(Z===11?MT.on?0:120:25);i++){
     const u=(i*.619+t*.079)%1,x=(i*.384+t*.019+.027*sin(5*u+i)+10-CAM.x*.032)%1;
     g.save();g.translate(x*W,H*(.08+.67*u));g.rotate(i+u*6);
     g.globalAlpha=.66*sin(pi*u);g.fillStyle=Z===11?'#ffffff':['#fff8c1','#ffdf86','#fff6ac'][i%3];
@@ -623,7 +623,7 @@ function init(){
     s.fragmentShader='varying vec3 field;uniform float rtime;uniform vec2 rhero;uniform vec3 stepOrigin;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
     float cx=field.x+rtime*.17;
     float ca=sin(cx*.66+field.z*.24)+.61*cos(field.z*1.25-cx*.4)+.27*sin(cx*1.7+field.z);
-    ${N<3?'':'diffuseColor.rgb*=mix(vec3(.53,.67,.74),vec3(1.06,1.04,.94),smoothstep(-1.1,.6,ca));'}
+    ${N<3?'':'diffuseColor.rgb*=mix('+MT.CA+',vec3(1.06,1.04,.94),smoothstep(-1.1,.6,ca));'}
     float z=field.z-22.5;
          float dx=field.x;
      float edge=1.13+${waterGL}+.035*sin(5.*z+rtime*2.);
@@ -760,7 +760,7 @@ if(edge<1.27&&${Z2?'false':'true'}){
     return group
   })
  }}
- dressing();if(Z2){BS.bui({T,scene,height,mat:colorsOfFall[0],geo:nursery.tree_maple_2.children[1].geometry});BS.init({T,scene,camera,renderer,height,waterAt,D})}else{if(VX.la(Z))BS.bui({T,scene,height,mat:colorsOfFall[0],geo:nursery.tree_maple_2.children[1].geometry});VX.init(Z,{T,scene,camera,renderer})}
+ MT.init(Z,{T,scene,height,nuoc:waterAt,xaDuong:dist});dressing();if(Z2){BS.bui({T,scene,height,mat:colorsOfFall[0],geo:nursery.tree_maple_2.children[1].geometry});BS.init({T,scene,camera,renderer,height,waterAt,D})}else{if(VX.la(Z))BS.bui({T,scene,height,mat:colorsOfFall[0],geo:nursery.tree_maple_2.children[1].geometry});VX.init(Z,{T,scene,camera,renderer})}
  // Quantize the lit result in display space, keeping all other maps untouched.
  const seen=new Set();
  scene.traverse(node=>{
@@ -778,6 +778,7 @@ if(edge<1.27&&${Z2?'false':'true'}){
    m.customProgramCacheKey=()=>key+(guard?'-pixel-clear93':'-pixel-day')+'-v'+Z;
    m.onBeforeCompile=function(shader,engine){
      prior.call(this,shader,engine);if(Z2?N>=3:VX.co(Z))BS.xa(shader);
+     if(MT.on)MT.mat(shader,Z);
      if(guard){
       shader.uniforms.clearHero93=guard93;
       shader.vertexShader='varying vec3 clearPoint93;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nclearPoint93=(modelMatrix*vec4(transformed,1.)).xyz;');
@@ -827,7 +828,7 @@ function grass(){
  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
  const mat=new T.MeshLambertMaterial({map:tex,alphaTest:.38,alphaToCoverage:false,vertexColors:true});
  mat.onBeforeCompile=s=>{
-  s.uniforms.rtime=clock;s.uniforms.rhero=hero;
+  if(MT.on)return MT.co(s);s.uniforms.rtime=clock;s.uniforms.rhero=hero;
   s.uniforms.tail=tail;s.uniforms.stride=footPhase;
   s.vertexShader=`float gust(vec3 pos,float time){
     float a=dot(pos.xz,vec2(.35,.21))-time*1.1;
@@ -854,9 +855,10 @@ function grass(){
    let d=4;for(const [x0,z0,u,v,k] of close){const f=Math.max(0,Math.min(1,((x-x0)*u+(z-z0)*v)*k));d=Math.min(d,(x-x0-u*f)**2+(z-z0-v*f)**2)}
    if(waterAt(x,z)<.14||(Z===-1?z<22.2||Math.abs(x-10)<1.83:paved&&(![0,6].includes(Z)||Math.abs(z-20)<5)))continue;
    if(d<1.86+rand()*.65)continue;
-   const y=height(x,z)-.081,h=(.53+rand()*.37)*(.87+.16*sin(x*1.55+z))*(d<2.25?.65:1),w=.42+rand()*.185;
+   if(MT.thua(x,z))continue;
+   const y=height(x,z)-.081,h=MT.cao(x,z)*(.53+rand()*.37)*(.87+.16*sin(x*1.55+z))*(d<2.25?.65:1),w=.42+rand()*.185;
    const m=.83+.15*rand()+.16*sin(z*1.7+x*.4)+.105*cos(z+x)+.14*sin(x*.83+z*.4),t=rand()<.07&&sin(z*2.4)+cos(x*1.3)>.25?2:[0,1,3][i%3];
-   for(let layer=0;layer<=(ix%2===0&&d>2.25&&a<40&&b<40?1:0);layer++){
+   for(let layer=0;layer<=((MT.on?d>2.1&&MT.cum(x,z)>.5:ix%2===0&&d>2.25&&a<40&&b<40)?1:0);layer++){
    const k=v.length/3,dx=layer?.18:0,dz=layer?.22:0;
    for(let j=0;j<4;j++){
     const u=j%2,r=j>>1,xx=x+dx+(u*2-1)*w*(layer?.73:1),zz=z+dz+(u-.5)*.27*sin(i*23);
@@ -919,7 +921,7 @@ function paint(g,W,H,sc,now,dt){
    mesh.material.opacity=alpha;mesh.material.transparent=alpha<1;mesh.material.depthWrite=alpha>=1
   }
  }
- clock.value=now*.001;hero.value.set(CAM.hx,CAM.hy);
+ clock.value=now*.001;hero.value.set(CAM.hx,CAM.hy);MT.update(clock.value,CAM.hx,CAM.hy,camera,h);
  if(tail.value.distanceTo(hero.value)>2)tail.value.copy(hero.value);
  tail.value.lerp(hero.value,1-exp(-dt*(Z2?1.9:5.5)));
  footPhase.value=sin(now*.018)*Math.min(1,tail.value.distanceTo(hero.value)*2.6);
@@ -934,7 +936,7 @@ function paint(g,W,H,sc,now,dt){
   const dz=tr.position.z-pz,edge=Math.abs(tr.position.x-px)-tr.userData.radius;
   const alpha=Math.min(1,Math.max(0,(3.9-dz)/2.3),Math.max(0,Math.max(edge-1.4,-dz)*.78));
   tr.visible=alpha>.08&&dz>(Z===7?-30:-35)&&edge<Math.min(29,(Z===7?12:19)-.74*dz)&&dz<7;
-  if(tr.visible)tr.rotation.z=N<8?0:Z2?-.012-.016*(.6+.4*sin(tr.position.x*.35+tr.position.z*.21-clock.value*1.1)):.012*sin(clock.value*1.72+tr.position.x*.61+tr.position.z*.87);if(N<1)tr.visible=false;
+  if(tr.visible)tr.rotation.z=MT.on?MT.nghieng(tr.position,clock.value):N<8?0:Z2?-.012-.016*(.6+.4*sin(tr.position.x*.35+tr.position.z*.21-clock.value*1.1)):.012*sin(clock.value*1.72+tr.position.x*.61+tr.position.z*.87);if(N<1)tr.visible=false;
   if(tr.isGroup){
    const target=tr.visible?T.MathUtils.smoothstep(alpha,.08,1):0;
    const prev=tr.userData.fade95??target;
@@ -1045,10 +1047,10 @@ function shade(g,x,z,now,img,X,Y,w,h,flip){
   const radius=Math.min(3.3,tr.userData.radius||2.3);
   lightAtFoot=Math.min(lightAtFoot,Math.max(0,Math.min(1,(dx*dx+dz*dz-radius*radius*.54)/(radius*radius+.01))));
  }
- g.filter=lightAtFoot<.48?'brightness(.78) saturate(.86)':'sepia(.24) saturate(1.13) brightness(1.03)';
+ g.filter=lightAtFoot<.48||MT.on&&Z!==10&&Z!==13&&MT.may(x,z,now*.001)>.6?'brightness(.78) saturate(.86)':'sepia(.24) saturate(1.13) brightness(1.03)';
  g.shadowColor='transparent';g.shadowBlur=0;
 }
-return {paint,click,shade,fieldBlocked,contact,detach(){if(Z2)BS.dispose();else VX.dispose();for(const tr of trees)if(!tr.parent)for(const p of tr.children)if(p.userData.own95)p.material.dispose();renderer?.domElement.remove()},scene,camera,height,trees,layers,get land(){return land},get mark(){return mark}}
+return {paint,click,shade,fieldBlocked,contact,detach(){MT.dispose();if(Z2)BS.dispose();else VX.dispose();for(const tr of trees)if(!tr.parent)for(const p of tr.children)if(p.userData.own95)p.material.dispose();renderer?.domElement.remove()},scene,camera,height,trees,layers,get land(){return land},get mark(){return mark}}
 })();
 
 
@@ -1448,7 +1450,7 @@ function init(){
     s.fragmentShader='varying vec3 field;uniform float rtime;uniform vec2 rhero;uniform vec3 stepOrigin;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
     float cx=field.x+rtime*.17;
     float ca=sin(cx*.66+field.z*.24)+.61*cos(field.z*1.25-cx*.4)+.27*sin(cx*1.7+field.z);
-    diffuseColor.rgb*=mix(vec3(.53,.67,.74),vec3(1.06,1.04,.94),smoothstep(-1.1,.6,ca));
+    diffuseColor.rgb*=mix(${MT.CA},vec3(1.06,1.04,.94),smoothstep(-1.1,.6,ca));
     float z=field.z-22.5;
     float dx=field.x-(14.5+.30*z+.56*sin(z*.87));
     float edge=length(vec2(dx,max(0.,abs(z-8.5)-12.0)))+.064*sin(4.*z)+.046*sin(9.*z);
@@ -1577,7 +1579,7 @@ function init(){
     leaf.geometry=geo;{const o=tr.position;BS.cay({T,tr,i,che:[2,3.5,5,6.5].some(k=>dist(o.x,o.z-k)<1.6)})}
    }
  });
- dressing();BS.bui({T,scene,height,mat:colorsOfFall[0],geo:nursery.tree_maple_2.children[1].geometry});VX.init(3,{T,scene,camera,renderer})
+ MT.init(3,{T,scene,height,nuoc:(x,z)=>z>17.5&&z<44.5?Math.abs(x-creek(z))-1.1:9,xaDuong:dist});dressing();BS.bui({T,scene,height,mat:colorsOfFall[0],geo:nursery.tree_maple_2.children[1].geometry});VX.init(3,{T,scene,camera,renderer})
  // Quantize the lit result in display space, keeping all other maps untouched.
  const seen=new Set();
  scene.traverse(node=>{
@@ -1595,6 +1597,7 @@ function init(){
    m.customProgramCacheKey=()=>key+(guard?'-pixel-clear93':'-pixel-day')+'-v3';
    m.onBeforeCompile=function(shader,engine){
      prior.call(this,shader,engine);BS.xa(shader);
+     if(MT.on)MT.mat(shader,3);
      if(guard){
       shader.uniforms.clearHero93=guard93;
       shader.vertexShader='varying vec3 clearPoint93;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nclearPoint93=(modelMatrix*vec4(transformed,1.)).xyz;');
@@ -1643,7 +1646,7 @@ function grass(){
  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
  const mat=new T.MeshLambertMaterial({map:tex,alphaTest:.38,alphaToCoverage:false,vertexColors:true});
  mat.onBeforeCompile=s=>{
-  s.uniforms.rtime=clock;s.uniforms.rhero=hero;
+  if(MT.on)return MT.co(s);s.uniforms.rtime=clock;s.uniforms.rhero=hero;
   s.uniforms.tail=tail;s.uniforms.stride=footPhase;
   s.vertexShader=`float gust(vec3 pos,float time){
     float a=dot(pos.xz,vec2(.35,.21))-time*1.1;
@@ -1670,9 +1673,10 @@ function grass(){
    let d=4;for(const [x0,z0,u,v,k] of close){const f=Math.max(0,Math.min(1,((x-x0)*u+(z-z0)*v)*k));d=Math.min(d,(x-x0-u*f)**2+(z-z0-v*f)**2)}
    if(Math.abs(x-creek(z))<1.21&&z>18.1&&z<43.95)continue;
    if(d<.94+rand()*.68||Math.hypot(x-12.1,z-9.5)<2.66)continue;
-   const y=height(x,z)-.081,h=(.53+rand()*.37)*(.87+.16*sin(x*1.55+z))*(d<2.25?.65:1),w=.42+rand()*.185;
+   if(MT.thua(x,z))continue;
+   const y=height(x,z)-.081,h=MT.cao(x,z)*(.53+rand()*.37)*(.87+.16*sin(x*1.55+z))*(d<2.25?.65:1),w=.42+rand()*.185;
    const m=.83+.15*rand()+.16*sin(z*1.7+x*.4)+.105*cos(z+x)+.14*sin(x*.83+z*.4),t=rand()<.07&&sin(z*2.4)+cos(x*1.3)>.25?2:[0,1,3][i%3];
-   for(let layer=0;layer<=(ix%2===0&&d>2.25&&a<40&&b<40?1:0);layer++){
+   for(let layer=0;layer<=((MT.on?d>2.1&&MT.cum(x,z)>.5:ix%2===0&&d>2.25&&a<40&&b<40)?1:0);layer++){
    const k=v.length/3,dx=layer?.18:0,dz=layer?.22:0;
    for(let j=0;j<4;j++){
     const u=j%2,r=j>>1,xx=x+dx+(u*2-1)*w*(layer?.73:1),zz=z+dz+(u-.5)*.27*sin(i*23);
@@ -1709,7 +1713,7 @@ function paint(g,W,H,sc,now,dt){
     m.material.opacity=visibility*(night?.46:.05)
   }
   camera.rotation.x=-angle;camera.updateMatrixWorld();guard93.value.set(CAM.hx,height(CAM.hx,CAM.hy),CAM.hy);
- clock.value=now*.001;hero.value.set(CAM.hx,CAM.hy);
+ clock.value=now*.001;hero.value.set(CAM.hx,CAM.hy);MT.update(clock.value,CAM.hx,CAM.hy,camera,h);
  if(tail.value.distanceTo(hero.value)>2)tail.value.copy(hero.value);
  tail.value.lerp(hero.value,1-exp(-dt*5.5));
  footPhase.value=sin(now*.018)*Math.min(1,tail.value.distanceTo(hero.value)*2.6);
@@ -1724,7 +1728,7 @@ function paint(g,W,H,sc,now,dt){
   const dz=tr.position.z-pz,edge=Math.abs(tr.position.x-px)-tr.userData.radius;
   const alpha=Math.min(1,Math.max(0,(3.9-dz)/2.3),Math.max(0,Math.max(edge-1.4,-dz)*.78));
   tr.visible=alpha>.08&&dz>-35&&edge<Math.min(29,19-.74*dz)&&dz<7;
-  if(tr.visible)tr.rotation.z=.012*sin(clock.value*1.72+tr.position.x*.61+tr.position.z*.87);
+  if(tr.visible)tr.rotation.z=MT.on?MT.nghieng(tr.position,clock.value):.012*sin(clock.value*1.72+tr.position.x*.61+tr.position.z*.87);
   if(tr.isGroup){
    const target=tr.visible?T.MathUtils.smoothstep(alpha,.08,1):0;
    const prev=tr.userData.fade95??target;
@@ -1853,10 +1857,10 @@ function shade(g,x,z,now,img,X,Y,w,h,flip){
   const radius=Math.min(3.3,tr.userData.radius||2.3);
   lightAtFoot=Math.min(lightAtFoot,Math.max(0,Math.min(1,(dx*dx+dz*dz-radius*radius*.54)/(radius*radius+.01))));
  }
- g.filter=lightAtFoot<.48?'brightness(.78) saturate(.86)':'sepia(.24) saturate(1.13) brightness(1.03)';
+ g.filter=lightAtFoot<.48||MT.on&&3!==10&&3!==13&&MT.may(x,z,now*.001)>.6?'brightness(.78) saturate(.86)':'sepia(.24) saturate(1.13) brightness(1.03)';
  g.shadowColor='transparent';g.shadowBlur=0;
 }
-return {paint,click,shade,fieldBlocked,contact,detach(){VX.dispose();for(const tr of trees)if(!tr.parent)for(const p of tr.children)if(p.userData.own95)p.material.dispose();renderer?.domElement.remove()},scene,camera,height,trees,layers,get land(){return land},get mark(){return mark}}
+return {paint,click,shade,fieldBlocked,contact,detach(){MT.dispose();VX.dispose();for(const tr of trees)if(!tr.parent)for(const p of tr.children)if(p.userData.own95)p.material.dispose();renderer?.domElement.remove()},scene,camera,height,trees,layers,get land(){return land},get mark(){return mark}}
 })();
 
 

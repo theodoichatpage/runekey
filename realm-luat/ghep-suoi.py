@@ -58,6 +58,21 @@ R("detach(){for(const tr of trees)","detach(){if(Z2)BS.dispose();else VX.dispose
 R("(guard?'-pixel-clear93':'-pixel-day')","(guard?'-pixel-clear93':'-pixel-day')+'-v'+Z")
 # Vực Hư Không: đảo bay đứng trước mặt nhân vật thì mờ hẳn, không che nửa màn hình
 R("          if(visibility95<.001)discard;\n        }\n","          if(visibility95<.001)discard;\n        }\n        ${Z===13?'visibility95*=1.-smoothstep(1.,3.5,clearPoint93.z-clearHero93.z)*smoothstep(.9,1.6,clearPoint93.y);if(visibility95<.02)discard;':''}\n")
+# môi trường chung (moi-truong.js): gió theo đợt, cỏ rẽ và thưa dày, bóng mây, tuyết, dấu chân. ?canh=0 trả về như cũ
+def MOI(z,nuoc,ca):
+    R("mix(vec3(.53,.67,.74),",ca)
+    R(" mat.onBeforeCompile=s=>{\n  s.uniforms.rtime=clock;s.uniforms.rhero=hero;"," mat.onBeforeCompile=s=>{\n  if(MT.on)return MT.co(s);s.uniforms.rtime=clock;s.uniforms.rhero=hero;")
+    R("   const y=height(x,z)-.081,h=","   if(MT.thua(x,z))continue;\n   const y=height(x,z)-.081,h=")
+    R("h=(.53+rand()*.37)*","h=MT.cao(x,z)*(.53+rand()*.37)*")
+    R("layer<=(ix%2===0&&d>2.25&&a<40&&b<40?1:0)","layer<=((MT.on?d>2.1&&MT.cum(x,z)>.5:ix%2===0&&d>2.25&&a<40&&b<40)?1:0)")
+    R("if(tr.visible)tr.rotation.z=","if(tr.visible)tr.rotation.z=MT.on?MT.nghieng(tr.position,clock.value):")
+    R("clock.value=now*.001;hero.value.set(CAM.hx,CAM.hy);","clock.value=now*.001;hero.value.set(CAM.hx,CAM.hy);MT.update(clock.value,CAM.hx,CAM.hy,camera,h);")
+    R("     if(guard){\n","     if(MT.on)MT.mat(shader,"+z+");\n     if(guard){\n")
+    R(" dressing();"," MT.init("+z+",{T,scene,height,nuoc:"+nuoc+",xaDuong:dist});dressing();")
+    R("detach(){","detach(){MT.dispose();")
+    R("lightAtFoot<.48?","lightAtFoot<.48||MT.on&&"+z+"!==10&&"+z+"!==13&&MT.may(x,z,now*.001)>.6?")
+MOI('Z','waterAt',"mix('+MT.CA+',")
+R("i<(Z===11?120:25)","i<(Z===11?MT.on?0:120:25)")
 # Tháp canh dùng bộ dựng cảnh riêng: cùng chân trời, cây và sương
 s0=s;s=c[L:]
 R("  if(name!=='Meadow'&&!name.startsWith('Ridge'))continue;","  if(name!=='Meadow'&&!name.startsWith('Ridge')||name.startsWith('Ridge'))continue;") if "  if(name!=='Meadow'&&!name.startsWith('Ridge'))continue;" in s else R("for(const [name,[pos,colors]] of Object.entries(TowerMesh)){","for(const [name,[pos,colors]] of Object.entries(TowerMesh)){if(name.startsWith('Ridge'))continue;")
@@ -69,6 +84,7 @@ R("detach(){for(const tr of trees)","detach(){VX.dispose();for(const tr of trees
 R("(guard?'-pixel-clear93':'-pixel-day')","(guard?'-pixel-clear93':'-pixel-day')+'-v3'")
 # cây hình trụ thô ở nửa đông bản đồ: thay bằng cùng loại cây lá như nửa tây, gốc giữ nguyên
 R("nursery[i%3===2&&i!==14?'oak':'tree_maple_2'].clone()","nursery.tree_maple_2.clone()");R("if(i%3===2&&i!==14)tr.scale.set(h*.56,h*.76,h*.56);\n  else if(","if(")
+MOI('3','(x,z)=>z>17.5&&z<44.5?Math.abs(x-creek(z))-1.1:9','mix(${MT.CA},')
 open('canh-suoi.js','w',encoding='utf-8',newline='\n').write(c[:K]+s0+s);s=s0
 # trang chơi thử: vào thẳng Bờ Suối bằng nhân vật giả, không ghi bản lưu nào
 t=open('_xoay.html',encoding='utf-8').read()
@@ -76,7 +92,7 @@ import json,glob,os
 GJ={os.path.basename(f)[:-7]:json.load(open(f)) for f in glob.glob('xoay/*_g[0-9][0-9]2d.json')};assert len(GJ)==30
 # tà áo bay cùng chiều gió của cảnh: chỉ khi đứng hoặc thủ thế, đang ở Bờ Suối, từ bước 8
 GIO='''<script>window.GIO=(()=>{const J=%s,A={};return(K,t,now,trai)=>{if(BS.n<8||CANH.key!==2||view!='battle')return null;const d=/^(dung|thu)/.exec(t);if(!d)return null;const k=K.replace('_d','_g');if(!J[k])return null;let a=A[k];if(!a){a=A[k]=new Image();a.src='xoay/'+k+'2d.webp'}if(!a.complete||!a.naturalWidth)return null;const n=d[1]+(trai?'n':'p')+(now/(d[1]=='dung'?280:215)|0)%%4;return{t:n,q:J[k][n],A:a}}})()</script>'''%json.dumps(GJ,separators=(',',':'))
-a='<script src="canh.js"></script>';assert t.count(a)==1;t=t.replace(a,'<script src="suoi.js"></script><script src="nui-suoi.js"></script><script src="suoi-12.js"></script><script src="vung-xa.js"></script><script src="canh-suoi.js"></script>'+GIO)
+a='<script src="canh.js"></script>';assert t.count(a)==1;t=t.replace(a,'<script src="suoi.js"></script><script src="nui-suoi.js"></script><script src="suoi-12.js"></script><script src="vung-xa.js"></script><script src="moi-truong.js"></script><script src="canh-suoi.js"></script>'+GIO)
 V="""<script>(async()=>{const q=new URLSearchParams(location.search);if(q.get('tay')==='1')return;for(let i=0;i<150&&!(window.DICHVU&&window.T0);i++)await new Promise(r=>setTimeout(r,100));
 const c=ALLC.includes(q.get('lop'))?q.get('lop'):'paladin',l=Math.max(1,Math.min(60,+q.get('cap')||60));const nr=Math.random;let sd=+q.get('seed')||673;Math.random=()=>{sd=(Math.imul(sd,1664525)+1013904223)>>>0;return sd/4294967296};await T0(c,l,2);Math.random=nr;if(q.get('en')==='1')setUI('en');window.VAOXONG=true})()</script><script src="do-khung.js"></script>"""
 i=t.rindex('</body>') if '</body>' in t else len(t);t=t[:i]+V+t[i:]
@@ -94,6 +110,22 @@ U("g.lineWidth=9*rt;g.strokeStyle='rgba(16,6,4,.62)';g.strokeText(q.s,q.x,q.y-t*
 U("if(CAM.fx.length){g.save();g.globalAlpha=1;g.globalCompositeOperation='source-over';g.imageSmoothing","if(CAM.fx.length){g.save();g.globalAlpha=SV()?.74:1;g.globalCompositeOperation='source-over';g.imageSmoothing")
 U("g.globalAlpha=.85*(1-t)*(1-t);g.fillStyle=q.c||'#fff';","g.globalAlpha=(typeof SV=='function'&&SV()?.34:.85)*(1-t)*(1-t);g.fillStyle=q.c||'#fff';")
 t=t.replace('<head>',"<head><script>/* bản thử: bộ nhớ riêng trong trang, không đụng bản lưu nào */{const m={};const st=new Proxy({},{get:(_,k)=>k==='getItem'?a=>m[a]??null:k==='setItem'?(a,b)=>{m[a]=''+b}:k==='removeItem'?a=>{delete m[a]}:k==='clear'?()=>{for(const a in m)delete m[a]}:m[k],set:(_,k,v)=>(m[k]=''+v,true),deleteProperty:(_,k)=>delete m[k],has:(_,k)=>k in m,ownKeys:()=>Object.keys(m),getOwnPropertyDescriptor:(_,k)=>k in m?{value:m[k],enumerable:true,configurable:true}:undefined});Object.defineProperty(window,'localStorage',{value:st})}</script>",1)
+# vật che: mỗi vật giữ một tấm mép mềm riêng, vẽ lại khi góc nhìn đổi. Trước đây 14 vật dùng chung một tấm nên trình duyệt sao chép 14 lần mỗi khung
+_c=open('main92/che-khuat.js',encoding='utf-8').read()
+def K(a,b):
+    global _c
+    assert _c.count(a)==1,(_c.count(a),a[:80]);_c=_c.replace(a,b)
+K("const feather=document.createElement('canvas'),fg=feather.getContext('2d');\n function eraseSoft(g,src,x,y,w,h){","const MEM=new Map();\n function eraseSoft(g,src,x,y,w,h,o,giu){")
+K("  if(feather.width<w)feather.width=Math.ceil(w/64)*64;\n  if(feather.height<h)feather.height=Math.ceil(h/64)*64;\n","""  let e=MEM.get(o);const key=giu?[giu,x,y,w,h,cx.toFixed(2),cy.toFixed(2),rx.toFixed(2),ry.toFixed(2)].join():'';
+  if(e&&key&&e.key===key){g.drawImage(e.c,0,0,w,h,x,y,w,h);return}
+  if(!e){if(MEM.size>=24)MEM.delete(MEM.keys().next().value);e={c:document.createElement('canvas')};e.g=e.c.getContext('2d');MEM.set(o,e)}e.key=key;
+  const feather=e.c,fg=e.g;if(feather.width<w)feather.width=Math.ceil(w/64)*64;
+  if(feather.height<h)feather.height=Math.ceil(h/64)*64;
+""")
+K("eraseSoft(g,dst,X,Y,ww,hh);","eraseSoft(g,dst,X,Y,ww,hh,o,dst===scratch95?0:stamp);")
+K("xoa(){cache.clear();","xoa(){cache.clear();MEM.clear();")
+open('che-khuat-suoi.js','w',encoding='utf-8',newline='\n').write(_c)
+U('<script src="che-khuat.js"></script>','<script src="che-khuat-suoi.js"></script>')
 # nhân vật ghép từng món, 4 hướng: nhan-vat.js nạp ngay sau phần nhân vật cũ
 U("return{on,J,A,anh,hat,mat,nguoi,","return{on,J,A,anh,hat,mat,nguoi,phu,")
 MJ={os.path.basename(f)[2:-5]:json.load(open(f)) for f in glob.glob('xoay-mon/m_*.json')}
