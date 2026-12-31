@@ -55,3 +55,5 @@ Tham khảo nhịp và độ mạnh của các video chủ dự án gửi (`C:\U
 - Lô 2 tại 1d9ffae88f08f149f5618c0624fd815d62d4f3cc. Lô 3 có 15 mẫu PNG, 8 tư thế dựng từ mẫu mỗi loài. Chờ ảnh thử và kiểm tra FPS. Còn hiệu ứng chuyên biệt, chiêu lớp và kiểm tra tích hợp.
 
 - Lô 3 tại 7eb00de95bd6a7ab2d2593f41100ee434a4d82b8. Lô 4 có 14 mẫu PNG, 8 tư thế dựng từ mẫu mỗi loài. Chờ ảnh thử và kiểm tra FPS. Còn hiệu ứng chuyên biệt, chiêu lớp và kiểm tra tích hợp.
+
+- Lô 4 tại e38c328106db03c61020cd610d36749befe64eba. Lô 5 có 12 mẫu PNG, 8 tư thế dựng từ mẫu mỗi loài. Chờ ảnh thử và kiểm tra FPS. Còn hiệu ứng chuyên biệt, chiêu lớp và kiểm tra tích hợp.
