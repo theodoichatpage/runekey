@@ -16,7 +16,8 @@ def ghep(dau, scene):
         src += f'\n{{const chart={json.dumps(chart)},images={json.dumps(images)};\n'
         src += 'const veVung=(n,p)=>datVung(DayAtlas[n],p,chart,images);\n'+f.read_text()+'}\n'
     dau = dau.replace('RKExpedition.build(DayAtlas);','RKExpedition.build(DayAtlas);\n// BEGIN-C\n'+src+'// END-C\n')
-    scene = scene.replace(' if(D.expanded)RKExpedition.bridges',' D.ve?.({T,scene,height,loader});\n if(D.expanded)RKExpedition.bridges',1)
+    scene = scene.replace(' if(D.expanded)RKExpedition.bridges',' D.ve?.({T,scene,height,put,slab,merge});\n if(D.expanded&&!D.cau)RKExpedition.bridges',1)
     scene = scene.replace(' camera.aspect=ratio;', ' D.capNhat?.(CAM.hx,CAM.hy);\n camera.aspect=ratio;',1)
     scene = scene.replace("for(const [r,...ps] of path){b.beginPath();for(let k=0;k<ps.length;k+=2)b.lineTo(ps[k]+.5,ps[k+1]+.5);b.stroke()}\n }","for(const [r,...ps] of path){if(D.ve)b.lineWidth=2*r+w-2.84;b.beginPath();for(let k=0;k<ps.length;k+=2)b.lineTo(ps[k]+.5,ps[k+1]+.5);b.stroke()}\n }",1)
+    scene = scene.replace("diffuseColor.rgb=mix(water*", "diffuseColor.rgb=mix(${D.nuocVe || 'water'}*",1)
     return dau,scene
