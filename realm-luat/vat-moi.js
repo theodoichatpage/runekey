@@ -84,5 +84,35 @@ function bang(h,r,G){
  for(let i=0;i<5;i++){const a=i?i*1.57+r():0,d=i?.34+.2*r():0,H=h*(i?.42+.3*r():1.02),R=(i?.2:.32)*(.8+.3*r())*min(1.6,.6+h*.22),ox=cos(a)*d,oz=sin(a)*d*.8,tx=ox+cos(a)*H*(i?.36:.06),tz=oz+sin(a)*H*(i?.3:.05),n=5,o=[(ox+tx)/2,H*.4,(oz+tz)/2],q=(k,t,s)=>[ox+(tx-ox)*t+cos(k*1.2566+i)*R*s,H*t-.05,oz+(tz-oz)*t+sin(k*1.2566+i)*R*s];
   for(let k=0;k<n;k++){const c=C[(k+i)%4],A=q(k,0,.8),B=q(k+1,0,.8),D=q(k,.7,1),E=q(k+1,.7,1);G.tri(c,A,B,D,o);G.tri(c,B,E,D,o);G.tri(k%2?0xe9fbff:0xa6e2f6,D,E,[tx,H,tz],o)}}
 }
-return{on,ve(t,h,q){const f={pine:thong,cliff:vach,gem:bang}[t];if(!on||!f)return false;const G=lo();f(h,xuc(q.x,q.z),G);G.ra(q.T,q.P);return true}}
+/* mặt tuyết Núi Tuyết: hạt pixel gắn tọa độ thế giới, gợn gió, vũng bóng xanh, lấm tấm sáng; ra xa thì mờ dần để không nhấp nháy */
+const DAT=`{
+ vec2 px=field.xz*11.,o=floor(px)/11.;float xa=clamp(1.15-length(fwidth(px))*.75,0.,1.);
+ #define TH(p) fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453)
+ vec2 a=o*.8,b=floor(a),f=a-b;f=f*f*(3.-2.*f);float n1=mix(mix(TH(b),TH(b+vec2(1.,0.)),f.x),mix(TH(b+vec2(0.,1.)),TH(b+vec2(1.,1.)),f.x),f.y);
+ a=o*2.7+9.;b=floor(a);f=a-b;f=f*f*(3.-2.*f);float n2=mix(mix(TH(b),TH(b+vec2(1.,0.)),f.x),mix(TH(b+vec2(0.,1.)),TH(b+vec2(1.,1.)),f.x),f.y);
+ float gon=sin(o.y*6.1+o.x*1.7+n1*7.+n2*2.),h=TH(floor(px)),v=.52*n1+.30*n2+.11*gon*xa+.12*(h-.5)*xa;
+ v=floor(clamp(v,0.,1.)*6.+.5)/6.;
+ diffuseColor.rgb*=mix(vec3(.82,.88,1.09),vec3(1.30,1.25,1.18),smoothstep(.12,.72,v));
+ if(h>.978)diffuseColor.rgb*=1.+.20*xa;else if(h<.022)diffuseColor.rgb*=mix(vec3(1.),vec3(.76,.82,1.),xa);
+}`;
+/* cụm sỏi và bụi quả đỏ ven chân đá: một lưới, một lần vẽ, không có va chạm */
+function vun({T,scene,height,D,xa,nuoc}){
+ const G=lo(),V=[],C=[],col=new T.Color();let sd=4177;const r=()=>(sd=(Math.imul(sd,1664525)+1013904223)>>>0)/4294967296;
+ const cho=(o,them)=>{for(let k=0;k<8;k++){const a=r()*6.283,d=o.radius+them+r()*.7,x=o.x+cos(a)*d,z=o.z+Math.abs(sin(a))*d;if(xa(x,z)>1.45&&nuoc(x,z)>.5&&!D.objects.some(q=>Math.hypot(q.x-x,q.z-z)<q.radius+.12))return[x,z]}return null};
+ const vien=(x,y,z,R,H,c,s)=>{const n=5,a0=r()*6.28,q=(k,m,yy)=>[x+cos(a0+k*1.2566)*R*m,yy,z+sin(a0+k*1.2566)*R*m*.8],o=[x,y+H*.3,z];for(let k=0;k<n;k++){const A=q(k,1.1,y-.04),B=q(k+1,1.1,y-.04),E=q(k,.72,y+H),F=q(k+1,.72,y+H);G.tri(c[k%c.length],A,B,E,o);G.tri(c[(k+1)%c.length],B,F,E,o);G.tri(s,E,F,[x,y+H*1.18,z],o)}};
+ const DA=[0x5c6e93,0x475883,0x7f90b0],DO=[0xff2a34,0xd8142e,0xff5a48];
+ for(const o of D.objects){
+  if(!['cliff','gem','pine'].includes(o.type))continue;const da=o.type!='pine';
+  for(let c=da?2:r()<.35?1:0;c>0;c--){const p=cho(o,.25);if(!p)continue;for(let k=4+Math.floor(r()*5);k>0;k--){const x=p[0]+(r()-.5)*1.1,z=p[1]+(r()-.5)*.7,R=.05+.13*r()*r();vien(x,height(x,z),z,R,R*(.7+.5*r()),DA,r()<.6?0xf4f8ff:0x93a5c6)}}
+  if(r()<(o.type=='cliff'?.95:.38)){const p=cho(o,.35);if(!p)continue;const[x,z]=p,y=height(x,z),S=.42+.2*r();
+   for(let k=0;k<11;k++){const a=k*2.4+r()*.5,l=S*(.45+.5*r()),h=S*(.55+.75*r()),ex=x+cos(a)*l,ez=z+sin(a)*l*.8,ey=y+h,m=[x,y+.1,z],w=.035;
+    G.tri(0x4c3440,[x-w,y-.05,z],[x+w,y-.05,z],[ex,ey,ez],m);
+    for(let j=0;j<2;j++){const t=.55+.4*j,X=x+(ex-x)*t,Y=y+h*t,Z=z+(ez-z)*t,L=.09+.05*r(),b=a+j*2-1;G.tri(j?0x2d5a50:0x214842,[X-sin(b)*L,Y,Z+cos(b)*L],[X+sin(b)*L,Y-.02,Z-cos(b)*L],[X+cos(b)*L*2,Y-.05,Z+sin(b)*L*2],[X,Y-.2,Z])}
+    if(k%4)for(let j=0;j<3;j++){const R=.062+.02*r(),X=ex+(r()-.5)*.2,Y=ey+.02-j*.085,Z=ez+(r()-.5)*.16,q=[[R,0,0],[0,0,R],[-R,0,0],[0,0,-R]];for(let i=0;i<4;i++){const A=q[i],B=q[(i+1)%4],c=DO[(k+j)%3],f=d=>[X+d[0],Y,Z+d[2]];G.tri(i==1?0xff8a72:c,f(A),f(B),[X,Y+R*1.2,Z],[X,Y,Z]);G.tri(0x8c1730,f(A),f(B),[X,Y-R*1.2,Z],[X,Y,Z])}}
+    else vien(ex,ey-.01,ez,.12,.07,[0xc3d5f2],0xffffff)}}
+ }
+ G.ra(T,(g,c)=>{const p=g.attributes.position.array;col.setHex(c);for(let i=0;i<p.length;i+=3){V.push(p[i],p[i+1],p[i+2]);C.push(col.r,col.g,col.b)}g.dispose()});
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(V,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.computeVertexNormals();
+ const m=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));m.name='SoiBuiTuyet';m.castShadow=m.receiveShadow=true;scene.add(m);return V.length/9}
+return{on,giu:!/[?&]giu=0/.test(location.search),DAT,vun,ve(t,h,q){const f=(q.Z===11&&!/[?&]alpine=0/.test(location.search)&&window.RKAlpine?.[t])||{pine:thong,cliff:vach,gem:bang}[t];if(!on||!f)return false;const G=lo();f(h,xuc(q.x,q.z),G);G.ra(q.T,q.P);return true}}
 })();

@@ -74,3 +74,9 @@ Sửa trong `realm-luat/ghep-suoi.py`, tìm "tầm đánh rộng hơn".
 
 ## Font chữ (chủ dự án chốt, không đổi)
 - Toàn game dùng XFVN Bynex Regular và Bold, nhúng sẵn trong trang (`PixelFont`, `PixelBold`). `realm-luat/font-game.js` tự đổi mọi kiểu chữ khác về font này, kể cả HUD ghép sau. Không thêm Segoe UI hay Consolas.
+
+## Núi Tuyết V4 (31/12)
+- Thông và vách đá của Codex: `realm-luat/vat-v4.js` (nạp trước `vat-moi.js`). Mặt tuyết pixel, sỏi, bụi quả đỏ: `TUYET.DAT`, `TUYET.vun` trong `vat-moi.js`. Ánh sáng, nền trời: khối "Núi Tuyết" trong `ghep-suoi.py`. Màu núi xa: vùng 11 trong `vung-xa.js`.
+- Máy quay đứng thì nền 3D vẽ lại mỗi 31 ms, người và quái vẫn vẽ mỗi khung. Tắt để so: `&giu=0`. Tắt cây đá V4: `&alpine=0`. Về cảnh cũ: `&vat=0`.
+- FPS vẽ thật, 73 quái, đang gõ đánh, 1280x720, Vega 8, máy rảnh: cảnh mới 54,9 (p95 18,3 ms), tắt giữ nền 55,0 (18,2), cảnh cũ 55,2 (18,3). Màn hình tối đa khoảng 55. Lúc máy bận chương trình khác, cảnh trước V4 từng xuống 29,8 (p95 84,4).
+- Lưới va chạm vùng 9 đến 17 không đổi.

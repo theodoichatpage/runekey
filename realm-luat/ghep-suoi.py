@@ -49,7 +49,7 @@ R("  m.visible=dz<14&&dz>-31&&d<34&&view.intersectsObject(m);","  m.visible=N>=2
 # người và quái đứng đúng trên mặt ván cầu
 R("  const y=height(x,z);\n  p.set(x,y,z)","  const y=height(x,z)+(Z2&&Math.abs(z-20.5)<1.45?.2*Math.max(0,Math.min(1,(3.05-Math.abs(x-BS.tam(20.5)))/.4)):0);\n  p.set(x,y,z)")
 # thông, vách đá, cụm băng dựng lại ở vùng tuyết (vat-moi.js)
-R(" if(t==='cliff'&&Z===10){"," if(ice&&TUYET.ve(t,h,{T,P,x,z}))return;\n if(t==='cliff'&&Z===10){")
+R(" if(t==='cliff'&&Z===10){"," if(ice&&TUYET.ve(t,h,{T,P,x,z,Z}))return;\n if(t==='cliff'&&Z===10){")
 R("bold 19px serif","19px PixelBold,PixelFont,monospace")
 # bỏ các cục tuyết tròn cũ trên thông
 R("if(t==='pine')for(let j=0;j<3;j++)for(let i=0;i<7;i++){","if(t==='pine'&&!TUYET.on)for(let j=0;j<3;j++)for(let i=0;i<7;i++){")
@@ -79,6 +79,15 @@ def MOI(z,nuoc,ca):
 MOI('Z','waterAt',"mix('+MT.CA+',")
 R("i<(Z===11?120:25)","i<(Z===11?MT.on?0:120:25)")
 # Tháp canh dùng bộ dựng cảnh riêng: cùng chân trời, cây và sương
+# Núi Tuyết: mặt tuyết pixel, sỏi, bụi quả đỏ, nắng xiên ấm, bóng xanh tím, nền trời xanh nhạt
+R("    float z=field.z-22.5;\n         float dx=field.x;","    ${Z===11&&TUYET.on?TUYET.DAT:''}\n    float z=field.z-22.5;\n         float dx=field.x;")
+R("MT.init(Z,{T,scene,height,nuoc:waterAt,xaDuong:dist});dressing();","MT.init(Z,{T,scene,height,nuoc:waterAt,xaDuong:dist});dressing();if(Z===11&&TUYET.on)TUYET.vun({T,scene,height,D,xa:dist,nuoc:waterAt});")
+R("if(Z2)fill.intensity=N<7?2.1:1.32;","if(Z2)fill.intensity=N<7?2.1:1.32;if(Z===11&&TUYET.on){fill.color.setHex(0xb9c4ff);fill.groundColor.setHex(0x8088c4);fill.intensity=1.34;light.color.setHex(0xffd6a0);light.intensity=3.9}")
+R("light.position.set(lx+14+sin(sunAngle)*2,12,lz-6+cos(sunAngle)*3);","light.position.set(lx+14+sin(sunAngle)*2,Z===11&&TUYET.on?8.6:12,lz-6+cos(sunAngle)*3);")
+R("grad.addColorStop(.6,'#fff1b7')","grad.addColorStop(.6,Z===11?'#dcebfa':'#fff1b7')")
+# máy quay đứng yên thì giữ nền 3D, vẽ lại theo nhịp 31 ms; người, quái, chiêu vẫn vẽ mỗi khung
+R("if(B?.m||act||moving||","if((Z===11&&TUYET.giu?0:B?.m)||act||moving||")
+R("g.drawImage(window.RKSun,W*(.58+off),-H*.36,W*.64,H*.98);","if(Z===11&&TUYET.on)g.globalAlpha=.3;g.drawImage(window.RKSun,W*(.58+off),-H*.36,W*.64,H*.98);")
 s0=s;s=c[L:]
 R("  if(name!=='Meadow'&&!name.startsWith('Ridge'))continue;","  if(name!=='Meadow'&&!name.startsWith('Ridge')||name.startsWith('Ridge'))continue;") if "  if(name!=='Meadow'&&!name.startsWith('Ridge'))continue;" in s else R("for(const [name,[pos,colors]] of Object.entries(TowerMesh)){","for(const [name,[pos,colors]] of Object.entries(TowerMesh)){if(name.startsWith('Ridge'))continue;")
 R("    leaf.geometry=geo;\n   }\n","    leaf.geometry=geo;{const o=tr.position;BS.cay({T,tr,i,che:[2,3.5,5,6.5].some(k=>dist(o.x,o.z-k)<1.6)})}\n   }\n")
@@ -97,7 +106,7 @@ import json,glob,os
 GJ={os.path.basename(f)[:-7]:json.load(open(f)) for f in glob.glob('xoay/*_g[0-9][0-9]2d.json')};assert len(GJ)==30
 # tà áo bay cùng chiều gió của cảnh: chỉ khi đứng hoặc thủ thế, đang ở Bờ Suối, từ bước 8
 GIO='''<script>window.GIO=(()=>{const J=%s,A={};return(K,t,now,trai)=>{if(BS.n<8||CANH.key!==2||view!='battle')return null;const d=/^(dung|thu)/.exec(t);if(!d)return null;const k=K.replace('_d','_g');if(!J[k])return null;let a=A[k];if(!a){a=A[k]=new Image();a.src='xoay/'+k+'2d.webp'}if(!a.complete||!a.naturalWidth)return null;const n=d[1]+(trai?'n':'p')+(now/(d[1]=='dung'?280:215)|0)%%4;return{t:n,q:J[k][n],A:a}}})()</script>'''%json.dumps(GJ,separators=(',',':'))
-a='<script src="canh.js"></script>';assert t.count(a)==1;t=t.replace(a,'<script src="suoi.js"></script><script src="nui-suoi.js"></script><script src="suoi-12.js"></script><script src="vung-xa.js"></script><script src="moi-truong.js"></script><script src="vat-moi.js"></script><script src="canh-suoi.js"></script>'+GIO)
+a='<script src="canh.js"></script>';assert t.count(a)==1;t=t.replace(a,'<script src="suoi.js"></script><script src="nui-suoi.js"></script><script src="suoi-12.js"></script><script src="vung-xa.js"></script><script src="moi-truong.js"></script><script src="vat-v4.js"></script><script src="vat-moi.js"></script><script src="canh-suoi.js"></script>'+GIO)
 V="""<script>(async()=>{const q=new URLSearchParams(location.search);if(q.get('tay')==='1')return;for(let i=0;i<150&&!(window.DICHVU&&window.T0);i++)await new Promise(r=>setTimeout(r,100));
 const c=ALLC.includes(q.get('lop'))?q.get('lop'):'paladin',l=Math.max(1,Math.min(60,+q.get('cap')||60));const nr=Math.random;let sd=+q.get('seed')||673;Math.random=()=>{sd=(Math.imul(sd,1664525)+1013904223)>>>0;return sd/4294967296};await T0(c,l,2);Math.random=nr;if(q.get('en')==='1')setUI('en');window.VAOXONG=true})()</script><script src="do-khung.js"></script><script src="hud-moi.js"></script><script src="font-game.js"></script>"""
 i=t.rindex('</body>') if '</body>' in t else len(t);t=t[:i]+V+t[i:]

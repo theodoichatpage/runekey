@@ -314,7 +314,7 @@ function extra(t,h,v,q){const q91=q.q91;
  if(t==='root'){for(let i of [-1,1]){B(beam,.53*i,1.16,0,.38,2.8,.4,.53*i);B(oak,.75*i,3,0,.33,2.6,.35,-.83*i);B(beam,1.68*i,3.93,0,.18,1.23,.22,.22*i);for(let j=0;j<4;j++)C(0x485226,(1.15+j*.12)*i,3-.38*j,.11,.09,1.58+.32*j,.09)}C(oak,0,1.43,0,.72,3.43,.72,.13)}
  if(t==='lily'){O(leaf,0,.1,0,1.28,.14,.9);for(let j=0;j<3;j++){let m=new T.Mesh(new T.IcosahedronGeometry(.34,1),new T.MeshBasicMaterial({color:0xb2f871,transparent:true,depthWrite:false}));scene.add(m);motions.push(s=>{let f=(s*.47+x+j*.33)%1;m.position.set(x+.41*Math.sin(s+j),y+.22+f*2,z);m.scale.setScalar(.32+f*1.78);m.material.opacity=.44*(1-f)})}}
  const ice=Z===11||Z===15,nightRock=0x322940,azure=0x73c9ed;
- if(ice&&TUYET.ve(t,h,{T,P,x,z}))return;
+ if(ice&&TUYET.ve(t,h,{T,P,x,z,Z}))return;
  if(t==='cliff'&&Z===10){
  const shift=Math.sin(x*.61+z*1.4);
  for(let i=-1;i<=1;i++){
@@ -568,7 +568,7 @@ let rays93;function air(g,W,H,now){
   if(N>=7){if(!window.RKSun){
     const a=document.createElement('canvas');a.width=a.height=256;const b=a.getContext('2d'),f=b.createRadialGradient(128,128,0,128,128,128);f.addColorStop(0,'#ffe395a1');f.addColorStop(.4,'#ffe69044');f.addColorStop(1,'#fff09800');b.fillStyle=f;b.fillRect(0,0,256,256);window.RKSun=a
   }
-  g.drawImage(window.RKSun,W*(.58+off),-H*.36,W*.64,H*.98);
+  if(Z===11&&TUYET.on)g.globalAlpha=.3;g.drawImage(window.RKSun,W*(.58+off),-H*.36,W*.64,H*.98);
    // Translation varies with the camera, the 304 gradient strips do not.
    const pad=Math.ceil(W*.14);
    if(!rays93||rays93.width!==W+2*pad||rays93.height!==H){
@@ -608,7 +608,7 @@ function init(){
  
  const s=document.createElement('canvas');s.width=8;s.height=512;
  const b=s.getContext('2d'),grad=b.createLinearGradient(0,0,0,512);
- grad.addColorStop(0,'#'+D.sky);grad.addColorStop(.19,'#'+D.fog);grad.addColorStop(.6,'#fff1b7');b.fillStyle=grad;b.fillRect(0,0,8,512);sky=Z2?BS.troi(T,D):new T.CanvasTexture(s);sky.colorSpace=T.SRGBColorSpace;
+ grad.addColorStop(0,'#'+D.sky);grad.addColorStop(.19,'#'+D.fog);grad.addColorStop(.6,Z===11?'#dcebfa':'#fff1b7');b.fillStyle=grad;b.fillRect(0,0,8,512);sky=Z2?BS.troi(T,D):new T.CanvasTexture(s);sky.colorSpace=T.SRGBColorSpace;
  for(const [name,[pos,colors]] of Object.entries(TowerMesh)){
   if(name!=='Meadow'&&(!name.startsWith('Ridge')||(Z2?N>=3:VX.co(Z))))continue;
   if(name==='Meadow')for(let i=0;i<pos.length;i+=3){pos[i+1]=height(pos[i],pos[i+2]);if(Z2&&N>=4){const e=-waterAt(pos[i],pos[i+2]);if(e>0)pos[i+1]-=(Math.abs(pos[i+2]-29.5)<2.6?.05:.34)*Math.min(1,e*.8)}}
@@ -625,6 +625,7 @@ function init(){
     float cx=field.x+rtime*.17;
     float ca=sin(cx*.66+field.z*.24)+.61*cos(field.z*1.25-cx*.4)+.27*sin(cx*1.7+field.z);
     ${N<3?'':'diffuseColor.rgb*=mix('+MT.CA+',vec3(1.06,1.04,.94),smoothstep(-1.1,.6,ca));'}
+    ${Z===11&&TUYET.on?TUYET.DAT:''}
     float z=field.z-22.5;
          float dx=field.x;
      float edge=1.13+${waterGL}+.035*sin(5.*z+rtime*2.);
@@ -761,7 +762,7 @@ if(edge<1.27&&${Z2?'false':'true'}){
     return group
   })
  }}
- MT.init(Z,{T,scene,height,nuoc:waterAt,xaDuong:dist});dressing();if(Z2){BS.bui({T,scene,height,mat:colorsOfFall[0],geo:nursery.tree_maple_2.children[1].geometry});BS.init({T,scene,camera,renderer,height,waterAt,D})}else{if(VX.la(Z))BS.bui({T,scene,height,mat:colorsOfFall[0],geo:nursery.tree_maple_2.children[1].geometry});VX.init(Z,{T,scene,camera,renderer})}
+ MT.init(Z,{T,scene,height,nuoc:waterAt,xaDuong:dist});dressing();if(Z===11&&TUYET.on)TUYET.vun({T,scene,height,D,xa:dist,nuoc:waterAt});if(Z2){BS.bui({T,scene,height,mat:colorsOfFall[0],geo:nursery.tree_maple_2.children[1].geometry});BS.init({T,scene,camera,renderer,height,waterAt,D})}else{if(VX.la(Z))BS.bui({T,scene,height,mat:colorsOfFall[0],geo:nursery.tree_maple_2.children[1].geometry});VX.init(Z,{T,scene,camera,renderer})}
  // Quantize the lit result in display space, keeping all other maps untouched.
  const seen=new Set();
  scene.traverse(node=>{
@@ -886,7 +887,7 @@ function paint(g,W,H,sc,now,dt){
   night=false;sun7.value=night?0:1;
   for(const m of panes)m.color.setHex(night?0xffb744:0x91451b);
   scene.background=night?new T.Color(0x102243):sky;scene.fog.color.setHex(Z2?(N<3?0xb9c4c4:0xd6ecdf):parseInt(D.fog,16));
-  fill.color.setHex(night?0x93baf9:0xffeed9);fill.intensity=night?1.12:1.16;light.color.setHex([10,12,13,15,17].includes(Z)?0xa6bbff:0xffe4be);light.intensity=night?.86:Z2&&N<7?1.5:3.24;if(Z2)fill.intensity=N<7?2.1:1.32;
+  fill.color.setHex(night?0x93baf9:0xffeed9);fill.intensity=night?1.12:1.16;light.color.setHex([10,12,13,15,17].includes(Z)?0xa6bbff:0xffe4be);light.intensity=night?.86:Z2&&N<7?1.5:3.24;if(Z2)fill.intensity=N<7?2.1:1.32;if(Z===11&&TUYET.on){fill.color.setHex(0xb9c4ff);fill.groundColor.setHex(0x8088c4);fill.intensity=1.34;light.color.setHex(0xffd6a0);light.intensity=3.9}
   layers[0].material.color.setHex(night?0xd0e4ff:0xffffff)
  }
  const angle=9.9*pi/180,el=angle+Math.atan(.31*Math.tan(24*pi/180));
@@ -931,7 +932,7 @@ function paint(g,W,H,sc,now,dt){
  const sunAngle=now*.000082;
  const lx=Math.round(px/3)*3,lz=Math.round(pz/3)*3-5;
  light.target.position.set(lx,0,lz);
- light.position.set(lx+14+sin(sunAngle)*2,12,lz-6+cos(sunAngle)*3);
+ light.position.set(lx+14+sin(sunAngle)*2,Z===11&&TUYET.on?8.6:12,lz-6+cos(sunAngle)*3);
  for(const l of lights)l.intensity=night?14+sin(now*.005)*.4:.22;
  for(const tr of trees){
   const dz=tr.position.z-pz,edge=Math.abs(tr.position.x-px)-tr.userData.radius;
@@ -1001,7 +1002,7 @@ function paint(g,W,H,sc,now,dt){
    CV.before(canvas);lastDraw=-999
  }
  const moving=Math.abs(lastX-px)+Math.abs(lastZ-pz)+Math.abs(floor-lastFloor)>.002;
- if(B?.m||act||moving||lastNight!==night||now-lastDraw>31||now<lastDraw){
+ if((Z===11&&TUYET.giu?0:B?.m)||act||moving||lastNight!==night||now-lastDraw>31||now<lastDraw){
    if(lastNight!==night||now-lastShadow>(moving?96:255)||now<lastShadow){renderer.shadowMap.needsUpdate=true;lastShadow=now} renderer.render(scene,camera);if(window.rkMeter)window.rkMeter(renderer,px,pz);lastDraw=now;lastX=px;lastZ=pz;lastFloor=floor;lastNight=night
  }
  g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.restore();
