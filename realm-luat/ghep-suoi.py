@@ -240,5 +240,7 @@ if CHINH:
     # tấm hình nhân vật đời trước không đóng kèm
     U("const anh=k=>{if(!J[k])return null;","const anh=k=>{return null;")
 U("Lv.${ADVLV[r]} lên ${rankN","Lv.${ADVLV[r]} ${UI=='en'?'to':'lên'} ${rankN")
+U("CAM.fx.forEach(q=>{const t=(now-q.t)/q.d;","CAM.fx.forEach(q=>{if(q.runeHD)return;const t=(now-q.t)/q.d;")
+U("if(E)CAM.lastE=E;","if(E)CAM.lastE=E;\n if(A)for(const q of CAM.fx){if(!q.runeHD||now<q.t)continue;g.save();try{g.globalAlpha=1;g.globalCompositeOperation='source-over';q.f(g,(now-q.t)/q.d,A,q.fix||E||CAM.lastE||A,q)}finally{g.restore()}}")
 TEN='ban-chinh.html' if CHINH else 'ban-suoi.html'
 open(TEN,'w',encoding='utf-8',newline='\n').write(t);print(TEN,len(t))

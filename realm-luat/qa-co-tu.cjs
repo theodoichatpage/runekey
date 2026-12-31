@@ -1,6 +1,6 @@
 // Run with node realm-luat/qa-co-tu.cjs. No browser or user save required.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),vm=require('node:vm');
-const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8');
+const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8').replace(/\r\n/g,'\n');
 const source=read('xoay/ken-codex.js'),html=read('ban-suoi.html');
 assert.ok(read('nhan-vat.js').startsWith(source),'Generated character bundle needs rebuilding');
 const code=source.slice(source.indexOf('/* RuneKey • cổ tự'));
@@ -32,7 +32,7 @@ for(const [id] of Object.values(SK).flat()){
   assert.equal(env.skillFx(id,125,delay,1),before+1);
   assert.equal(CAM.fx.length,1);
   const q=CAM.fx.pop();
-  assert.equal(q.t,125);
+  assert.equal(q.t,125);assert.equal(q.runeHD,true);
   assert.equal(q.delay,delay);
   distinct.add(JSON.stringify(q.def.strokes));
   for(let i=0;i<=60;i++)q.f(ctx,i/60,{x:120,y:200,h:112},CAM.E,q);
