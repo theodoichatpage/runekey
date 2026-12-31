@@ -2,15 +2,16 @@ function forest07(chart,chartLines,deckLine,clearance){
  const {sin,cos,abs,hypot,max,min}=Math;
  const [tower,cliff,fall,gate,camp,entry,red,hollow]=chart.moc.map(([,x,z,w,h])=>[x*.9,z*.5,w*.9,h*.5]);
  const [cx,cz,cw,ch]=cliff, rx=cw/2,rz=ch/2;
- const river=chartLines({duong:chart.nuoc,cau:[]},2.05);
+ const river=chartLines({duong:chart.nuoc,cau:[]},3.25);
  const [bridge,stairs]=chart.cau.map(deckLine);
+ const planks=deckLine([65,59.8,79,54.2]);
  const [bx,bz]=bridge[0], [ex,ez]=bridge.at(-1);
  const edge=(x,z)=>hypot((x-cx)/rx,(z-cz)/rz);
  function build(d){
-  const paths=chartLines(chart,2.42);
-  for(const path of paths.slice(chart.duong.length))path[0]=2.08;
+  const paths=chartLines(chart,2.7);
+  for(const path of paths.slice(chart.duong.length))path[0]=2.45;
   // Đường sau tháp nối bậc đá biệt lập với đầu đường bắc.
-  paths.push([1.7,48.1,7.5,47.8,13,45.8,16.8,42.7,16]);
+  paths.push([2.1,48.1,7.5,47.8,13,45.8,16.8,42.7,16]);
   const data=new Uint8Array(4500);
   for(let k=0;k<data.length;k++){
    const dist=clearance(river,k%90+.5,(k/90|0)+.5);
@@ -22,8 +23,8 @@ function forest07(chart,chartLines,deckLine,clearance){
   const objects=[];
   function add(type,[x,z],radius,height){objects.push({type,x,z,radius,height,v:0})}
   add('bell',[tower[0],tower[1]-.45],2.1,8.5);add('fall',fall,2,6);
-  add('arch',[gate[0],gate[1]-2.85],1.1,5);add('smallGate',[entry[0]-1,entry[1]-.6],.85,4);
-  add('canvas07',[camp[0]-1,camp[1]-.8],1.6,3);
+  add('arch',[gate[0],gate[1]-3.55],1.1,5);add('smallGate',[entry[0]-1,entry[1]-1.2],.85,4);
+  add('canvas07',[camp[0]-1.65,camp[1]-1.35],1.6,3);
   add('campfire',[camp[0]-1.6,camp[1]+1.2],.75,1);
   // Tách từng viên đá khỏi tán đỏ để vùng mờ tiền cảnh không nuốt cả cây.
   for(let i=0;i<24;i++){
@@ -43,16 +44,27 @@ function forest07(chart,chartLines,deckLine,clearance){
    if(clearance(paths,x,z)>1.7)add('ridge07',[x,z],1,3);
   }
   add('tree',[33,17],1,6.5);
-  for(const z of [9,19,32,41])add('tree',[-1,z],1,7.3+2*sin(z));
-  const views=[tower,fall,gate,camp,entry,red,hollow,bridge[bridge.length>>1],stairs[0]];
-  for(let i=0;i<570;i++){
-   const x=45+44*sin(i*31.32),z=25+24*cos(i*18.13);
-   if(edge(x,z)<1.07||clearance(paths,x,z)<1.6||clearance(river,x,z)<1.4)continue;
-   if(abs(x-red[0])<7&&z<red[1]+7)continue;
-   if(views.some(([a,b])=>abs(x-a)<5&&z>b-2&&z<b+20))continue;
-   if(objects.every(o=>hypot(x-o.x,z-o.z)>o.radius+2.1))add('tree',[x,z],1,5.6+1.7*cos(i));
+  for(const z of [9,19,30,35,39,43,47])add('tree',[-2.4,z],1,7.3+2*sin(z));
+  for(let j=-5;j<=5;j++){
+   const x=cx+j*1.54,z=cz+rz-2-.032*j*j;
+   if(clearance(paths,x,z)>1.5)add('basalt',[x,z],1,4);
   }
-  Object.assign(d,{paths,spawn:[3,45],boss:[80,8],objects,water:[['coast']],occluders:[]});
+  const views=[tower,fall,gate,camp,entry,red,hollow,bridge[bridge.length>>1],stairs[0]];
+  // Giữ hành lang nhìn về từng mốc, trồng kín hai bên đường.
+  for(let i=0;i<1450;i++){
+   const x=45+44*sin(i*31.32),z=25+24*cos(i*18.13);
+   const margin=clearance(paths,x,z);
+   if(edge(x,z)<1.02||margin<.64||clearance(river,x,z)<.8)continue;
+   if(margin<2.25&&objects.every(o=>hypot(x-o.x,z-o.z)>o.radius+1.08)){
+    add('bank07',[x,z],.38,.87);continue;
+   }
+   if((abs(x-entry[0])<4&&z>24)|| (abs(x-gate[0])<9&&z<14)||(x<9&&z>33))continue;
+   if(abs(x-red[0])<7&&z<red[1]+7)continue;
+   if(views.some(([a,b])=>abs(x-a)<5.4&&z>b-3&&z<b+9))continue;
+   if(objects.every(o=>hypot(x-o.x,z-o.z)>o.radius+1.76))add(i%3?'oak07':'tree',[x,z],1,8+1.7*cos(i));
+  }
+  for(let i=0;i<30;i++)if(abs(i*3.5-6-gate[0])>6)add('oak07',[i*3.5-6,-4-2*sin(i)],1,10);
+  Object.assign(d,{ground:'365f32',fog:'558977',paths,spawn:[3,45],boss:[80,8],objects,water:[['coast']],occluders:[]});
  }
  function rise(x,z){
   // Giữ lòng suối thấp dần từ chân thác về cầu.
@@ -61,16 +73,50 @@ function forest07(chart,chartLines,deckLine,clearance){
   const shoulder=hypot((x-cx)/rx,max(0,z-cz)/rz);
   const rim=max(0,min(1,(1.07-shoulder)*4));
   const t=max(0,min(1,(x-bx)/(ex-bx)));
-  const arch=.92*sin(t*Math.PI)*max(0,min(1,4-abs(z-bz-(ez-bz)*t)));
-  return arch+3.8*ramp*rim*(1-.42*max(0,min(1,(z-17)/7)));
+  const arch=1.32*sin(t*Math.PI)*max(0,min(1,4-abs(z-bz-(ez-bz)*t)));
+  return arch+5.25*ramp*rim*(1-.42*max(0,min(1,(z-17)/7)));
  }
  function draw(type,{B,C,O,K,fire,scene,T,motions,x,y,z,height}){
+  // Nới ngang và cao theo từng mốc, giữ nguyên điểm đặt trên bản đồ.
+  const scale={bell:[1.54,1.03],arch:[1.74,1.32],smallGate:[2.07,1.72],
+   canvas07:[1.96,1.75],scarlet:[1.36,1.11],roots:[1.56,1.15],fall:[1.49,1.26]}[type];
+  if(scale){
+   const [w,h]=scale;
+   const resize=fn=>(color,a,b,c,u,v,l,...angles)=>fn(color,a*w,b*h,c,u*w,v*h,l,...angles);
+   B=resize(B);C=resize(C);O=resize(O);
+   const flame=fire;
+   fire=(a,b,c,color,size)=>flame(a*w,b*h,c,color,size*w);
+  }
   const stone=[0x64695e,0x939583,0xccc4a5,0x797f75],moss=0x92ad38,gold=0xe3972b;
+  if(type==='oak07'){
+   const h=8+1.3*sin(x*z),lean=.18*cos(x*3);
+   C(0x412d20,0,h*.33,0,1.48,h*.92,1.62,lean);
+   for(let j=0;j<6;j++){
+    const t=j*1.047,dx=cos(t),dz=sin(t);
+    C(j%2?0x694425:0x54351d,dx,.45,dz,.64,3.1,.65,1.07,-t);
+    C(0x50301b,dx*1.15,h*.66,dz*1.15,.69,4.55,.66,-.86,-t);
+    O([0x123e2a,0x215530,0x386e27][j%3],dx*2.4,h-.9+.55*sin(j+x),dz*2.1,5.38,3.25,4.86,j);
+    O(j%2?0x46832d:0x67982d,dx*2,h+.4,dz*2,4.2,2.4,4.21,j);
+   }
+   O(0x417927,0,h+.75,0,6,3.54,5);
+  }
+  if(type==='bank07'){
+   for(let i=0;i<5;i++){
+    const a=.73*sin(i*2.38+x),b=.6*cos(i*1.75);
+    O(stone[i%4],a,.13,b,.97,.91+.29*sin(z+i),.96);
+    O(i%2?0x618839:0x386524,a,.43,b,1.08,.52,1.01);
+    for(let k=0;k<3;k++){
+     const u=a+k*.17,h=.52+.47*abs(sin(x*k+i));
+     B(0x42712c,u,h/2,b+.4,.075,h,.08);
+     O(k===1?0xd6aeff:0x9866de,u,h,b+.4,.18,.37,.2);
+    }
+   }
+  }
   // Cụm cỏ, hoa tím và đá rêu ở hai bên chân công trình.
   if(['smallGate','arch','bell','roots','canvas07','fall'].includes(type)){
    const width=type==='smallGate'?2:type==='bell'?2.7:3.9;
    for(const side of [-1,1])for(let j=0;j<7;j++){
-    const a=side*(width+j*.38),b=.85+sin(j*2.3),h=height(x+a,z+b)-y;
+    const a=side*(width+j*.38),b=.85+sin(j*2.3),h=(height(x+a*scale[0],z+b)-y)/scale[1];
     O(stone[j%4],a,h+.08,b,.96,.79+.38*cos(j),.99);
     O(moss,a,h+.37,b,.84,.34,.94);
     for(let k=0;k<3;k++){
@@ -100,30 +146,40 @@ function forest07(chart,chartLines,deckLine,clearance){
   }
   if(type==='basalt'||type==='ridge07'){
    for(let j=-1;j<=1;j++){
-    const a=j*.68,b=.45*cos(x+j),h=(type==='basalt'?2.28:1.26)+.65*sin(x*3+j)+.38*cos(z);
-    B(stone[j+1],a,h/2-1,b,1.05,h+2,1.65,.08*j,x);
-    O(moss,a,h,b,1.46,.55,1.78);
+    const a=j*.68,b=.45*cos(x+j),h=(type==='basalt'?3.15:2.41)+.65*sin(x*3+j)+.38*cos(z);
+    B(stone[j+1],a,h/2-2.6,b,1.46,h+5.2,2.03,.08*j,x);
+    O(moss,a,h,b,1.86,.76,2.26);
+    for(let k=0;k<3;k++){
+     B(stone[(k+j+1)%4],a,h-k*.81-.64,b+.87,.93,.79,.54,.07*j);
+     O(k%2?moss:0x50702a,a+.19,h-k*.81-.24,b+1.06,.84,.24,.49);
+    }
+    if(j===0&&type==='ridge07'&&sin(x)>.25){
+     const n=2+Math.floor(3*abs(cos(x)));
+     for(let k=0;k<n;k++)B(stone[k%4],k*.1,h+.46+k*.84,b,1,.81,.85,-.13);
+     B(stone[2],1.34,h+.49,b,2.42,.63,.95,.18);
+     O(moss,1.26,h+.85,b,2,.43,1);
+    }
     for(let k=0;k<4;k++)B(k%2?0x496b31:moss,a+.16*k,h-.23*k,b+.77,.22,.44,.26);
    }
   }
   if(type==='span'||type==='steps'){
-   const wood=type==='span',line=wood?bridge:stairs;
+   const wood=type==='span',line=wood?planks:stairs;
    line.forEach(([u,v],i)=>{
     const [U,V]=line[i+1]||line[i-1],yaw=Math.atan2(v-V,U-u)+(i===line.length-1?Math.PI:0);
-    const a=u-x,b=v-z,h=height(u,v)-y+(wood ? .09:0);
-    B(wood?(i%3?0xb57b43:0xe9b36b):stone[i%4],a,h-(wood ? .04:.13),b,wood ? .331:.42,wood ? .22:.38,4.75,0,yaw);
+    const a=u-x,b=v-z,h=height(u,v)-y+(wood ? .15:0);
+    B(wood?(i%3?0xb57b43:0xe9b36b):stone[i%4],a,h-(wood ? .04:.13),b,wood ? .331:.42,wood ? .22:.38,5.74,0,yaw);
     if(wood)for(const s of [-1,1]){
-     const p=a+s*2.34*sin(yaw),q=b+s*2.34*cos(yaw),end=i===0||i===line.length-1;
+     const p=a+s*2.81*sin(yaw),q=b+s*2.81*cos(yaw),end=i===0||i===line.length-1;
      B(0x72462b,p,h+.69,q,.41,.11,.13,0,yaw);
      if(end||i%7===0)C(0x563823,p,h+.33,q,.21,end?3.8:1.42,.21);
      if(end){
       const side=i===0?-1:1;
-      B(0x77431f,p,h+3.1,q,1.84,.15,.15);
-      C(0x533319,p,h+1.46,q,.22,3.76,.22);
+      B(0x77431f,p,h+4.42,q,1.84,.15,.15);
+      C(0x533319,p,h+2.05,q,.31,5.22,.22);
       B(stone[1],p,h+.2,q,.5,.54,.5);
-      B(0x483122,p+.73*side,h+2.85,q,.06,.54,.06);
-      B(gold,p+.73*side,h+2.46,q,.32,.44,.32);
-      fire(p+.73*side,h+2.45,q+.18,0xffaf36,.6);
+      B(0x483122,p+.73*side,h+4.03,q,.06,.54,.06);
+      B(gold,p+.73*side,h+3.53,q,.51,.69,.51);
+      fire(p+.73*side,h+3.53,q+.18,0xffaf36,.6);
      }
     }
    });
@@ -193,7 +249,7 @@ function forest07(chart,chartLines,deckLine,clearance){
     }
     for(let i=0;i<15;i++){
      const t=(i+.5)*Math.PI/15,a=width*cos(t),b=3.53+1.65*sin(t);
-     B(stone[i%4],a,b,d,bell ? .73:.98,.337,.88,t);
+     B(stone[i%4],a,b,d,bell ? .73:.82,bell ? .41:1.36,.88,t);
      if(i%3!==0)O(moss,a,b+.32,d+.23,.78,.38,.71);
      for(let j=0;j<(i*7)%9;j++) O(j%2?0x486634:moss,a+.09*sin(j),b+.23-j*.2,d+.48,.23,.34,.18)
     }
@@ -220,7 +276,25 @@ function forest07(chart,chartLines,deckLine,clearance){
     B(stone[j%4],u,h/2-1,-j*.16,1.96,h+2,2.67,0,j*.12);
     O(moss,u,h,-j*.16,2.68,.82,3.05);
    }
-   for(let j=0;j<13;j++){B(j%3?0x6cc8eb:0xe1ffff,j*.31-1.86,2.61,.09*cos(j)+.52,.34,6.3,.45);O(0xd4f9ed,j*.31-1.86,.57,1.12,1.04,1.12,1.54)}
+   for(let j=0;j<13;j++){B(j%3?0x6cc8eb:0xe1ffff,j*.31-1.86,2.61,.09*cos(j)+.52,.34,6.3,.45);O(0xd4f9ed,j*.31-1.86,.57,1.12,1.04,.58+.42*cos(j*2),1.57+.52*sin(j))}
+   const ribbons=new T.InstancedMesh(new T.BoxGeometry(.41,7.45,.12),new T.MeshBasicMaterial(),15);
+   const matrix=new T.Matrix4();
+   for(let j=0;j<15;j++){
+    ribbons.setMatrixAt(j,matrix.makeTranslation((j-7)*.39,3.68,.79+.04*cos(j)));
+    ribbons.setColorAt(j,new T.Color([0x67bbdf,0xb8ecf7,0x489fc7,0x81d5ee][j%4]));
+   }
+   ribbons.position.set(x,y,z);scene.add(ribbons);
+   // Tia nắng xuyên qua các khoảng hở giữa tán cây.
+   const ray=new T.PlaneGeometry(1,19);
+   const sunlight=new T.ShaderMaterial({
+     transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,
+     vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+     fragmentShader:'varying vec2 v;void main(){float a=sin(3.14159*v.y)*(1.-smoothstep(.07,.5,abs(v.x-.5)));gl_FragColor=vec4(1.,.87,.41,.095*a);}'
+   });
+   for(let i=0;i<15;i++){
+    const m=new T.Mesh(ray,sunlight);
+    m.position.set(4+i*5.7,6,24+17*sin(2.37*i));m.rotation.z=.56;m.scale.x=1+i%4;scene.add(m);
+   }
    // Chỉ cập nhật bóng đổ gần người chơi, bỏ qua vật ngoài tầm nhìn.
    let distant;
    motions.push(()=>{
@@ -229,12 +303,16 @@ function forest07(chart,chartLines,deckLine,clearance){
      const o=mesh.userData.foreground93;
      const d=hypot(o.x-CAM.hx,o.z-CAM.hy);
      mesh.castShadow=d<18;
+     if(o.type==='oak07'){
+      mesh.visible=d<34&&o.z<CAM.hy+5&&!(abs(o.x-CAM.hx)<4.9&&o.z>CAM.hy-2);
+      continue;
+     }
      if(o.type!=='roots')mesh.visible=d<43&&o.z<CAM.hy+17;
     }
    });
    const spray=new T.InstancedMesh(new T.BoxGeometry(.085,.64,.09),new T.MeshBasicMaterial({color:0xe5ffff}),55);
-   const m=new T.Matrix4();spray.position.set(x,y,z+.88);scene.add(spray);spray.frustumCulled=false;
-   motions.push(t=>{for(let j=0;j<55;j++)spray.setMatrixAt(j,m.makeTranslation(1.86*sin(j*8),5-(j*1.27+t*5)%5,.12*cos(j)));spray.instanceMatrix.needsUpdate=true})
+   const m=new T.Matrix4();spray.position.set(x,y,z+1.06);scene.add(spray);spray.frustumCulled=false;
+   motions.push(t=>{for(let j=0;j<55;j++)spray.setMatrixAt(j,m.makeTranslation(2.81*sin(j*8),7.2-(j*1.27+t*6)%7.2,.12*cos(j)));spray.instanceMatrix.needsUpdate=true})
   }
  }
  return {build,rise,draw}
