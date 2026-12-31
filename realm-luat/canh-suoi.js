@@ -929,7 +929,7 @@ function paint(g,W,H,sc,now,dt){
    }
    if(mesh.userData.foreground93.type==='span')continue;
    if(mesh.userData.foreground93.type==='cave'){
-    const alpha=T.MathUtils.smoothstep(hz,30,33.3);
+    const alpha=T.MathUtils.smoothstep(hz,35,38.4);
     mesh.visible=alpha>0;mesh.material.opacity=alpha;mesh.material.transparent=alpha<1;mesh.material.depthWrite=alpha===1;continue
    }
    const box=mesh.geometry.boundingBox,a=box.min,b=box.max;
