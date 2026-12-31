@@ -29,14 +29,15 @@ function taoCanhD(atlas,images){
     cache.get(key).then(model=>{
      const item=model.clone()
      item.scale.setScalar(w/9)
-     item.castShadow=w>4
+     item.castShadow=w>6
      g.add(item)
     })
    }
    d.capNhat=(px,pz)=>{
     for(const {g,x,z,w,depth} of props){
      const dz=pz-z,dx=Math.abs(px-x)
-     g.visible=dz<37+w&&dz>-10&&dx<31+w&&(dz>w*depth*.45+.45||dx>w*.48+1.2)
+     g.children.forEach(m=>m.castShadow=w>6&&dx<14&&dz<17)
+     g.visible=dz<28+w*.48&&dz>-6&&dx<18+w*.6&&(dz>w*depth*.45+.45||dx>w*.48+1.2)
     }
    }
   }
