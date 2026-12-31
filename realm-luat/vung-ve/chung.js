@@ -25,8 +25,10 @@ function dungVungB(d,c,props,draw){
   const cache=new Map()
   function dat(name,x,z,w,yaw=0,lift=0){
    const group=new T.Group()
+   group.name=name
    group.position.set(x,height(x,z)+lift-.08,z)
    group.rotation.y=yaw
+   if(name==="da")group.scale.y=.068
    scene.add(group)
    blocks.push({group,x,z,w})
    const key=name+'/'+w
@@ -45,12 +47,12 @@ function dungVungB(d,c,props,draw){
     const p=c.cau[i],n=p.length
     const a=p[0]*.9,b=p[1]*.5,dx=p[n-2]*.9-a,dz=p[n-1]*.5-b
     const w=Math.hypot(dx,dz)+1
-    jobs.push(dat(name,a+dx/2,b+dz/2,w,Math.atan2(-dz,dx),-w*.19))
+    jobs.push(dat(name,a+dx/2,b+dz/2,w,Math.atan2(-dz,dx),name==="da"?0:-w*.19))
    }
    d.sanSang=Promise.all(jobs)
    d.capNhat=(px,pz)=>{
     for(const {group,x,z,w} of blocks){
-     const near=z>pz-.1*w && z<pz+14+w*.25
+     const near=z>pz-(c.nhip?.includes(group.name) ? .024 : .1)*w && z<pz+14+w*.25
      group.visible=!near||Math.abs(px-x)>w*.5+1.6
     }
    }
