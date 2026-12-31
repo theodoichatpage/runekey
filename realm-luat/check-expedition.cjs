@@ -11,7 +11,7 @@ function test(){
  for(const [x,y,n] of q)for(let [a,b]of [[1,0],[0,1],[-1,0],[0,-1]]){
  let i=x+a,j=y+b,k=j*90+i;if(!m.g[j][i]&&!found.has(k)){found.add(k);q.push([i,j,n+1])}}
  assert.equal(q.length,m.road.length)
- if(d.zone===6)for(const [x,y] of [[8,33],[6,10],[14,10],[23,10]])assert(found.has(y*90+x))
+ if(d.zone===6)for(const [x,y] of [[8,42],[13,39],[44,34],[78,7]])assert(found.has(y*90+x))
  const boss=q.find(([x,y])=>x===d.boss[0]&&y===d.boss[1])
  assert(boss)
  console.log(q.length,boss)
