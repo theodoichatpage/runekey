@@ -1,10 +1,16 @@
+import json, base64
 from pathlib import Path
 
 def ghep(dau):
     src = Path('vung-ve/chung.js').read_text()
     for file in sorted(Path('vung-ve').glob('0[0-5].js')):
         n = file.stem
-        chart = Path(f'khuon-ve/{n}.json').read_text()
+        data = json.loads(Path(f'khuon-ve/{n}.json').read_text())
+        if data.get('khoi'):
+            data['png'] = {name:'data:image/png;base64,'+base64.b64encode(
+                Path(f'khuon-ve/{n}-{name}.png').read_bytes()).decode()
+                for name,*_ in data['moc']}
+        chart = json.dumps(data,ensure_ascii=False)
         src += f'\n;({file.read_text()})(DayAtlas,{chart});\n'
     call = 'RKExpedition.build(DayAtlas);'
     return dau.replace(call, call+'\n// BEGIN-B\n'+src+'\n// END-B\n')

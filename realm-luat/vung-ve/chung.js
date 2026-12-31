@@ -21,8 +21,42 @@ function dungVungB(d,c,props,draw){
    scene.fog.density=.009
    boB(d,ctx)
   }
+  const blocks=[]
+  const cache=new Map()
+  function dat(name,x,z,w,yaw=0,lift=0){
+   const group=new T.Group()
+   group.position.set(x,height(x,z)+lift-.08,z)
+   group.rotation.y=yaw
+   scene.add(group)
+   blocks.push({group,x,z,w})
+   const key=name+'/'+w
+   if(!cache.has(key)){
+    const image=new Image()
+    image.src=c.png[name]
+    cache.set(key,image.decode().then(()=>khoiVe(T,image,w,draw[name])))
+   }
+   return cache.get(key).then(model=>{
+    if(group.parent)group.add(model.clone())
+   })
+  }
+  if(c.khoi){
+   const jobs=props.map(([name,x,z,w])=>dat(name,x,z,w))
+   for(const [i,name] of (c.nhip||[]).entries()){
+    const p=c.cau[i],n=p.length
+    const a=p[0]*.9,b=p[1]*.5,dx=p[n-2]*.9-a,dz=p[n-1]*.5-b
+    const w=Math.hypot(dx,dz)+1
+    jobs.push(dat(name,a+dx/2,b+dz/2,w,Math.atan2(-dz,dx),-w*.19))
+   }
+   d.sanSang=Promise.all(jobs)
+   d.capNhat=(px,pz)=>{
+    for(const {group,x,z,w} of blocks){
+     const near=z>pz-.1*w && z<pz+14+w*.25
+     group.visible=!near||Math.abs(px-x)>w*.5+1.6
+    }
+   }
+  }
   const cone=new T.CylinderGeometry(.04,.5,1,8)
-  for(const [type,x,z,w,s=1] of props){
+  if(!c.khoi)for(const [type,x,z,w,s=1] of props){
    const y=height(x,z)
    const local=geo=>(color,a,b,e,u,v,f,...rot)=>put(geo,color,x+s*a,y+s*b,z+s*e,s*u,s*v,s*f,...rot)
    draw(type,{B:local(slab),C:local(log),O:local(stone),R:local(loop),K:local(cone),w:w/s})
