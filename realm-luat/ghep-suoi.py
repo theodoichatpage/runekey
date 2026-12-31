@@ -239,5 +239,6 @@ if CHINH:
     U("function fixS(s){","function fixS(s){{const f=fresh().heroes;s.heroes=s.heroes||{};for(const k in f)if(!s.heroes[k])s.heroes[k]=f[k]}")
     # tấm hình nhân vật đời trước không đóng kèm
     U("const anh=k=>{if(!J[k])return null;","const anh=k=>{return null;")
+U("Lv.${ADVLV[r]} lên ${rankN","Lv.${ADVLV[r]} ${UI=='en'?'to':'lên'} ${rankN")
 TEN='ban-chinh.html' if CHINH else 'ban-suoi.html'
 open(TEN,'w',encoding='utf-8',newline='\n').write(t);print(TEN,len(t))

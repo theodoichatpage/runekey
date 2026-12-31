@@ -38,7 +38,7 @@ const OCC=(()=>{let L=null,of=null;const BO=new Set(['tree']);
   const r=H*c.projectionMatrix.elements[5]*.5/Math.max(1,c.position.z-actor.y);
   gap93=[W*(1+p.x)*.5,H*(1-p.y)*.5,1.02*r,1.52*r]
  }
- if(!L||of!==CANH.cur)build();const R=L.filter(o=>(!o.mesh||o.mesh.material.opacity>.021)&&E.some(e=>e.y<o.y&&o.y-e.y<6&&Math.abs(e.x-o.x)<o.r+1.3));
+ if(!L||of!==CANH.cur)build();const R=L.filter(o=>(!o.mesh||o.mesh.material.opacity>.021)&&E.some(e=>e.y<o.y&&o.y-e.y<30&&Math.abs(e.x+(c.position.x-e.x)*(o.y-e.y)/Math.max(1,c.position.z-e.y)-o.x)<Math.max(o.r,(bounds(o).max.x-o.box.min.x)*.5)+(o.y-e.y<6?1.3:.9)));
   if(Azure.root.visible&&Azure.root.parent){const h=Azure.root.position;if(E.some(e=>e.t!='hero'&&e.y<=h.z&&h.z-e.y<4&&Math.abs(e.x-h.x)<2.2)){A.x=h.x;A.y=h.z;R.push(A)}}return R}
  const m=new THREE.Matrix4(),w=new THREE.Matrix4();
  const coords=new Float64Array(6);function ve(g,P,M,W,H){const e=M.elements;for(let i=0;i<P.length;i+=9){const q=coords;let ok=1;for(let j=0;j<9;j+=3){const x=P[i+j],y=P[i+j+1],z=P[i+j+2],d=e[3]*x+e[7]*y+e[11]*z+e[15];if(d<.2){ok=0;break}q[j/3*2]=((e[0]*x+e[4]*y+e[8]*z+e[12])/d+1)*W/2;q[j/3*2+1]=(1-(e[1]*x+e[5]*y+e[9]*z+e[13])/d)*H/2}
@@ -46,17 +46,21 @@ const OCC=(()=>{let L=null,of=null;const BO=new Set(['tree']);
 
  const cache=new Map();
  const scratch95=document.createElement('canvas');
- const feather=document.createElement('canvas'),fg=feather.getContext('2d');
- function eraseSoft(g,src,x,y,w,h){
+ const MEM=new Map();
+ const khoa=(x,y,w,h)=>[serial93,x,y,w,h,...gap93.map(v=>v.toFixed(2))].join();
+ function eraseSoft(g,src,x,y,w,h,o){
   const [cx,cy,rx,ry]=gap93;
-  if(cx+1.55*rx<x||cx-1.55*rx>x+w||cy+1.55*ry<y||cy-1.55*ry>y+h){g.drawImage(src,x,y);return}
-  if(feather.width<w)feather.width=Math.ceil(w/64)*64;
+  const xa=cx+1.55*rx<x||cx-1.55*rx>x+w||cy+1.55*ry<y||cy-1.55*ry>y+h;if(xa&&src!==scratch95){g.drawImage(src,x,y);return}
+  let e=MEM.get(o);const key=khoa(x,y,w,h);
+  if(e&&e.key===key){g.drawImage(e.c,0,0,w,h,x,y,w,h);return}
+  if(!e){if(MEM.size>=40)MEM.delete(MEM.keys().next().value);e={c:document.createElement('canvas')};e.g=e.c.getContext('2d');MEM.set(o,e)}e.key=key;
+  const feather=e.c,fg=e.g;if(feather.width<w)feather.width=Math.ceil(w/64)*64;
   if(feather.height<h)feather.height=Math.ceil(h/64)*64;
   fg.clearRect(0,0,w,h);fg.drawImage(src,0,0);
-  fg.save();fg.translate(cx-x,cy-y);fg.scale(rx,ry);
+  if(!xa){fg.save();fg.translate(cx-x,cy-y);fg.scale(rx,ry);
   const grad=fg.createRadialGradient(0,0,.78,0,0,1.55);
   grad.addColorStop(0,'#000');grad.addColorStop(.25,'rgba(0,0,0,.85)');grad.addColorStop(.75,'rgba(0,0,0,.15)');grad.addColorStop(1,'transparent');
-  fg.fillStyle=grad;fg.globalCompositeOperation='destination-out';fg.fillRect(-1.56,-1.56,3.12,3.12);fg.restore();
+  fg.fillStyle=grad;fg.globalCompositeOperation='destination-out';fg.fillRect(-1.56,-1.56,3.12,3.12);fg.restore()}
   g.drawImage(feather,0,0,w,h,x,y,w,h)
  }
  let serial93=0,cam93=new THREE.Matrix4(),width93=0,height93=0;
@@ -121,7 +125,7 @@ function knight(g,W,H){
  function cut(g,o){
   const c=CANH.cur.camera,{W,H}=RK.frame;
 
-  let dst,X,Y,ww,hh,hit,stamp;
+  let dst,X,Y,ww,hh,hit,stamp;if(W!==width93||H!==height93||cam93.elements.some((a,i)=>Math.abs(a-m.elements[i])>1e-7)){width93=W;height93=H;cam93.copy(m);serial93++}
   if(!o.ks&&bounds(o).distanceToPoint(eye.setFromMatrixPosition(c.matrixWorld))>0){
    const b=bounds(o),e=m.elements;
    const near=e[15]+e[3]*(e[3]<0?b.max.x:b.min.x)+e[7]*(e[7]<0?b.max.y:b.min.y)+e[11]*(e[11]<0?b.max.z:b.min.z);
@@ -167,6 +171,7 @@ function knight(g,W,H){
   g.save();
   if(gap93&&!o.ks&&!dst){
    if(!(ww>0&&hh>0)){X=Y=0;ww=W;hh=H}
+   {const e=MEM.get(o);if(e&&e.key===khoa(X,Y,ww,hh)){g.globalAlpha=o.mesh?o.mesh.material.opacity:1;g.filter='none';g.shadowColor='transparent';g.globalCompositeOperation='destination-out';g.drawImage(e.c,0,0,ww,hh,X,Y,ww,hh);g.restore();return}}
    const tmp=scratch95;
    if(tmp.width<ww)tmp.width=Math.ceil(ww/64)*64;
    if(tmp.height<hh)tmp.height=Math.ceil(hh/64)*64;
@@ -174,7 +179,7 @@ function knight(g,W,H){
    buffer.beginPath();ve(buffer,o.T,m,W,H);buffer.fill();buffer.restore();dst=tmp
   }
   g.globalAlpha=o.mesh?o.mesh.material.opacity:1;g.filter='none';g.shadowColor='transparent';g.globalCompositeOperation='destination-out';g.fillStyle='#000';
-  if(o.ks)knight(g,W,H);else if(dst&&gap93)eraseSoft(g,dst,X,Y,ww,hh);else if(dst)g.drawImage(dst,X,Y);
+  if(o.ks)knight(g,W,H);else if(dst&&gap93)eraseSoft(g,dst,X,Y,ww,hh,o);else if(dst)g.drawImage(dst,X,Y);
   else{
    g.beginPath();
    if(o.ks){Azure.root.updateMatrixWorld();Azure.root.traverse(n=>{if(n.isMesh)ve(g,n.geometry.attributes.position.array,w.multiplyMatrices(m,n.matrixWorld),W,H)})}
@@ -183,4 +188,4 @@ function knight(g,W,H){
   }
   g.restore()
  }
- return{list,cut,xoa(){cache.clear();used=0;L=null},get L(){return L}}})();
+ return{list,cut,xoa(){cache.clear();MEM.clear();used=0;L=null},get L(){return L}}})();

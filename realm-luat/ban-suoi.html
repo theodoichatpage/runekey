@@ -1203,7 +1203,7 @@ function partyCards(battle){return`<div class=party style="grid-template-columns
  ${battle?`<div class="bar m"><i style="width:${mp/st.maxmp*100}%"></i></div><div class="sk muted">[${i+1}] ${SK[k][0][1]}${ready?' ✨':''}</div>`:`<div class=muted>🗡️${st.atk} 🛡️${st.def} 💥${st.crit}% 👢${st.spd}%</div>`}
  ${h.hp<=0?'<div style="position:absolute;top:6px;right:8px">💀</div>':''}</div>`}).join('')}</div>`}
 Object.assign(EN,{'chí mạng mạnh thêm':'crit damage up'});
-function setPanel(){const k=ORDER[0],c=setCount(k),r=advRank(k);let h=`<div class="item clsi" style="margin-bottom:8px"><b>👑 Lớp: ${clsName(k)}</b> <span class=muted>${r<4?`· Lv.${ADVLV[r]} lên ${rankN(k,r+1)}`:'· đã đạt bậc cao nhất'}</span>${r<4?`<br><span class=muted>Bậc ${r+1}/5. Mỗi bậc đổi bộ chiêu và ngoại hình, mặc được đồ của vùng khó hơn.</span>`:''}`;
+function setPanel(){const k=ORDER[0],c=setCount(k),r=advRank(k);let h=`<div class="item clsi" style="margin-bottom:8px"><b>👑 Lớp: ${clsName(k)}</b> <span class=muted>${r<4?`· Lv.${ADVLV[r]} ${UI=='en'?'to':'lên'} ${rankN(k,r+1)}`:'· đã đạt bậc cao nhất'}</span>${r<4?`<br><span class=muted>Bậc ${r+1}/5. Mỗi bậc đổi bộ chiêu và ngoại hình, mặc được đồ của vùng khó hơn.</span>`:''}`;
  const fxs=o=>Object.entries(o).map(([a,v])=>FXN[a]?FXN[a](v):a+' +'+v).join(', ');
  for(const z in c){const d=SETS[z];if(!d)continue;h+=`<br><span class=setl>🔗 Bộ ${d[0]} · Lv.${SLV[z]} (${c[z]} món)</span> <span class="${c[z]>=2?'c2':'muted'}">2 món: ${fxs(d[1])}</span> · <span class="${c[z]>=4?'c4':'muted'}">4 món: ${fxs(d[2])}</span>${SET8[z]&&starCnt(k,z)?` · <span class="${starCnt(k,z)>=8?'c4':'muted'}">★ ${starCnt(k,z)}/8: ${fxs(SET8[z])}</span>`:''}`}
  return h+'</div>'}

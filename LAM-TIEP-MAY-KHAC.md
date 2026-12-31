@@ -104,6 +104,13 @@ Sửa trong `realm-luat/ghep-suoi.py`, tìm "tầm đánh rộng hơn".
 - Bản này đã ghép Codex đến ca9e511 (18 vùng đường mới, tầm Cung thủ 8 ô). Chỉ giữ một bản sửa kẹt đòn (`placeFight(M,q,kin)`). Trang chọn vùng: `thu-vung.html`.
 - Thử: máy tự đánh ở 18 vùng, 5 lớp xen kẽ, không lỗi, chờ lâu nhất dưới 1 giây. Bãi San Hô bản mới: 28,4 FPS khi đang đánh, p95 81 ms (GT 730, 1280x720), trước đó Codex đo 5,1.
 
+## Game chính (choi/) đã có các thay đổi của bản thử (31/12)
+- Dựng game chính: trong `realm-luat/` chạy `python -X utf8 dong-goi-chinh.py`. Lệnh này lấy đúng mã của bản thử, bỏ công cụ thử, ghi ra `choi/`. Không cần thư mục Realm. Không sửa tay `choi/`.
+- Chơi: trong `choi/` chạy `python -m http.server 8746`, mở `http://127.0.0.1:8746/`. Nhân vật lưu trong trình duyệt của từng máy, không theo Git; muốn mang sang máy khác thì lưu ra file rồi nạp lại.
+- Khác bản thử: đồ thường và ô trống mang dáng theo cấp nhân vật (mốc 6, 16, 28, 45, 60); đồ bộ và huyền thoại giữ dáng riêng. Nhân vật lưu từ trước khi có Cung thủ mở được bình thường.
+- Quy trình: sửa bản thử, chạy thử, dựng `choi/`, đẩy cả hai lên nhánh này. Xong phần nào đẩy phần đó. Luôn `git fetch` và gộp trước khi đẩy.
+- Chưa đẩy vào `main`, nên link chơi công khai vẫn là bản cũ.
+
 ## Câu mở đầu cho Claude ở máy khác
 > Tải https://github.com/theodoichatpage/runekey, chuyển sang nhánh handoff/bo-suoi-4huong-3112, đọc LAM-TIEP-MAY-KHAC.md và MAY-THU-HAI.md rồi làm tiếp. Không đẩy vào main, không ép đẩy.
 
