@@ -29,13 +29,15 @@ window.MON=(()=>{const J=/*TOADO*/{},CAP=['01','06','16','28','45','60'],O=['wea
   // khe hở nhỏ giữa hai món khác cấp: lấy màu áo cùng hàng
   const l2=L[a2],A2=K[a2];for(let y=0;y<h;y++){let tr=-1;for(let x=0;x<w;x++){const j=y*w+x;if(l2[j]==2){tr=x;continue}if(!l2[j]||d[j*4+3])continue;let p=x+1;while(p<w&&l2[y*w+p]!=2&&p-x<22)p++;const s=tr>=0&&x-tr<22?(p<w&&l2[y*w+p]==2&&p-x<x-tr?p:tr):-1;if(s<0||p>=w||l2[y*w+p]!=2)continue;const f=(y*w+s)*4,e=j*4;d[e]=A2[f];d[e+1]=A2[f+1];d[e+2]=A2[f+2];d[e+3]=255}}
   const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').putImageData(D,0,0);
+  // bản ở bộ nhớ thường cho bước thu hạt: đọc cv trên card làm khựng một khung hình
+  const cs=document.createElement('canvas');cs.width=w;cs.height=h;cs.getContext('2d',{willReadFrequently:true}).putImageData(D,0,0);
   let vk=q.slice(6);if(tam=='b'||tam=='r'){vk=[];if(gn&&V5.length){gx/=gn;gy/=gn;let m=-1,tx=0,ty=0;for(let j=0;j<V5.length;j+=2){const e=(V5[j]-gx)**2+(V5[j+1]-gy)**2;if(e>m){m=e;tx=V5[j];ty=V5[j+1]}}vk=[gx,gy,tx,ty]}}
-  R={cv,w,h,ax:q[4],ay:q[5],vk,id,P:[...new Set(b)]};if(GH.size>170)GH.delete(GH.keys().next().value);GH.set(id,R);return R}
+  R={cv,cs,w,h,ax:q[4],ay:q[5],vk,id,P:[...new Set(b)]};if(GH.size>170)GH.delete(GH.keys().next().value);GH.set(id,R);return R}
  // thu về đúng cỡ hạt của quái rồi ép vào bảng màu của các cấp đang mặc
  const HT=new Map(),ht=document.createElement('canvas'),hx=ht.getContext('2d',{willReadFrequently:true}),BM=new Map();
  function bang(c,P){const k=c+P;let r=BM.get(k);if(!r){const s=new Set();P.forEach(i=>{const p=J[c]._p[i];for(let j=0;j<p.length;j+=3)s.add(p[j]<<16|p[j+1]<<8|p[j+2])});r=Uint8Array.from([...s].flatMap(v=>[v>>16,v>>8&255,v&255]));BM.set(k,r)}return r}
  function hat(c,R,s,fx=1){const k=R.id+'|'+s+'|'+fx;let o=HT.get(k);if(o)return o;const w=Math.max(1,Math.round(R.w*s*fx)),h=Math.max(1,Math.round(R.h*s)),P=bang(c,R.P);
-  if(ht.width<w||ht.height<h){ht.width=Math.max(ht.width,w);ht.height=Math.max(ht.height,h)}hx.clearRect(0,0,w,h);hx.imageSmoothingEnabled=true;hx.imageSmoothingQuality='high';hx.drawImage(R.cv,0,0,w,h);const D=hx.getImageData(0,0,w,h),d=D.data,nho=new Map();
+  if(ht.width<w||ht.height<h){ht.width=Math.max(ht.width,w);ht.height=Math.max(ht.height,h)}hx.clearRect(0,0,w,h);hx.imageSmoothingEnabled=true;hx.imageSmoothingQuality='high';hx.drawImage(R.cs,0,0,w,h);const D=hx.getImageData(0,0,w,h),d=D.data,nho=new Map();
   for(let i=0;i<d.length;i+=4){if(d[i+3]<=62){d[i+3]=0;continue}d[i+3]=255;const v=(d[i]>>2)<<12|(d[i+1]>>2)<<6|d[i+2]>>2;let b=nho.get(v);if(b==null){let m=1e9;for(let p=0;p<P.length;p+=3){const e=d[i]-P[p],f=d[i+1]-P[p+1],l=d[i+2]-P[p+2],t=e*e*.9+f*f*1.6+l*l*.7;if(t<m){m=t;b=p}}nho.set(v,b)}d[i]=P[b];d[i+1]=P[b+1];d[i+2]=P[b+2]}
   o=document.createElement('canvas');o.width=w;o.height=h;o.getContext('2d').putImageData(D,0,0);if(HT.size>700)HT.delete(HT.keys().next().value);HT.set(k,o);return o}
  // ---- hướng và bước chân
@@ -81,7 +83,10 @@ window.MON=(()=>{const J=/*TOADO*/{},CAP=['01','06','16','28','45','60'],O=['wea
  // kén vẽ ở lưới 1:1 của Codex rồi phóng nguyên hạt, không để lộ khe giữa các hàng
  const cho={};/* đợi hình tải lần đầu, không chớp hình cũ */const vc=document.createElement('canvas');vc.width=320;vc.height=280;const vg=vc.getContext('2d');
  function veil(g,c,x,y,t,tr){vg.clearRect(0,0,320,280);RKVeil.paint(vg,c,160,182,96,t,tr);const k=350/96;g.save();g.imageSmoothingEnabled=false;g.drawImage(vc,x-160*k,y-182*k,320*k,280*k);g.restore()}
- X2D.draw=(g,img,now)=>{if(!on(S.cls)){if(window.CHINH&&J[S.cls]&&now-(cho[S.cls]=cho[S.cls]||now)<4000)return true;return cu.draw.call(X2D,g,img,now)}const c=S.cls,q=chon(now),m=g.getTransform(),sc=Math.hypot(m.a,m.b)||1,n=window.PXN||(sc*300<165?1:Math.max(2,Math.round(sc*300/135))),s=Math.round(sc*q.z/n*96)/96,X=img.width/2,y=img.height-8-q.up,o=hat(c,q.R,s);
+ // dựng sẵn dáng chiến đấu lúc rảnh, mỗi lượt một dáng, để đòn đầu tiên không khựng
+ let sanK='',ron=0;const RANH=f=>typeof requestIdleCallback=='function'?requestIdleCallback(f,{timeout:400}):setTimeout(f,60);
+ function dungSan(c,b,s){const k=c+b.join('')+'|'+s;if(k==sanK)return;sanK=k;const L=Object.keys(J[c]._s.n).filter(t=>/^(thu|vung|chem|phep|hoi|dau|nhay)/.test(t)),id=++ron,B0=[...b];const lam=()=>{if(id!=ron||S.cls!=c||!L.length)return;const t=L.shift();try{hat(c,ghep(c,'n',t,B0),s)}catch(e){return}RANH(lam)};RANH(lam)}
+ X2D.draw=(g,img,now)=>{if(!on(S.cls)){if(window.CHINH&&J[S.cls]&&now-(cho[S.cls]=cho[S.cls]||now)<4000)return true;return cu.draw.call(X2D,g,img,now)}const c=S.cls,q=chon(now),m=g.getTransform(),sc=Math.hypot(m.a,m.b)||1,n=window.PXN||(sc*300<165?1:Math.max(2,Math.round(sc*300/135))),s=Math.round(sc*q.z/n*96)/96,X=img.width/2,y=img.height-8-q.up,o=hat(c,q.R,s);if(view=='battle'&&q.t[0]!='b')dungSan(c,mac(c,'n')||q.b,s);
   X2D.px=s*130;X2D.n=n;X2D.ten=q.t;X2D.k=c+q.b.join('');MON.caoman=J[c]._h*s*n;MON.vt=[m.a*X+m.c*y+m.e,m.b*X+m.d*y+m.f];
   bui(g,X,img.height-8,now);if(q.kn>=0)veil(g,c,X,y,q.kn,false);sang(g,img,now,q,false);g.save();g.setTransform(q.lat?-1:1,0,0,1,Math.round(m.a*X+m.c*y+m.e),Math.round(m.b*X+m.d*y+m.f));g.imageSmoothingEnabled=false;
   const C=canh(q,now,gap());if(C){const cs=Math.round(s*C.k*96)/96,cc=hat(c,C.R,cs,C.fx);g.drawImage(cc,Math.round(C.X*s-C.lx*cs*C.fx)*n,Math.round(C.Y*s-C.ly*cs)*n,cc.width*n,cc.height*n)}
