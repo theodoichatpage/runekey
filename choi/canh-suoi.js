@@ -119,7 +119,7 @@ function scenery({T,scene,height,put,merge,slab,log,stone,loop,glow}){
    merge();previous93=item;singleProp=true;childStart=scene.children.length
   }
   x=item.x;z=item.z;y=height(x,z);let {type:t,height:h,v}=item;
-  if(Z===-1)DawnQuay.prop(t,{B,C,O,P,K,x,y,z,T,scene,motions,loop,item});
+  if(Z===-1)DawnQuay.prop(t,{B,C,O,P,K,x,y,z,T,scene,motions,loop});
   if(Z===7)RKForest.draw(t,{B,C,O,K,fire,scene,T,motions,x,y,z,height});
   if(t==='tree'||Z2&&(t==='reed'||N<1))continue;detail(t,h,v);
   if(t==='rock'||t==='bush'){for(let i=0;i<4;i++)O(t==='rock'?[rock,0x716966,0x9f896c,0x696454][i]:[leaf,0x345131,0x719839,0x395f26][i],.38*Math.sin(i*4),h*.32,.36*Math.cos(i*4),h*.98,h*(1-i*.12),h*.91,i);continue}
@@ -434,7 +434,9 @@ function surface(){
   for(let j=0;j<118;j++)for(let i=0;i<143;i++){
    let x=i*.74+j%2*.37-6,z=j*.55-5;
    if(Z===-1){
-    const tint=DawnQuay.tile(x+.37,z+.27);if(!tint)continue;b.fillStyle=tint;b.fillRect(x,z,.75,.56);
+    const plaza=dist(x,z)<1.95||Math.hypot(x-52.5,z-19.5)<7;
+    if(!plaza)continue;
+    b.fillStyle=['#bca588','#ba9f7c','#c8ad8c','#b69a82'][Math.abs(i*3+j*7+i*j)%4];b.fillRect(x,z,.75,.56);
    }
    b.fillStyle=['#fff1bf29','#fffee319','#2a132426'][i*j%3];b.fillRect(x,z,.73,.54);
    b.strokeStyle='#1c12254d';b.lineWidth=.032;b.strokeRect(x,z,.74,.55)
@@ -561,7 +563,7 @@ function put(geo,c,x,y,z,w,h,d,rz=0,ry=0,rx=0){
  if(Z===-1)DawnQuay.draw({put,slab,log,stone,height,merge});
  if(Z===6)coralCoast({put,T,stone,slab,log,merge,height,scene,motions});
  if(D.expanded)RKExpedition.bridges(D,waterAt,height,put,slab,merge);
- RKExpedition.skyline(Z,{put,slab,log,stone,loop,T});merge();
+ RKExpedition.skyline(Z,{put,slab,log,stone,loop,T,merge});merge();
  border(Z,waterAt);
 }
 let rays93;function air(g,W,H,now){
@@ -622,7 +624,7 @@ function init(){
  grad.addColorStop(0,'#'+D.sky);grad.addColorStop(.19,'#'+D.fog);grad.addColorStop(.6,Z===11?'#dcebfa':'#fff1b7');b.fillStyle=grad;b.fillRect(0,0,8,512);sky=Z2?BS.troi(T,D):new T.CanvasTexture(s);sky.colorSpace=T.SRGBColorSpace;
  for(const [name,[pos,colors]] of Object.entries(TowerMesh)){
   if(name!=='Meadow'&&(!name.startsWith('Ridge')||(Z2?N>=3:VX.co(Z))))continue;
-  if(name==='Meadow')for(let i=0;i<pos.length;i+=3){pos[i+1]=height(pos[i],pos[i+2])-(Z===6?coralRise(pos[i],pos[i+2]):Z===-1?DawnQuay.deck(pos[i],pos[i+2]):0);if(Z2&&N>=4){const e=-waterAt(pos[i],pos[i+2]);if(e>0)pos[i+1]-=(Math.abs(pos[i+2]-29.5)<2.6?.05:.34)*Math.min(1,e*.8)}}
+  if(name==='Meadow')for(let i=0;i<pos.length;i+=3){pos[i+1]=height(pos[i],pos[i+2])-(Z===6?coralRise(pos[i],pos[i+2]):0);if(Z2&&N>=4){const e=-waterAt(pos[i],pos[i+2]);if(e>0)pos[i+1]-=(Math.abs(pos[i+2]-29.5)<2.6?.05:.34)*Math.min(1,e*.8)}}
   const geo=new T.BufferGeometry(),meadow=name==='Meadow';
   geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.computeVertexNormals();
   let mat;
