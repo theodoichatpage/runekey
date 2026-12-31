@@ -60,7 +60,14 @@ function bake(img,[id,rect,X,Y,kind,color,flags],n){
 }
 data.forEach((rows,i)=>{
  const img=im('quai-lo'+(i+1)+'.png');
- const ready=()=>rows.forEach((row,n)=>bake(img,row,n));
+ const ready=()=>{
+  let n=0;
+  function build(){
+   bake(img,rows[n],n);
+   if(++n<rows.length)(window.requestIdleCallback||window.requestAnimationFrame)(build);
+  }
+  build();
+ };
  if(okI(img))ready();else img.addEventListener('load',ready,{once:true});
 });
 const original=monAnim;

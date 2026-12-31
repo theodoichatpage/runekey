@@ -49,3 +49,5 @@ Tham khảo nhịp và độ mạnh của các video chủ dự án gửi (`C:\U
 ## Nhật ký
 
 - Lô 1 có 12 mẫu PNG, 8 tư thế dựng từ mẫu mỗi loài. Chờ ảnh thử và kiểm tra FPS. Còn hiệu ứng chuyên biệt, chiêu lớp và kiểm tra tích hợp.
+
+- Lô 1 tại c71ee09181a0f262cbecc1ebbdeb8ab5bef0cafb. Lô 2 có 15 mẫu PNG, 8 tư thế dựng từ mẫu mỗi loài. Chờ ảnh thử và kiểm tra FPS. Còn hiệu ứng chuyên biệt, chiêu lớp và kiểm tra tích hợp.
