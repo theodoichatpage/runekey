@@ -216,6 +216,7 @@ const RKExpedition=(()=>{
  for(const [key,roads] of Object.entries(plans)){
   const z=+key,d=atlas[z],end=roads[0].slice(-2);
 
+  if(globalThis.RKDrawn?.[z]){globalThis.RKDrawn[z].build(d,chartLines,clearance);continue}
   d.boss=end;d.paths=roads.map((p,i)=>[i?1.37:1.58,...p]);
   for(let j=-2;j<=2;j++)d.paths.push([1.16,end[0]-3,end[1]+j,end[0]+3,end[1]+j]);
   if(waters[z])d.water=waters[z];
@@ -250,7 +251,7 @@ const RKExpedition=(()=>{
   return h
  }
  function bridges(d,water,height,put,slab,merge){
-  if(d.zone===6||!d.water.length)return;
+  if(globalThis.RKDrawn?.[d.zone]||d.zone===6||!d.water.length)return;
   const stone=[12,13,14,15,16,17].includes(d.zone),placed=new Set();
   for(const [r,...p]of d.paths.slice(0,-5))for(let i=2;i<p.length;i+=2){
    const [a,b,c,e]=p.slice(i-2,i+2),u=c-a,v=e-b,l=Math.hypot(u,v),n=Math.ceil(l/.47),yaw=Math.atan2(-v,u);
@@ -271,7 +272,8 @@ const RKExpedition=(()=>{
  }
 
 // Silhouettes behind the playable space. All parts merge into the existing static mesh batches.
-function skyline(zone,{put,slab,log,stone,loop,T}){
+function skyline(zone,{put,slab,log,stone,loop,T,merge}){
+ if(globalThis.RKDrawn?.[zone])return globalThis.RKDrawn[zone].draw(arguments[1])
  const box=(c,x,y,z,w,h,d,a=0)=>put(slab,c,x,y,z,w,h,d,a);
  const drum=(c,x,y,z,w,h)=>put(log,c,x,y,z,w,h,w);
  const peak=new T.CylinderGeometry(.025,.54,1,8);
@@ -351,7 +353,103 @@ function skyline(zone,{put,slab,log,stone,loop,T}){
    drum(gilt,x,h+9,z,.17,2.04);jewel(ivory,x,h+9.6,z,.75,1.19)
   }
  }
- // Thành Bình Minh: tường, tháp và cung điện nằm trong DawnQuay, không dựng thêm ở đây
+ if(zone===-1){
+  const palacePut=put;
+  {
+  let lift=2.43, shift=4.55
+  const put=(geo,c,x,y,z,...args)=>palacePut(geo,c,x,y+lift,z+shift,...args)
+  const box=(c,x,y,z,w,h,d,a=0)=>put(slab,c,x,y,z,w,h,d,a)
+  const drum=(c,x,y,z,w,h)=>put(log,c,x,y,z,w,h,w)
+  const jewel=(c,x,y,z,w,h,a=0)=>put(stone,c,x,y,z,w,h,w,a)
+   function spire(x,z,h,w,c,roof){
+  drum(c,x,h*.5-1,z,w,h+2);
+  for(const k of [.28,.71,.94,1])drum(k===1?gilt:c,x,h*k,z,w*1.12,.19);
+  for(let j=-1;j<=1;j++)box(0x283452,x+w*.31*j,h*.83,z+w*(j?.39:.5),.28,1.04,.19);
+  put(peak,roof,x,h+w*.59,z,w*1.2,w*1.2,w*1.2);
+  drum(gilt,x,h+w*1.22,z,.11,1.74);jewel(gilt,x,h+w*1.43,z,.41,.65)
+ }
+ function arcade(x,z,w,h,c,cap){
+  for(let s of [-1,1]){
+   const a=x+s*w/2;box(c,a,h*.5-1,z,1.25,h+2,1.64);
+   for(let j=0;j<4;j++)box(j===3?cap:c,a,h*j/3,z,1.59,.28,1.87)
+  }
+  for(let i=0;i<19;i++){
+   const a=(i+.5)*Math.PI/19;
+   box(i===9?cap:c,x+w*.5*Math.cos(a),h+w*.5*Math.sin(a),z,i===9?1.54:1.04,w*.083,1.55,a)
+  }
+ }
+  const c=0xffe6bf,roof=0x193984,mid=51.4;
+  for(let s of [-1,1]){
+   for(let j=0;j<2;j++){
+    const x=mid+s*(1.95+j*.56);
+    drum(c,x,3.05,3.67,.26,3.12);
+    for(let y of [1.68,1.92,4.32,4.57])drum(gilt,x,y,3.67,.39,.16)
+   }
+   for(let i=0;i<4;i++)box(gilt,mid+s*.64,1.87+i*.64,3.66,1.09,.075,.14);
+   box(gilt,mid+s*3.14,4.34,4,.09,1.61,.09)
+  }
+  for(let j=0;j<12;j++){
+   const a=j*Math.PI/6;
+   jewel(0xffe191,mid+1.52*Math.sin(a),7.13+1.52*Math.cos(a),4.05,.17,.17);
+   box(0xf5cb66,mid+.64*Math.sin(a),7.13+.64*Math.cos(a),3.96,.05,.56,.08,-a)
+  }
+  for(let i=-3;i<=3;i++){
+   const a=mid+i*5.3,h=i?8.45-Math.abs(i)*.98:9.45;
+   box(c,a,h*.5-1,0,5.36,h+2,5);
+   for(let j=0;j<8;j++)box(roof,a,h+j*.29,0,5.55,.33,5.6-j*.69);
+   for(let y of [2,2.32,h-.25,h])box(y===2||y===h?gilt:c,a,y,2.66,5.4,.14,.46)
+   if(!i)continue;
+   for(let k=-1;k<=1;k++){
+    const X=a+1.42*k,Y=h-1.64;
+    box(0x553338,X,Y,2.57,.87,2.16,.24);
+    box(0xffcc62,X,Y,2.71,.63,1.96,.14);
+    box(roof,X,Y,2.82,.065,2,.1);box(roof,X,Y+.3,2.82,.75,.08,.1);
+    box(gilt,X,Y-1.1,2.83,1.07,.15,.31)
+   }
+   spire(a+Math.sign(i)*2.31,2.74,h+.94+(i%2?1.15:0),2.12,c,roof)
+  }
+  for(let s of [-1,1]){
+   spire(mid+s*3.14,3,8.4,1.55,c,roof);
+   box(roof,mid+s*1.48,10,3,3.93,.53,2.1,-s*.63);
+   box(gilt,mid+s*1.48,10.27,4.08,3.93,.15,.17,-s*.63);
+   box(roof,mid+s*3.14,4.21,3.91,.89,3,.1);
+   box(gilt,mid+s*3.14,4.4,4,.45,.45,.08,.785)
+  }
+  box(0x563031,mid,2.73,3,2.65,3.45,1.24);
+  box(gilt,mid,2.8,3.7,.09,3.25,.16);
+  arcade(mid,3.34,2.84,3.61,c,gilt);
+  put(log,roof,mid,7.13,3.59,4.36,.55,4.36,0,0,Math.PI/2);
+  for(let w of [4.54,3.54,1.05])put(loop,gilt,mid,7.13,4,w,w,w);
+  for(let j=0;j<24;j++){
+   const a=j*Math.PI/12;
+   box(gilt,mid+1.95*Math.sin(a),7.13+1.95*Math.cos(a),4.1,.11,j%2?.14:.38,.14,-a)
+  }
+  box(gilt,mid+.56,7.49,4.15,1.64,.13,.16,.59);box(gilt,mid-.32,7.73,4.15,.14,1.51,.17,.54);
+  jewel(0xffde60,mid,7.13,4.2,.47,.47);
+  for(const s of [-1,1])for(let i=0;i<12;i++){
+   const x=mid+s*(3.35+i*.93),z=6+.42*Math.sin(i);
+   box(c,x,1.35,z,.98,.91,1.18);
+   jewel(0x447526,x,2,z,1.45,1);
+   if(i%3===1)jewel(0x244e26,x,3,z,.91,4.38);
+   for(let j=0;j<7;j++)jewel([0xff80af,0xffec94,0xfffaf2][j%3],x+.45*Math.sin(j*4),2.33+.18*Math.cos(j*3),z+.39*Math.cos(j),.29,.34)
+  }
+  lift=shift=0
+  const walls=[[23,37,10,36,2,28,2,12,9,3,32,3],[31,37,43,41,54,44,68,42,79,39,87,35,89,25,87,7,76,3,66,3]]
+  for(const line of walls){
+   for(let i=2;i<line.length;i+=2){
+    const x=line[i-2],z=line[i-1],u=line[i]-x,v=line[i+1]-z,n=Math.ceil(Math.hypot(u,v)),yaw=Math.atan2(-v,u)
+    for(let j=0;j<n;j++){
+     const a=x+u*j/n,b=z+v*j/n
+     put(slab,c,a,1.35,b,1.1,3.45,.84,0,yaw)
+     put(slab,gilt,a,2.93,b,1.12,.15,.97,0,yaw)
+     if(j%2)put(slab,c,a,3.32,b,.79,.62,.95,0,yaw)
+    }
+    if(i>2)spire(x,z,4.26,2.6,c,roof)
+   }
+  }
+  merge(true,{type:'townWall'})
+  }
+ }
  if(zone===4){
   arcade(18.5,10,6.8,4.5,0x948980,0xd9c39a);
   for(const x of [13.8,23.2])spire(x,10,7,3.95,0x887f70,0xa14a31)
@@ -435,15 +533,16 @@ function RKIslandField(d){
  }};
 }
 function loadCoral(d){
- const {shore}=CoralChart,paths=chartLines(CoralChart,1.6),spawn=[8,42],boss=[78,7]
+ d.chart=CoralChart
+ const {shore}=CoralChart,paths=chartLines(CoralChart),spawn=[8,42],boss=[78,7]
  const objects=CoralChart.objects.filter(o=>clearance(paths,o.x,o.z)>o.radius+.21)
  const decks=CoralChart.cau.map((p,i)=>[i===3?'stair':'timber',deckLine(p)])
  CoralChart.decks=decks
  const land=shore.split('')
  for(let k=0;k<4500;k++){
   const x=k%90+.5,z=(k/90|0)+.5
-  if(clearance(paths,x,z)<.1)land[k]='1'
-  if(decks.some(([t,p])=>t!=='stair'&&p.slice(3,-3).some(([a,b])=>Math.hypot(a-x,b-z)<1.65)))land[k]='0'
+  if(clearance(paths,x,z)<.52)land[k]='1'
+  if(decks.some(([t,p])=>t!=='stair'&&p.slice(3,-3).some(([a,b])=>Math.hypot(a-x,b-z)<CHART_BRIDGE+.22)))land[k]='0'
  }
  Object.assign(d,{paths,spawn,boss,objects,expanded:true,hills:[],water:[['coast']],occluders:objects.map((_,i)=>i)})
  const data=new Uint8Array(4500)
@@ -521,7 +620,7 @@ function coralCoast({put,T,stone,slab,log,merge,height,scene,motions}){
  }
  merge(true,{type:'arch'})
  for(const [type,deck]of CoralChart.decks){
-  const arch=type==='arch',pier=type==='pier',half=arch?1.87:pier?2:1.5
+  const arch=type==='arch',pier=type==='pier',half=CHART_BRIDGE+.52
   for(let j=1;j<deck.length;j++){
    const [x0,z0]=deck[j-1],[x1,z1]=deck[j],x=(x0+x1)/2,z=(z0+z1)/2
    const yaw=Math.atan2(z0-z1,x1-x0),len=Math.hypot(x1-x0,z1-z0),h=height(x,z)
@@ -562,176 +661,195 @@ function coralCoast({put,T,stone,slab,log,merge,height,scene,motions}){
 }
 
 // Dawn Town. The same winding canal drives terrain shading, the quays and the walking grid.
-/* Thành Bình Minh dựng theo hình vẽ choi/atlas-dawn/18.jpg. TownChart: tọa độ % của hình. Nhà, tường, cổng: tọa độ ô (90x50). */
-const TownChart={"duong":[[30,100,30,72,27,67,30,62,37,58,44,58,49,52,51,48],[37,58,31,52,25,45,17,37,14,30,20,26,20,17],[27,67,21,65,17,59,15,53],[57,27,57,23,57.5,18],[48,38,41,39,36,34,34,28,37,24],[68,34,73,28,76,25,82,21],[66,48,76,48,84,49,88,50],[59.5,51,60,58,59,65,55,70,49,74,45,71],[68,60,72,62,80,62,83,56,84,49],[62,80,66,74],[76,75,82,73,88,73,90,68,95,60.5,97,54,98.6,54]],"cau":[[60,59,68,60],[66,74,71,71,76,75],[88,50,97,54]],"vong":[58.5,40,10.5,12.5]};
 const DawnQuay=(()=>{
- const {sin,cos,PI,abs,max,min,hypot,atan2}=Math;
- const px=p=>p.map((v,i)=>v*(i%2?50/875:90/1400)); // điểm đo trên hình 1400x875
- const pond=px([1400,420,1345,425,1340,455,1250,480,1195,475,1185,530,1130,560,1010,560,955,535,950,520,865,530,865,560,895,590,890,620,840,640,770,665,720,690,745,710,830,700,865,695,905,655,915,700,930,730,1020,728,1055,665,1075,630,1130,612,1165,575,1225,545,1265,505,1330,480,1400,465]);
- const plaza=[52.65,20,9.1,5.9],HI=2.4;
- const lift=[.95,1.5,1.2];let decks=[],lines=[];
- const smooth=(a,b,v)=>{v=max(0,min(1,(v-a)/(b-a)));return v*v*(3-2*v)};
- function inside(x,z){let r=false;for(let i=0,j=pond.length-2;i<pond.length;j=i,i+=2){const a=pond[i],b=pond[i+1],c=pond[j],d=pond[j+1];if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)r=!r}return r}
- function deck(x,z){let h=0;
-  decks.forEach((p,k)=>{if(x<p.a-2.4||x>p.b+2.4||z<p.c-2.4||z>p.d+2.4)return;let m=9,s=0;p.forEach(([a,b],i)=>{const q=hypot(a-x,b-z);if(q<m){m=q;s=i/(p.length-1)}});h=max(h,lift[k]*4*s*(1-s)*(1-smooth(1.95,2.35,m)))});return h}
- const terrace=(x,z)=>HI*smooth(0,1,(13.6-z)/4.1)*smooth(29,33,x)*(1-smooth(75,79,x));
- const rise=(x,z)=>max(deck(x,z),terrace(x,z));
- const oval=(x,z,k=1)=>hypot((x-plaza[0])/plaza[2],(z-plaza[1])/plaza[3])<k;
- function tile(x,z){
-  const u=(x-plaza[0])/plaza[2],v=(z-plaza[1])/plaza[3],r=hypot(u,v),n=abs(floor(x*3)*7+floor(z*3)*5)%4;
-  if(r<1.13){const a=atan2(v,u)*8/PI;if(r>1.02)return['#a68c68','#b39a74'][n%2];if(r>.93)return'#d8bd8c';
-   if(r>.5&&r<.86&&abs(a-Math.round(a))<.32*(.9-r)/.4)return Math.round(a)%2?'#58709f':'#7d92b5';if(abs(r-.48)<.03)return'#c08f45';
-   return['#e7d3ab','#dfc79b','#ecdab5','#d9c194'][n]}
-  if(clearance(lines,x,z)<.75)return['#cbb28b','#bfa47d','#d6bf98','#c4aa83'][n];return null}
- const floor=Math.floor;
- // [x, z, rộng, sâu, kiểu mái, biển hiệu]: vị trí chân nhà đo từ hình
- const NHA=[[13.4,12.4,3.8,3,0],[22.7,12.4,3.8,3,1,3],[27.2,12.2,4,3,2],[8.2,12.6,3.6,3,3],[17.6,17.9,4.6,3.6,0],[21.9,19.2,4.2,3.4,1],[26.4,20.6,4.2,3.4,0],[31.5,23.9,4.2,3.4,1],[36.4,25.9,4.6,3.6,0,1],
-  [7.6,18.4,4.4,3.6,1],[9.8,22.4,4.6,3.4,0],[13.2,25,5,3.8,1],[5.6,25.7,3.6,3.2,0],[9.6,29.4,4.2,3.4,1],[11.6,33.6,4.4,3.6,0],[17.4,36.4,4,3,1],[21.2,28.2,5.4,3.8,0],
-  [40.6,33.3,5.2,3.8,1],[45.6,30.9,4.2,3.2,0],[35.2,34.3,3.6,3,1],[82.6,32.6,3,2.6,0],[67,27.6,4.8,3.2,0,2]];
- // tường thành: đỉnh có tháp canh
- const TUONG=[px([225,80,170,55,130,65,100,140,35,235,28,330,28,420,32,500,65,585,155,655,322,660]),px([518,660,585,672,650,668,660,745,752,765,845,785,940,765,1000,745]),px([1085,700,1160,690,1240,695,1325,610,1396,590]),px([335,80,400,75,480,110]),px([1140,55,1220,75,1315,95,1385,110,1388,200])];
+ const chart={"hinh":"thanh.png","o":[0,0,1586,992],"duong":[[30,100,30,72,27,67,30,62,37,58,44,58,49,52,51,48],[37,58,31,52,25,45,17,37,14,30,20,26,20,17],[27,67,21,65,17,59,15,53],[57,27,57,23,57.5,18],[48,38,41,39,36,34,34,28,37,24],[68,34,73,28,76,25,82,21],[66,48,76,48,84,49,88,50],[59.5,51,60,58,59,65,55,70,49,74,45,71],[68,60,72,62,80,62,83,56,84,49],[62,80,66,74],[76,75,82,73,88,73,90,68]],"cau":[[60,59,68,60],[66,74,71,71,76,75],[88,50,97,54]],"vong":[58.5,40,10.5,12.5],"nuoc":[[99,48,96,52,92,56,86,57,84,63,79,66,70,66,65,64,64,70,60,74,54,78],[72,68,74,78]],"moc":[["cung dien dong ho",55,9,40,18],["dai phun nuoc",58.5,39,7,16],["nha nguyen mai lam",76.5,37,13,20],["san tap ngua",89,31,17,13],["cong thanh hai thap",30,74,14,20],["cong tay bac",20,14,8,8],["nha tra tren dao",74,55,9,13],["thac hai tang",45,26,7,14],["day cho tay",23,46,40,38]]}
+ const {sin,cos,PI,abs,max,min,hypot}=Math
+ const water=chart.nuoc.map((line,i)=>[i?1.8:2.18,...line.map((n,j)=>n*(j%2?.5:.9)-.5)])
+ const bridges=chart.cau.map(deckLine)
+ const banks=(x,z)=>clearance(water,x,z)
+ const pool=[52,19],rim=(x,z)=>hypot(x-pool[0],z-pool[1])<=2.25
  function build(d){
-  decks=TownChart.cau.map(p=>{const q=deckLine(p);q.a=min(...q.map(v=>v[0]));q.b=max(...q.map(v=>v[0]));q.c=min(...q.map(v=>v[1]));q.d=max(...q.map(v=>v[1]));return q});
-  lines=chartLines(TownChart,1.5);lines[3][0]=2.3;d.objects=[];
-  for(let k=-2;k<=2;k++){const w=7.4*Math.sqrt(1-(k*1.95/6.2)**2);lines.push([1.75,plaza[0]-w-.5,plaza[1]+k*1.95-.5,plaza[0]+w-.5,plaza[1]+k*1.95-.5])}
-  d.paths=lines;d.spawn=[52,25];d.boss=[52,10];d.expanded=false;d.water=[['coast']];
-  const add=(type,x,z,radius,height,v=0,o={})=>d.objects.push({type,x,z,radius,height,v,...o});
-  const nha=NHA.map(n=>[...n]);
-  for(let t=0;t<60;t++)nha.forEach((n,i)=>{const r=min(n[2],n[3])*.5+.35,c=clearance(lines,n[0],n[1]);
-   if(c<r){const gx=clearance(lines,n[0]+.1,n[1])-c,gz=clearance(lines,n[0],n[1]+.1)-c,l=hypot(gx,gz)||1;n[0]+=.12*gx/l;n[1]+=.12*gz/l}
-   nha.forEach((m,j)=>{const dx=n[0]-m[0],dz=n[1]-m[1],q=hypot(dx,dz*1.15);if(i!==j&&q<4&&q>.01){n[0]+=.05*dx/q;n[1]+=.05*dz/q}})});
-  for(const [x,z,w,l,v,b] of nha)add('cot',x,z,min(w,l)*.5,5.6,v,{w,l,b});
-  add('tp_palace',51.4,4.7,4,14);add('tp_fountain',52.65,19.6,2.05,4);add('tp_chapel',69.4,18.4,3.6,9,0,{b:0});
-  add('southgate',27,42.3,.1,8);add('westgate',18,6.4,.1,6);add('roofbridge',83.2,26,0,5);add('tp_cascade',41,13.6,.1,4);
-  add('forge',31.6,32.6,.85,2.8);add('well',30.6,36.6,1.1,3);add('stall',33.4,32.4,1.1,2.4);
-  for(const [x,z] of [[47,36.3-2.9],[50.9,32.2],[72.6,27.8],[73.2,29]])add('tro',x,z,.7,2.3);
-  for(const [a,b] of [[33.6,38.6],[39.2,47.9],[55.6,66],[66.4,73.6]])add('tp_retain',(a+b)/2,13.3,.2,2.8,0,{w:b-a});
-  for(const w of TUONG)for(let i=0;i<w.length;i+=2){add('tp_tower',w[i],w[i+1],1.1,4.8);
-   if(i){const a=w[i-2],b=w[i-1],n=Math.ceil(hypot(w[i]-a,w[i+1]-b)/5.5);for(let j=0;j<n;j++)add('tp_rampart',a+(w[i]-a)*(j+.5)/n,b+(w[i+1]-b)*(j+.5)/n,.5,3.4,0,{ux:(w[i]-a)/n,uz:(w[i+1]-b)/n})}}
-  for(const [x,z,w,ry] of [[80,19,13,0],[80,13,13,0]])for(let i=0;i<4;i++)add('fence',x-4.8+i*3.2,z,.3,1.1);
-  add('target',75.6,14.7,.5,2);add('target',77.4,14.2,.5,2);add('dummy',79,16.4,.4,2);add('dummy',81,16.6,.4,2);add('tent',84,14.4,1.4,3);add('tp_horse',82.6,17.5,.6,1.8,0);add('tp_horse',84.9,17.2,.6,1.8,1);
-  const lamp=[[45.4,17.6],[59.9,17.6],[45.6,23.2],[59.7,23.2],[49.6,26.7],[55.6,27.2],[31.2,26.2],[36.6,31],[24.8,36.4],[29.2,39.4],[15.6,19],[62.4,26],[73.9,33.2],[78.6,27.2]];for(const [x,z]of lamp)if(clearance(lines,x,z)>.3)add('lamp',x,z,.28,2.5);
-  const green=[[1.6,3],[3.4,8.4],[5.2,1.6],[10.6,9.6],[25,3.4],[29.6,6.4],[28,1.4],[33.2,2.4],[36.8,10.2],[24.3,16],[25.2,17.2],[30.4,19.4],[4.8,21.5],[18.9,24.4],[27.6,27.8+1.2],[5.2,30.6],[7.4,36.2],[14.6,37.4],[33.8,37.4],[36.6,37.6],[48,29.4],[57.6,30.5],[60.6,12],[64.6,11.6],[73.8,6.4],[78.4,8.4],[70.6,8.4],[86.8,10],[76.8,21.2],[82.6,21],[86,19.6],[3,42.4],[11,46.4],[18,45.6],[35.2,46.6],[42.6,47.4],[60.6,48],[70.6,45.6],[72.6,41],[79.4,46.2],[86.4,44.4],[87.4,36.6],[78.2,30.6],[2,47.6],[66,47],[14,3],[64,2],[82,3]];
-  const pink=[[2.4,22],[11.6,8.8],[62.6,2.6],[70.8,3.4],[86.4,12.4],[73.2,25.8],[76.8,34.2],[85.4,30.6],[66.6,42.6],[68.8,41.4],[79.2,19.6],[36,18.6],[9.2,40.6]];
-  for(const [L,t] of [[green,'tree'],[pink,'bloom']])L.forEach(([x,z],i)=>{if(clearance(lines,x,z)>.9&&!inside(x,z)&&!nha.some(n=>hypot(n[0]-x,n[1]-z)<2.5))add(t,x,z,.65,t==='tree'?5.2+i%4*.8:5.2,i%4)});
-  for(const [x,z] of [[33.4,9.6],[35,8.8],[40,9.4],[42.2,8.6],[60.8,8.8],[62.8,9.4],[59.4,14.6],[46.4,14.6],[25.6,9.4],[20.8,9.3],[15.2,9.2],[65.4,21.6],[73.4,21.4],[35.8,42.6],[39,42.2],[43.2,42.8],[19.4,42],[12.2,42.4],[82,41.6]])if(clearance(lines,x,z)>.45)add('tp_cypress',x,z,.45,3.6);
-  d.occluders=d.objects.map((_,i)=>i).filter(i=>d.objects[i].type!=='fence');
-  const land=new Uint8Array(4500).fill(1),data=new Uint8Array(4500);
-  for(let k=0;k<4500;k++){const x=k%90+.5,z=floor(k/90)+.5;if(inside(x,z)&&(clearance(lines.slice(0,TownChart.duong.length),x,z)>.25||deck(x,z)>.3))land[k]=0}
-  for(let k=0;k<4500;k++){let s=4;for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++){const n=k+i+90*j;if(n>=0&&n<4500&&land[n]!==land[k]&&abs(n%90-k%90)<5)s=min(s,hypot(i,j)-.5)}data[k]=max(0,min(255,128+Math.round((land[k]?32:-32)*s)))}
-  d.coast={data,width:90,height:50,at:(x,z)=>x>=0&&x<90&&z>=0&&z<50?(data[floor(z)*90+floor(x)]-128)/32:4};
+  d.spawn=[52,25];d.water=[['canal']];d.objects=[];d.occluders=[]
+  const add=(type,x,z,radius,height,v=0)=>d.objects.push({type,x,z,radius,height,v})
+  d.paths=chartLines(chart)
+  // East quay stairs connect the island promenade to the lower crossing.
+  d.paths.push([2.5,80.5,33.5,81.1,30.3,84,27.5,86.8,26.5])
+  const [a,b,u,v]=chart.vong
+  const circle=Array.from({length:49},(_,i)=>[(a+u*cos(i*PI/24))*.9-.5,(b+v*sin(i*PI/24))*.5-.5]).flat()
+  d.paths.push([1.75,...circle])
+  // Paved plaza extends from the outer ring to the rim of the fountain.
+  for(let j=-5;j<=5;j++){
+   const half=9*Math.sqrt(1-j*j/36)
+   d.paths.push([1.22,52-half,19+j,52+half,19+j])
+  }
+  add('fountain',52.5,19.5,2.25,4)
+  add('chapel',68.85,18.3,4,9)
+  add('fallTown',40.5,13,2.3,6)
+  add('paddock',80.1,15.5,3,4)
+  add('southGate',27,37,0,10);add('northGate',18,7,0,5)
+  for(const [x,z,v] of [[8,12,0],[13,9,1],[23,9,3],[28,9,2],[6,20,1],[14,22,0],[22,16,1],[28,19,3],[34,23,2],[9,29,0],[18,27,3],[26,15,1],[32,34,2],[38,32.8,0],[66.6,27.65,1]])add('house',x,z,2.85,6,v)
+  for(const [x,z]of [[18,24],[30,23],[35,25],[22,19],[12,32],[37,35]])add('stall',x,z,1,2.4)
+  add('forge',24,19,.68,2);add('well',36,31,1,3)
+  for(const [x,z]of [[23,42],[31,42],[44,24],[62,22],[44,16],[60,16],[49,11],[54,11],[57,29],[64,28],[72,33],[81,32],[16,11],[26,27],[30,32],[69,23]])add('lamp',x,z,.24,2.7)
+  for(const [x,z]of [[6,26],[24,14],[40,21],[45,30],[57,12],[75,22],[84,11],[76,33],[82,38],[70,42],[12,36],[39,40],[64,7]])add('bloom',x,z,.55,5.8)
+  for(const [x,z]of [[3,12],[10,6],[10,16],[31,6],[37,8],[43,11],[56,9],[60,10],[64,12],[72,8],[79,7],[87,21],[4,33],[16,37],[33,40],[73,39],[59,43],[21,44],[34,46]])add('tree',x,z,.65,6.5)
+  const roads=d.paths.slice(0,chart.duong.length)
+  const decks=d.paths.slice(chart.duong.length,chart.duong.length+chart.cau.length)
+  const edge=(x,z)=>{
+   const bank=banks(x,z)
+   if(bank>1||clearance(decks,x,z)<0)return bank
+   return max(bank,-clearance(roads,x,z)+.2)
+  }
+  const data=new Uint8Array(360*200)
+  for(let j=0;j<200;j++)for(let i=0;i<360;i++)data[j*360+i]=max(0,min(255,128+32*edge((i+.5)/4,(j+.5)/4)))
+  d.coast={width:360,height:200,data,at:edge}
  }
- const cream=0xf1dfb8,ivory=0xf6e7c4,edge=0xc6a673,gold=0xe5a63c,blue=0x2c4fa6,blue2=0x3a63bd,oak=0x5d3823,rock=0xb9a88c,rock2=0xa39378,leafA=0x4d7f34,leafB=0x74a344;
- function prop(type,{B,C,O,P,K,x,y,z,T,scene,motions,loop,item}){
-  const hoa=(a,b,d,n=0)=>{O(n%2?leafA:leafB,a,b,d,.62,.5,.5);for(let k=0;k<3;k++)O([0xff86ae,0xffdc74,0xf7e6ff,0xe96a62][(k+n)%4],a+.2*cos(k*2.1+n),b+.2,d+.14*sin(k*2.1)+.12,.18,.18,.18)};
-  const co=(a,b,d,s=1)=>{B(blue,a,b,d,.66*s,1.7*s,.08);B(gold,a,b+.86*s,d+.02,.84*s,.1,.12);O(gold,a,b+.14*s,d+.06,.34*s,.34*s,.08);B(gold,a,b-.84*s,d+.02,.66*s,.09,.1)};
-  const cua=(a,b,d,w=.62,h=1.1)=>{B(edge,a,b,d,w+.2,h+.2,.1);B(0x355a86,a,b,d+.05,w,h,.08);B(0xffd985,a,b-.1*h,d+.08,w*.7,h*.6,.05);B(edge,a,b,d+.1,.07,h,.05)};
-  const thap=(a,d,h,r,m=blue)=>{C(cream,a,h/2,d,r*2,h,r*2);C(edge,a,.2,d,r*2.2,.4,r*2.2);C(gold,a,h,d,r*2.24,.2,r*2.24);C(edge,a,h*.6,d,r*2.1,.12,r*2.1);K(m,a,h+r*1.6,d,r*2.6,r*3.1,r*2.6);C(gold,a,h+r*3.4,d,.08,1,.08);O(gold,a,h+r*3.15,d,.24,.24,.24);cua(a,h*.76,d+r*.97,.42,.8)};
-  if(type==='tp_palace'){
-   const than=(a,w,h,d,m)=>{B(cream,a,h/2,0,w,h,d);B(edge,a,.25,.05,w+.3,.5,d+.2);B(edge,a,h,0,w+.4,.24,d+.4);for(let j=0;j<8;j++)B(j%2?blue:blue2,a,h+.2+j*.24,0,w+.3-j*.1,.26,d+.5-j*(d*.115));B(gold,a,h+2.16,0,w-.5,.12,.2)};
-   for(const s of [-1,1]){than(s*8.6,8.4,3.6,3.6);for(let i=0;i<5;i++){cua(s*(5.4+i*1.6),2.1,1.86,.74,1.7);B(edge,s*(4.6+i*1.6),1.8,1.9,.22,3.5,.24)}
-    than(s*16,6.2,2.6,3);for(let i=0;i<4;i++){B(0x4c3b44,s*(13.8+i*1.45),1.05,1.5,.86,1.9,.16);C(cream,s*(13.1+i*1.45),1.15,1.75,.24,2.3,.24)}
-    thap(s*4.7,1.4,7,1,blue);thap(s*12.9,.9,5.6,1.05,blue);thap(s*19.3,.4,4.6,1.15,blue);co(s*3.5,3,2.36,1.1);
-    for(let i=0;i<7;i++)hoa(s*(4+i*2.2),.35,3.1,i)
-    C(ivory,s*3.9,.7,4.1,1,1.4,1);C(ivory,s*3.9,2,4.1,.5,1.5,.5);O(ivory,s*3.9,2.95,4.1,.46,.52,.46);P(loop,gold,s*3.9,3.6,4.1,1.15,1.15,1.15);P(loop,gold,s*3.9,3.6,4.1,1.15,1.15,1.15,0,1.1)}
-   B(cream,0,3.6,.6,7.2,7.2,4);B(edge,0,.25,.7,7.5,.5,4.2);B(edge,0,7.1,.6,7.6,.24,4.4);
-   for(let j=0;j<12;j++){B(cream,0,7.2+j*.27,2.4,6.9-j*.56,.3,.4);B(j%2?blue:blue2,0,7.36+j*.29,.4,7.7-j*.6,.32,3.8)}
-   for(const s of [-1,1])for(let j=0;j<12;j++)B(gold,s*(3.65-j*.29),7.3+j*.28,2.66,.36,.22,.2,-s*.76);
-   C(cream,0,9.6,-.6,2.9,4,2.9);C(gold,0,11.6,-.6,3.2,.22,3.2);K(blue,0,13.3,-.6,3.5,3.4,3.5);C(gold,0,15.5,-.6,.12,1.5,.12);O(gold,0,14.9,-.6,.4,.4,.4);
-   const v=(c,w,d)=>P(loop,c,0,5.35,d,w,w,1.6),dia=(c,w,d,t=.12)=>C(c,0,5.35,d,w,t,w,0,0,PI/2);
-   dia(gold,4.5,2.62,.16);dia(0x1e3f86,3.9,2.7,.16);dia(0x2f66ad,2.7,2.76,.14);dia(gold,1,2.82,.16);v(gold,4.5,2.78);v(gold,3,2.86);
-   for(let i=0;i<12;i++){const a=i*PI/6;O(i%3?0xffe9a6:gold,1.68*sin(a),5.35+1.68*cos(a),2.84,.3,.3,.14)}
-   for(let i=0;i<8;i++){const a=i*PI/4;B(gold,.78*sin(a),5.35+.78*cos(a),2.86,.1,.62,.08,-a)}
-   B(ivory,.42,5.9,2.94,.13,1.45,.08,-.65);B(ivory,-.4,5.55,2.94,.13,1,.08,1.1);O(0xffd75e,1.05,6.1,2.92,.5,.5,.16);
-   for(let j=0;j<4;j++)B([edge,gold,ivory,edge][j],0,1.35+.08*j,2.62+.03*j,2.9-j*.4,2.7-j*.12,.12);B(oak,0,1.2,2.76,1.4,2.3,.12);B(gold,0,1.2,2.84,.08,2.3,.06);for(const s of [-1,1])O(gold,s*.2,1.15,2.86,.14,.14,.1);cua(-2.6,1.8,2.62,.6,1.7);cua(2.6,1.8,2.62,.6,1.7);
+ function rise(x,z){
+  const stairs=2.45*max(0,min(1,(14-z)/5))*max(0,min(1,(20-abs(x-50))/7))
+  return stairs
+ }
+ function prop(type,{B,C,O,P,K,x,y,z,T,scene,motions,loop}){
+  const marble=0xf1daa0,edge=0xb49160,gold=0xe9a736,azure=0x24489c;
+  if(type==='southGate'||type==='northGate'){
+   const w=type==='southGate'?4.2:3,h=type==='southGate'?7:4.5
+   for(const s of [-1,1]){
+    C(marble,s*w,h/2,0,3.6,h,3.6)
+    for(let i=0;i<5;i++)C(i===4?gold:edge,s*w,h*i/4,0,3.87,.22,3.87)
+    K(azure,s*w,h+1.34,0,4.38,2.8,4.38)
+    C(gold,s*w,h+2.8,0,.16,1.48,.16)
+    B(azure,s*w,h*.64,1.83,1.28,2.88,.12)
+    B(gold,s*w,h*.64,1.96,.64,.64,.13,.785)
+    B(gold,s*w,h*.64,1.96,.13,2.28,.14)
+   }
+   for(let j=0;j<21;j++){
+    const a=PI*j/20
+    B(j===10?gold:marble,(w-1.32)*cos(a),3+(w-1.32)*sin(a),0,1.15,.57,1.87,a)
+   }
   }
-  if(type==='tp_fountain'){
-   for(const [w,h,c]of [[4.3,.16,edge],[4.05,.34,cream],[3.65,.4,0x2fc4d8],[2,.6,edge],[1.2,.9,cream],[2.3,1.45,edge],[2.2,1.56,cream],[2,1.62,0x55dbe8],[.7,1.95,cream]])C(c,0,h,0,w,h===.9?1:.17,w);
-   C(ivory,0,2.4,0,.42,.9,.42);O(ivory,0,3,0,.42,.46,.42);P(loop,gold,0,3.4,0,1,1,1);P(loop,gold,0,3.4,0,1,1,1,0,1.2);O(gold,0,3.4,0,.24,.24,.24);
-   const drops=new T.InstancedMesh(new T.BoxGeometry(.08,.14,.08),new T.MeshBasicMaterial({color:0xb4fbff}),144),m=new T.Matrix4();drops.position.set(x,y,z);drops.frustumCulled=false;scene.add(drops);
-   motions.push(t=>{for(let i=0;i<144;i++){const a=(i%12)*PI/6,f=(t*.8+floor(i/12)/12)%1,r=.6+1.05*f;drops.setMatrixAt(i,m.makeTranslation(r*cos(a),1.7+f*.9-f*f*2.2,r*sin(a)))}drops.instanceMatrix.needsUpdate=true})
+  if(type==='fallTown'){
+   for(let j=0;j<2;j++){
+    const h=2.3-j*2.3
+    B(edge,0,h+.93,j*1.4,5.6,2.55,1.45)
+    for(let i=-7;i<=7;i++)B(i%2?0x78ddff:0x34a4c1,i*.26,h+1.05,.8+j*1.4,.27,2.64,.24)
+    for(let i=-4;i<=4;i++)O(0xe5ffff,i*.49,h+.22,1.19+j*1.4,.8,.5,.76)
+   }
+   const jets=new T.InstancedMesh(new T.BoxGeometry(.087,.39,.09),new T.MeshBasicMaterial({color:0xe2fbff}),88),m=new T.Matrix4()
+   jets.position.set(x,y,z);scene.add(jets)
+   motions.push(t=>{for(let i=0;i<88;i++)jets.setMatrixAt(i,m.makeTranslation(1.78*sin(i*4.3),4.74-2.3*(i%2)-(t*3.47+i*.72)%2.4,1.02+1.4*(i%2)));jets.instanceMatrix.needsUpdate=true})
   }
-  if(type==='tp_chapel'){
-   B(cream,0,2.2,0,4.6,4.4,5.2);B(edge,0,.25,0,4.9,.5,5.5);
-   for(let j=0;j<11;j++){B(cream,0,4.4+j*.3,2.5,4.6-j*.4,.32,.24);for(const s of [-1,1])B(j%2?blue:blue2,s*(2.5-j*.225),4.4+j*.3,0,.42,.3,5.7,-s*.5)}
-   for(const s of [-1,1]){B(cream,s*3.1,1.4,-.2,2,2.8,3.6);for(let j=0;j<5;j++)B(j%2?blue:blue2,s*(3.7-j*.3),2.9+j*.26,-.2,.5,.26,3.9,-s*.6);thap(s*2.35,2.4,4.7,.45);cua(s*3.1,1.5,1.66,.6,1.4);co(s*1.55,2.2,2.72,.8);for(let j=0;j<3;j++)hoa(s*(1.4+j*.9),.35,3,j)}
-   C(gold,0,4.5,2.62,1.75,.14,1.75,0,0,PI/2);C(0x3f77b8,0,4.5,2.7,1.45,.14,1.45,0,0,PI/2);for(let i=0;i<6;i++)B(gold,0,4.5,2.79,.08,1.45,.05,i*PI/6);
-   B(edge,0,1.3,2.66,1.7,2.6,.16);B(oak,0,1.15,2.76,1.2,2.2,.12);B(gold,0,1.15,2.84,.07,2.2,.05);thap(0,-1.4,7.6,.6);
+  if(type==='paddock'){
+   for(let s of [-1,1]){
+    for(let j=-7;j<=7;j+=2)B(0x753f23,j, .62,s*3.1,.18,1.25,.18)
+    for(let h of [.45,.99]){
+     B(0xab7642,0,h,s*3.1,14,.13,.19);B(0xab7642,s*7,h,0,.17,.13,6.3)
+    }
+    for(let i=0;i<3;i++)C([0xeddbb1,0xbc4528,0xffca4a][i],s*4,1.55,-2+i*.13,1.51-i*.49,.18,1.51-i*.49,0,0,1.57)
+    B(edge,s*4,.68,-2,.21,1.4,.2)
+   }
+   for(const [a,b,c]of [[-3,1,0x88472b],[2,.45,0xb5743e],[5,1.5,0x562f26]]){
+    O(c,a,1.06,b,1.84,.87,.72);O(c,a-.69,1.49,b,.63,1.25,.55,.43);O(c,a-1.03,1.96,b,.93,.51,.52,.28)
+    O(0x302229,a+.95,.84,b,.26,1.29,.34,.25)
+    for(let s of [-1,1]){
+     B(c,a-.9,2.28,b+s*.14,.13,.34,.12)
+     for(let j of [-1,1])B(c,a+j*.59,.53,b+s*.18,.18,1,.19,.08*j)
+    }
+   }
   }
-  if(type==='cot'){
-   const w=item.w,l=item.l,v=item.v,h=2.9,doc=v%2,tile=v===2?[0x3f8c78,0x347463]:v===3?[0x3763ae,0x2f5496]:doc?[0xc65a2c,0xb04c25]:[0xd2672f,0xbb5529],f=l/2;
-   B(rock,0,.35,0,w+.1,.7,l+.1);B(0xf0d9aa,0,h/2+.2,0,w,h-.2,l);
-   for(const a of [-w/2,-w*.17,w*.17,w/2])B(oak,a,h/2+.2,f,.15,h-.1,.14);for(const b of [.72,1.75,h])B(oak,0,b,f+.02,w+.12,.14,.14);
-   for(const s of [-1,1]){B(oak,s*w/2,h/2+.2,-f,.15,h,.15);B(oak,s*w*.34,1.25,f+.02,.1,1.15,.1,s*.55);cua(s*w*.33,2.32,f+.03,.52,.74);B(oak,s*w*.33,1.84,f+.18,.8,.14,.26);hoa(s*w*.33,2.02,f+.22,v+s+1)}
-   if(doc){const n=9,m=w/2+.35;for(let j=0;j<n;j++){B(0xf0d9aa,0,h+j*.23,f-.05,w-j*w/n,.25,.14);for(const s of [-1,1])B(tile[j%2],s*(m-j*m/n),h+.02+j*.25,0,m/n+.22,.17,l+.7,-s*.62)}
-    for(const s of [-1,1])B(oak,s*m*.5,h+1.1,f+.33,m*1.28,.15,.12,-s*.79);B(oak,0,h+.95,f+.05,.13,1.7,.1);cua(0,h+.75,f+.06,.5,.7)}
-   else{const n=8,m=l/2+.4;for(let j=0;j<n;j++)for(const s of [-1,1])B(tile[j%2],0,h+.02+j*.25,s*(m-j*m/n),w+.6,.17,m/n+.24,0,0,s*.72);
-    for(const s of [-1,1])for(let j=0;j<7;j++)B(0xf0d9aa,s*w/2,h+j*.25,0,.14,.27,l-j*l/7.6);
-    B(0xf0d9aa,0,h+.75,f-.2,1.2,1.1,1);cua(0,h+.72,f+.32,.56,.68);for(const s of [-1,1])B(tile[0],s*.42,h+1.5,f-.1,.98,.15,1.4,-s*.7)}
-   B(rock2,w*.3,h+1.75,-.35,.6,1.7,.6);B(rock,w*.3,h+2.6,-.35,.76,.18,.76);
-   B(oak,0,1,f+.06,.95,1.75,.14);B(0x8a5a34,0,.98,f+.13,.74,1.55,.08);O(gold,.24,.98,f+.2,.1,.1,.08);
-   if(item.b!==undefined||(floor(x*3)%2)){const c=[0xc8413a,0x3f73b5,0xb86fae,0x4b9b72][floor(x)%4];for(let i=0;i<7;i++)B(i%2?ivory:c,(i-3)*w*.13,1.86,f+.62,w*.13,.1,1.2,0,0,.34);for(const s of [-1,1]){B(oak,s*w*.42,.85,f+1.1,.09,1.7,.09);B(0x9a6a3c,s*w*.31,.42,f+.75,.9,.5,.55);for(let k=0;k<3;k++)O([0xe8512f,0xf4b53d,0x84ab3d][k],s*w*.31+(k-1)*.26,.74,f+.75,.25,.25,.25)}}
-   if(floor(x*5+z)%2)for(let i=0;i<9;i++)O([0xa979d8,0xc49af0,0x8f62c4][i%3],-w/2+.1+.16*sin(i*2),2.8-i*.23,f+.18+.1*cos(i),.44,.4,.36);
+  if(type==='fountain'){
+   for(const [w,h,c]of [[4.5,.16,edge],[4.26,.3,marble],[3.85,.34,0x24c2d6],[2.1,.45,edge],[1.2,.62,marble],[.78,1.05,marble],[2.36,1.38,edge],[2.25,1.49,marble],[2.08,1.54,0x4adce7],[.43,1.87,gold]])C(c,0,h,0,w,h===1.05?.92:.17,w);
+   C(gold,0,2.03,0,.27,1.12,.27);O(0x36e5ff,0,2.87,0,.56,.86,.56);
+   for(let j=0;j<3;j++)P(loop,gold,0,2.87,0,1.57,1.57,1.57,.32,j*.94,.32);
+   const drops=new T.InstancedMesh(new T.BoxGeometry(.073,.126,.072),new T.MeshBasicMaterial({color:0xa6fdff}),168);
+   drops.position.set(x,y,z);drops.frustumCulled=false;scene.add(drops);
+   const m=new T.Matrix4();
+   motions.push(t=>{for(let i=0;i<168;i++){
+    const a=(i%12)*PI/6,f=(t*.89+Math.floor(i/12)/14)%1,r=.66+1.04*f;
+    drops.setMatrixAt(i,m.makeTranslation(r*cos(a),1.54+f*1.46-f*f*2.58,r*sin(a)))
+   }drops.instanceMatrix.needsUpdate=true})
   }
-  if((type==='cot'||type==='tp_chapel')&&item.b!==undefined){const s=document.createElement('canvas');s.width=128;s.height=34;const c=s.getContext('2d');c.fillStyle='#412421';c.fillRect(0,0,128,34);c.strokeStyle='#f4bb54';c.lineWidth=2;c.strokeRect(2,2,124,30);c.fillStyle='#ffe6a2';c.textAlign='center';c.font='19px PixelBold,PixelFont,monospace';
-   const map=new T.CanvasTexture(s);CANH.bien(c,map,item.b);map.colorSpace=T.SRGBColorSpace;map.magFilter=T.NearestFilter;const m=new T.Mesh(new T.PlaneGeometry(2.4,.64),new T.MeshBasicMaterial({map}));m.position.set(x,y+(type==='cot'?2.5:3.2),z+(type==='cot'?item.l/2+1.02:2.98));scene.add(m)}
-  const da=(a,b,d,w,h,l,ry=0)=>{B(rock,a,b,d,w,h,l,0,ry)};
-  if(type==='tp_rampart'){const L=hypot(item.ux,item.uz),r=atan2(-item.uz,item.ux),c=item.ux/L,s=item.uz/L;
-   da(0,1.35,0,L+.2,2.7,.9,r);for(let j=0;j<4;j++)for(let i=0;i<floor(L/1.1);i++){const u=(i+.5+(j%2)*.4)*1.1-L/2;if(u<L/2)for(const q of [-1,1])B((i+j)%3?rock2:0xc9b99c,u*c-q*.46*s,.42+j*.62,u*s+q*.46*c,.92,.5,.08,0,r)}
-   B(0xd3c4a5,0,2.75,0,L+.2,.16,1.15,0,r);for(let i=0;i<L/1.05;i++){const u=(i+.5)*1.05-L/2;if(u<L/2+.2)B(i%2?rock:0xc9b99c,u*c,3.1,u*s,.6,.6,1,0,r)}
-   for(let i=0;i<4;i++){const u=(i-1.5)*L/4;O(i%2?leafA:leafB,u*c,.3,u*s+.75,1,.8,.7);O([0xffa9c6,0xfff0c8,0xc79be8][i%3],u*c+.2,.6,u*s+1,.28,.26,.26)}}
-  if(type==='tp_tower'){C(rock,0,2,0,2.3,4,2.3);C(rock2,0,.3,0,2.6,.6,2.6);C(0xd3c4a5,0,4,0,2.7,.3,2.7);for(let i=0;i<8;i++){const a=i*PI/4;B(i%2?rock:0xc9b99c,1.12*sin(a),4.45,1.12*cos(a),.56,.65,.4,0,a);for(let j=0;j<4;j++)B((i+j)%3?rock2:0xc9b99c,1.13*sin(a+j%2*.4),.8+j*.8,1.13*cos(a+j%2*.4),.6,.5,.12,0,a+j%2*.4)}B(0x3c3340,0,2.5,1.16,.22,.9,.1)}
-  if(type==='southgate'||type==='westgate'){const S=type==='southgate',k=S?1:.72,g=S?4.4:3,m=S?blue:0x2f8a92,h=6.2*k;
-   for(const s of [-1,1]){C(rock,s*g,h/2,0,3.1*k,h,3.1*k);C(rock2,s*g,.4,0,3.5*k,.8,3.5*k);for(let j=0;j<6;j++)for(let i=0;i<8;i++){const a=i*PI/4+j%2*.4;B((i+j)%3?rock2:0xcfc0a2,s*g+1.53*k*sin(a),(.9+j*.9)*k,1.53*k*cos(a),.8*k,.6*k,.12,0,a)}
-    C(0xd9caa8,s*g,h,0,3.6*k,.35,3.6*k);for(let i=0;i<8;i++){const a=i*PI/4;B(rock,s*g+1.6*k*sin(a),h+.4,1.6*k*cos(a),.6*k,.6,.4,0,a)}
-    if(S){K(m,s*g,h+1.7,0,3.3,2.6,3.3);C(gold,s*g,h+3.3,0,.1,1.1,.1)}else O(m,s*g,h+.7,0,2.5,2.2,2.5);
-    if(S){co(s*g,3.4,1.68,1.5);co(s*3.1,2,7.4,1.05);C(oak,s*3.1,1.6,7.35,.13,3.2,.13)}
-    B(rock,s*2.3*k,1.7*k,0,1*k,3.4*k,2*k);O(0xffc95e,s*1.75*k,2.2*k,1.2*k,.36,.5,.36);B(oak,s*1.95*k,1.5*k,.6,.16,2.8*k,1.2)}
-   for(let i=-5;i<=5;i++){const a=i*.29;B(i%2?0xd9caa8:rock,2.05*k*sin(a),(2.7+1.55*cos(a))*k,.1,.7*k,.7*k,2.2*k,-a)}
-   B(rock,0,5*k,0,(g*2-2.4*k),1.1*k,2*k);for(let i=-3;i<=3;i++)B(0xc9b99c,i*.85*k,5.85*k,0,.5*k,.6*k,2*k);for(let i=-2;i<=2;i++)B(0x54433c,i*.55*k,(3.95-.12*i*i)*k,.2,.1,.8*k,.1)}
-  if(type==='tp_retain'){const w=item.w;B(rock,0,.9-HI*0,0,w,3.4,.6);for(let j=0;j<4;j++)for(let i=0;i<w/1.15;i++)B((i+j)%3?rock2:0xd2c3a3,(i+.5)*1.15-w/2,-.4+j*.62,.33,1,.5,.1);B(ivory,0,2.62,0,w+.2,.18,.9);
-   for(let i=0;i<=w/.6;i++)C(ivory,i*.6-w/2,2.95,.1,.2,.6,.2);B(ivory,0,3.28,.1,w+.1,.14,.4);for(let i=0;i<w/1.5;i++)hoa((i+.5)*1.5-w/2,.2,.75,i);if(w>6){co(-w/4,1.3,.42,.9);co(w/4,1.3,.42,.9)}}
-  if(type==='tp_cascade'){const wm=new T.MeshBasicMaterial({color:0x9ff0fb,transparent:true,opacity:.82});B(rock,0,1.2,-1.4,4.6,3.6,1);B(ivory,0,3.05,-1.4,4.9,.2,1.3);B(rock,0,.4,.3,5,1.5,1);B(ivory,0,1.2,.3,5.2,.18,1.2);C(edge,0,.1,2.4,5.4,.5,3.4);C(0x35bfd3,0,.36,2.4,4.9,.1,3);
-   const f=[[2.1,1.75,-.82,2.5],[3,1.3-.55,.86,1.7]].map(([w,h,d,l])=>{const m=new T.Mesh(new T.PlaneGeometry(w,l),wm);m.position.set(x,y+h,z+d);scene.add(m);return m});
-   const st=new T.InstancedMesh(new T.BoxGeometry(.12,.5,.05),new T.MeshBasicMaterial({color:0xf2ffff}),40),q=new T.Matrix4();st.position.set(x,y,z);st.frustumCulled=false;scene.add(st);motions.push(t=>{for(let i=0;i<40;i++){const u=i%2,k=(t*.9+i*.137)%1;st.setMatrixAt(i,q.makeTranslation(sin(i*7.3)*(u?1.4:.95),u?1.6-k*1.6:3-k*2.3,u?.93:-.76))}st.instanceMatrix.needsUpdate=true});for(const s of [-1,1])for(let j=0;j<3;j++)hoa(s*2.6,.4+j*.9,1.2-j,j)}
-  if(type==='roofbridge'){const p=decks[2],a=atan2(-(p[p.length-1][1]-p[0][1]),p[p.length-1][0]-p[0][0]),c=cos(a),s=-sin(a),L=8;
-   for(let i=0;i<6;i++)for(const q of [-1,1]){const u=(i-2.5)*L/6;C(oak,u*c-q*1.95*s,1.1,u*s+q*1.95*c,.2,3.4,.2)}
-   for(let j=0;j<6;j++)for(const q of [-1,1])B(j%2?blue:blue2,-q*(2.3-j*.42)*s,2.85+j*.22,q*(2.3-j*.42)*c,L+.8-j*.12,.16,.6,0,a,q*.45);B(gold,0,4.15,0,L+.2,.14,.24,0,a);B(oak,0,2.72,0,L+.3,.14,.2,0,a)}
-  if(type==='tro'){C(ivory,0,.72,0,1.1,.1,1.1);C(oak,0,1.1,0,.1,2.2,.1);K(0xf3e3bd,0,2.35,0,2.3,.6,2.3);for(let i=0;i<3;i++)C(0x9c6838,.85*cos(i*2.1),.28,.85*sin(i*2.1),.4,.5,.4)}
-  if(type==='tp_cypress')for(let j=0;j<4;j++)K([0x2f5b34,0x3a6d3b,0x47803f,0x568f45][j],0,1.1+j*.78,0,1.25-j*.23,1.8,1.25-j*.23);
-  if(type==='tp_horse'){const c=item.v?0x7b4a2a:0xa56a3a;B(c,0,1.05,0,1.5,.62,.5);for(const a of [-.55,.55])for(const b of [-.16,.16])B(c,a,.4,b,.16,.85,.16);B(c,.82,1.55,0,.36,.95,.34,-.5);B(c,1.18,1.95,0,.62,.32,.3,-.25);B(0x2e2024,.66,1.75,0,.14,.9,.16,-.5);B(0x2e2024,-.82,1,0,.13,.8,.16,-.25);B(0xb23b35,0,1.4,0,.6,.12,.56)}
+  if(type==='chapel'){
+   B(marble,0,2.4,0,6.9,5.1,6.9);
+   for(let j=0;j<11;j++)B(j%3?azure:0x3652a7,0,5+j*.29,0,7.52-j*.65,.33,7.42);
+   for(const s of [-1,1]){
+    C(marble,3*s,3,2.8,2,6.4,2);C(gold,s*3,6.1,2.8,2.23,.24,2.23);K(azure,s*3,7.6,2.8,2.7,3.2,2.7);
+    C(gold,s*3,9.26,2.8,.1,1.35,.1);
+    B(azure,s*1.75,3.46,3.57,.76,2.34,.15);B(gold,s*1.75,3.46,3.69,.08,2.27,.12)
+   }
+   B(0x493330,0,1.37,3.51,2.14,2.94,.34);B(gold,0,1.38,3.71,.08,2.8,.12);
+   for(const s of [-1,1]){
+    B(gold,1.84*s,6.67,3.81,4.97,.17,.18,-s*.71);
+    B(marble,1.84*s,6.43,3.8,4.84,.25,.22,-s*.71);
+    for(let i=0;i<3;i++)B(gold,1.75*s,2.6+.68*i,3.78,.74,.075,.12);
+    for(let j=0;j<6;j++){
+     let X=s*(1.64+j*.46);
+     B(0xead2ac,X,.24,4.08,.49,.49,.7);
+     O(0x3f722b,X,.69,4.08,.85,.71,.81);
+     for(let k=0;k<5;k++)O([0xff97c4,0xffdd76,0xf5dcfc][(j+k)%3],X+.3*cos(k*3),.86+.17*sin(k),4.28+.19*sin(k*3),.26,.25,.27)
+    }
+    for(let j=0;j<3;j++)C(gold,3*s,1.4+j*2.24,2.8,2.07,.12,2.07);
+    B(gold,s*.82,1.45,3.74,.09,2.84,.15)
+   }
+   for(let i=0;i<12;i++){
+    const a=i*PI/6;
+    B(gold,.53*sin(a),4.08+.53*cos(a),4.02,.062,1.05,.1,-a);
+    O(i%2?0xffeb8a:0x3878cf,.77*sin(a),4.08+.77*cos(a),4.06,.29,.29,.13)
+   }
+   O(gold,0,4.08,4.19,.57,.57,.19);
+   B(gold,0,7.92,3.81,.13,1.57,.17);B(gold,0,8.15,3.81,.96,.12,.17);
+   P(loop,gold,0,4.08,3.9,2.25,2.25,2.25);O(0x83d8ec,0,4.08,3.73,1.86,1.86,.32)
+  }
  }
  function draw({put,slab,log,stone,height,merge}){
-  // bậc thang rộng lên cung điện
-  for(let i=0;i<16;i++){const z=9.6+i*.27,x=51.35;put(slab,i%2?ivory:0xe6d0a4,x,height(x,z)+.02,z,6.2,.22,.3);}
-  for(const s of [-1,1])for(let i=0;i<9;i++){const z=9.4+i*.52,x=51.35+s*3.35,h=height(x,z);put(slab,cream,x,h+.35,z,.42,.9,.54);put(slab,edge,x,h+.84,z,.56,.12,.54);if(i%2)put(stone,i%4===1?0xff8fb0:0xffdf80,x,h+1.05,z,.42,.34,.42)}
-  // bậc thấp ở hai cửa phía nam quảng trường và phố chợ
-  for(const [a,b,c,d] of [[45.9,24,44.1,26],[53.6,26,54,28.6],[60.8,16.8,62.6,15.2]])for(let i=0;i<=7;i++){const t=i/7,L=hypot(c-a,d-b);put(slab,i%2?ivory:0xdfc79b,a+(c-a)*t,.05+.03*(i%2),b+(d-b)*t,L/7+.03,.1,3.1,0,atan2(-(d-b),c-a))}
-  // vòng bồn hoa và lan can quanh quảng trường, chừa lối
-  for(let i=0;i<72;i++){const a=i*PI/36,x=plaza[0]+(plaza[2]+.75)*cos(a),z=plaza[1]+(plaza[3]+.75)*sin(a);if(clearance(lines.slice(0,TownChart.duong.length),x,z)<.35)continue;const y=height(x,z);
-   put(slab,cream,x,y+.3,z,.62,.6,.62,0,-a);put(slab,edge,x,y+.63,z,.74,.1,.74,0,-a);if(i%2)put(stone,i%4===1?leafB:leafA,x,y+.86,z,.72,.5,.72);else put(stone,[0xff86ae,0xffdc74,0xe96a62][i%3],x,y+.86,z,.42,.36,.42)}
-  // kè đá ven kênh
-  for(let i=0;i<pond.length;i+=2){const a=pond[i],b=pond[i+1],j=(i+2)%pond.length,c=pond[j],d=pond[j+1],L=hypot(c-a,d-b),r=atan2(-(d-b),c-a);if(a>89.9&&c>89.9)continue;
-   for(let u=.35;u<L;u+=.72){const x=a+(c-a)*u/L,z=b+(d-b)*u/L;if(clearance(lines,x,z)<.25)continue;put(slab,rock2,x,.08,z,.74,.6,.6,0,r);put(slab,ivory,x,.42,z,.74,.14,.7,0,r);if(sin(x*3+z*5)>.45)put(stone,[leafB,0xff9cbc,leafA][floor(x*7)%3],x,.64,z,.62,.44,.58)}}
-  // hoa súng, thuyền
-  for(let i=0;i<46;i++){const x=44+((i*7.37)%46),z=23+((i*3.91)%19);if(!inside(x,z)||deck(x,z)>.05)continue;put(log,0x4f9f4c,x,.07,z,.62,.05,.56);if(i%3===0)put(stone,0xffb3cc,x+.1,.17,z,.24,.22,.24)}
-  put(slab,0x8a5630,50.4,.2,37.6,2.4,.3,.9,0,.35);for(const s of [-1,1])put(slab,0x6b4026,50.4+s*.14,.42,37.6+s*.42,2.5,.24,.12,0,.35);
-  // ba cây cầu: đỏ, đá vòm, có mái
-  decks.forEach((p,k)=>{const red=k===0,c1=red?0xa8683a:ivory,c2=red?0x935731:0xdcc79c,n=p.length-1;
-   p.forEach(([x,z],i)=>{const [a,b]=p[max(0,i-1)],[c,d]=p[min(n,i+1)],r=atan2(-(d-b),c-a),L=hypot(c-a,d-b),nx=-(d-b)/L,nz=(c-a)/L,h=height(x,z),s=(height(c,d)-height(a,b))/L;
-    put(slab,i%2?c1:c2,x,h-.05,z,.42,.2,3.9,Math.atan(s),r);
-    for(const q of [-1,1]){const X=x+nx*q*1.92,Z=z+nz*q*1.92;
-     if(red){if(i%3===0)put(slab,0xb93f2c,X,h+.45,Z,.16,.95,.16,0,r);put(slab,0xcf4d33,X,h+.85,Z,.46,.13,.18,Math.atan(s),r);put(slab,0xb93f2c,X,h+.5,Z,.46,.08,.1,Math.atan(s),r)}
-     else{put(slab,i%2?cream:0xe2cfa6,X,h+.32,Z,.42,.62,.3,Math.atan(s),r);put(slab,ivory,X,h+.68,Z,.44,.12,.42,Math.atan(s),r);
-      const u=i/n,o=abs(((u*3)%1)-.5)*2,low=.1+(1-o*o)*max(0,h-.45);if(u>.06&&u<.94&&h-low>.12)put(slab,o>.72?rock2:rock,X,(low+h)/2,Z,.42,max(.1,h-low),.36,0,r)}}})});
+  const block=(c,x,y,z,w,h,d,a=0)=>put(slab,c,x,y,z,w,h,d,0,a)
+  const ivory=0xf4e1b9,blue=0x315cac,gold=0xd9a04c
+  for(let i=0;i<20;i++){
+   const z=9+i*.26
+   block(ivory,51.5,height(51.5,z)+.035,z,4.26,.18,.28)
+   for(const s of [-1,1])block(gold,51.5+s*2,height(51.5,z)+.15,z,.16,.16,.28)
+  }
+  for(let i=0;i<120;i++){
+   const a=i*PI/60
+   for(const r of [2.5,4,5.9,6.22]){
+    const x=52.5+r*sin(a),z=19.5+r*cos(a)
+    block(i%3?ivory:i%2?blue:gold,x,height(x,z)+.05,z,r*.054,.058,r===4?.76:.24,a)
+   }
+  }
+  for(const [index,deck]of bridges.entries())for(let i=1;i<deck.length;i++){
+   const [x,z]=deck[i],[a,b]=deck[i-1],yaw=Math.atan2(b-z,x-a),h=height(x,z)
+   block(i%3?ivory:0xddc6a0,x,h+.018,z,.49,.19,5.94,yaw)
+   for(const s of [-1,1]){
+    const X=x+s*2.94*sin(yaw),Z=z+s*2.94*cos(yaw)
+    if(i%4===1)block(ivory,X,h+.41,Z,.25,.98,.26)
+    block(index?gold:0xb2432b,X,h+.91,Z,.48,.16,.17,yaw)
+    if(index===2){
+     if(i%6===1)block(0x854126,X,h+1.56,Z,.17,3.17,.18)
+     block(blue,X-s*1.44*sin(yaw),h+3.15,Z-s*1.44*cos(yaw),.5,.22,3.26,yaw)
+    }
+   }
+  }
   merge(true,{type:'span'})
+  for(const line of chart.nuoc){
+   const bank=deckLine(line)
+   for(let i=1;i<bank.length;i++){
+    const [x,z]=bank[i],[a,b]=bank[i-1],yaw=Math.atan2(b-z,x-a)
+    for(let s of [-1,1]){
+     const X=x+s*2.23*sin(yaw),Z=z+s*2.23*cos(yaw)
+     if(abs(banks(X,Z))>.36||clearance(DayAtlas[-1].paths,X,Z)<.25)continue
+     block(ivory,X,.16,Z,.46,.48,.55,yaw)
+     if(i%3===0)put(stone,0x648732,X,.57,Z,.73,.52,.69)
+    }
+   }
+  }
+  merge()
  }
- return{build,rise,deck,tile,prop,draw,get lines(){return lines}}
+ return {banks,pool,rim,build,rise,prop,draw}
 })();
 
 // Coordinates in the signed-off drawings refer to the whole frame, including the margins.
-function chartLines(c,width=1.55){
- return [...c.duong,...c.cau].map((p,j)=>[j<c.duong.length?width:1.36,...p.map((v,i)=>v*(i%2?.5:.9)-.5)])
+// World-cell radii. Keep room for sidestepping mobs even on curved decks.
+const CHART_ROAD=2.7,CHART_BRIDGE=2.45
+function chartLines(c,width=CHART_ROAD){
+ return [...c.duong,...c.cau].map((p,j)=>[j<c.duong.length?width:Math.min(width,CHART_BRIDGE),...p.map((v,i)=>v*(i%2?.5:.9)-.5)])
 }
 function deckLine(p){
  const deck=[]

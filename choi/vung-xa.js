@@ -270,7 +270,7 @@ const RKExpedition=(()=>{
  }
 
 // Silhouettes behind the playable space. All parts merge into the existing static mesh batches.
-function skyline(zone,{put,slab,log,stone,loop,T}){
+function skyline(zone,{put,slab,log,stone,loop,T,merge}){
  const box=(c,x,y,z,w,h,d,a=0)=>put(slab,c,x,y,z,w,h,d,a);
  const drum=(c,x,y,z,w,h)=>put(log,c,x,y,z,w,h,w);
  const peak=new T.CylinderGeometry(.025,.54,1,8);
@@ -351,7 +351,31 @@ function skyline(zone,{put,slab,log,stone,loop,T}){
   }
  }
  if(zone===-1){
-  const c=0xffe6bf,roof=0x193984,mid=18.5;
+  const palacePut=put;
+  {
+  let lift=2.43, shift=4.55
+  const put=(geo,c,x,y,z,...args)=>palacePut(geo,c,x,y+lift,z+shift,...args)
+  const box=(c,x,y,z,w,h,d,a=0)=>put(slab,c,x,y,z,w,h,d,a)
+  const drum=(c,x,y,z,w,h)=>put(log,c,x,y,z,w,h,w)
+  const jewel=(c,x,y,z,w,h,a=0)=>put(stone,c,x,y,z,w,h,w,a)
+   function spire(x,z,h,w,c,roof){
+  drum(c,x,h*.5-1,z,w,h+2);
+  for(const k of [.28,.71,.94,1])drum(k===1?gilt:c,x,h*k,z,w*1.12,.19);
+  for(let j=-1;j<=1;j++)box(0x283452,x+w*.31*j,h*.83,z+w*(j?.39:.5),.28,1.04,.19);
+  put(peak,roof,x,h+w*.59,z,w*1.2,w*1.2,w*1.2);
+  drum(gilt,x,h+w*1.22,z,.11,1.74);jewel(gilt,x,h+w*1.43,z,.41,.65)
+ }
+ function arcade(x,z,w,h,c,cap){
+  for(let s of [-1,1]){
+   const a=x+s*w/2;box(c,a,h*.5-1,z,1.25,h+2,1.64);
+   for(let j=0;j<4;j++)box(j===3?cap:c,a,h*j/3,z,1.59,.28,1.87)
+  }
+  for(let i=0;i<19;i++){
+   const a=(i+.5)*Math.PI/19;
+   box(i===9?cap:c,x+w*.5*Math.cos(a),h+w*.5*Math.sin(a),z,i===9?1.54:1.04,w*.083,1.55,a)
+  }
+ }
+  const c=0xffe6bf,roof=0x193984,mid=51.4;
   for(let s of [-1,1]){
    for(let j=0;j<2;j++){
     const x=mid+s*(1.95+j*.56);
@@ -366,29 +390,6 @@ function skyline(zone,{put,slab,log,stone,loop,T}){
    jewel(0xffe191,mid+1.52*Math.sin(a),7.13+1.52*Math.cos(a),4.05,.17,.17);
    box(0xf5cb66,mid+.64*Math.sin(a),7.13+.64*Math.cos(a),3.96,.05,.56,.08,-a)
   }
-  // Town walls follow the market edge and leave the southern processional road open.
-  for(let side of [-1,1]){
-   const x=side<0?-1:47;
-   for(let z=0;z<48;z+=2){
-    box(c,x,1.35,z,1.32,4.3,2.02);box(gilt,x,3.38,z,1.51,.19,2.04);
-    box(c,x,3.8,z,1.36,.75,.97)
-   }
-   for(let z of [2,17,32,47])spire(x,z,6,3.46,c,roof)
-  }
-  for(let x=0;x<47;x+=2)if(Math.abs(10-x)>3){
-   box(c,x,1.47,47,2.02,3.65,1.25);
-   box(c,x,3.7,47,1,.93,1.32)
-  }
-  for(let x of [6,14,26,39])spire(x,47,6.36,3.17,c,roof);
-  arcade(10,47,6,3.64,c,gilt);
-  // Pair of stepped cascades on the west terrace, outside the road.
-  for(let j=0;j<3;j++){
-   const y=1.8-j*.57,z=5.1+j*.83;
-   box(c,14.5,y,z,2.68,.8,1.07);
-   box(0x43cee8,14.5,y+.45,z,2.21,.14,1.08);
-   for(let k=-6;k<=6;k++)box(k%3?0x5ac6eb:0xb5f6ff,14.5+k*.16,y+.04,z+.56,.168,.79,.1)
-  }
-
   for(let i=-3;i<=3;i++){
    const a=mid+i*5.3,h=i?8.45-Math.abs(i)*.98:9.45;
    box(c,a,h*.5-1,0,5.36,h+2,5);
@@ -428,6 +429,22 @@ function skyline(zone,{put,slab,log,stone,loop,T}){
    jewel(0x447526,x,2,z,1.45,1);
    if(i%3===1)jewel(0x244e26,x,3,z,.91,4.38);
    for(let j=0;j<7;j++)jewel([0xff80af,0xffec94,0xfffaf2][j%3],x+.45*Math.sin(j*4),2.33+.18*Math.cos(j*3),z+.39*Math.cos(j),.29,.34)
+  }
+  lift=shift=0
+  const walls=[[23,37,10,36,2,28,2,12,9,3,32,3],[31,37,43,41,54,44,68,42,79,39,87,35,89,25,87,7,76,3,66,3]]
+  for(const line of walls){
+   for(let i=2;i<line.length;i+=2){
+    const x=line[i-2],z=line[i-1],u=line[i]-x,v=line[i+1]-z,n=Math.ceil(Math.hypot(u,v)),yaw=Math.atan2(-v,u)
+    for(let j=0;j<n;j++){
+     const a=x+u*j/n,b=z+v*j/n
+     put(slab,c,a,1.35,b,1.1,3.45,.84,0,yaw)
+     put(slab,gilt,a,2.93,b,1.12,.15,.97,0,yaw)
+     if(j%2)put(slab,c,a,3.32,b,.79,.62,.95,0,yaw)
+    }
+    if(i>2)spire(x,z,4.26,2.6,c,roof)
+   }
+  }
+  merge(true,{type:'townWall'})
   }
  }
  if(zone===4){
@@ -513,15 +530,16 @@ function RKIslandField(d){
  }};
 }
 function loadCoral(d){
- const {shore}=CoralChart,paths=chartLines(CoralChart,1.6),spawn=[8,42],boss=[78,7]
+ d.chart=CoralChart
+ const {shore}=CoralChart,paths=chartLines(CoralChart),spawn=[8,42],boss=[78,7]
  const objects=CoralChart.objects.filter(o=>clearance(paths,o.x,o.z)>o.radius+.21)
  const decks=CoralChart.cau.map((p,i)=>[i===3?'stair':'timber',deckLine(p)])
  CoralChart.decks=decks
  const land=shore.split('')
  for(let k=0;k<4500;k++){
   const x=k%90+.5,z=(k/90|0)+.5
-  if(clearance(paths,x,z)<.1)land[k]='1'
-  if(decks.some(([t,p])=>t!=='stair'&&p.slice(3,-3).some(([a,b])=>Math.hypot(a-x,b-z)<1.65)))land[k]='0'
+  if(clearance(paths,x,z)<.52)land[k]='1'
+  if(decks.some(([t,p])=>t!=='stair'&&p.slice(3,-3).some(([a,b])=>Math.hypot(a-x,b-z)<CHART_BRIDGE+.22)))land[k]='0'
  }
  Object.assign(d,{paths,spawn,boss,objects,expanded:true,hills:[],water:[['coast']],occluders:objects.map((_,i)=>i)})
  const data=new Uint8Array(4500)
@@ -599,7 +617,7 @@ function coralCoast({put,T,stone,slab,log,merge,height,scene,motions}){
  }
  merge(true,{type:'arch'})
  for(const [type,deck]of CoralChart.decks){
-  const arch=type==='arch',pier=type==='pier',half=arch?1.87:pier?2:1.5
+  const arch=type==='arch',pier=type==='pier',half=CHART_BRIDGE+.52
   for(let j=1;j<deck.length;j++){
    const [x0,z0]=deck[j-1],[x1,z1]=deck[j],x=(x0+x1)/2,z=(z0+z1)/2
    const yaw=Math.atan2(z0-z1,x1-x0),len=Math.hypot(x1-x0,z1-z0),h=height(x,z)
@@ -641,39 +659,102 @@ function coralCoast({put,T,stone,slab,log,merge,height,scene,motions}){
 
 // Dawn Town. The same winding canal drives terrain shading, the quays and the walking grid.
 const DawnQuay=(()=>{
- const {sin,cos,PI,abs,max,min}=Math,canal=z=>30-.24*z+2.7*sin(.29*z);
- const crossings=[17,26,36];
+ const chart={"hinh":"thanh.png","o":[0,0,1586,992],"duong":[[30,100,30,72,27,67,30,62,37,58,44,58,49,52,51,48],[37,58,31,52,25,45,17,37,14,30,20,26,20,17],[27,67,21,65,17,59,15,53],[57,27,57,23,57.5,18],[48,38,41,39,36,34,34,28,37,24],[68,34,73,28,76,25,82,21],[66,48,76,48,84,49,88,50],[59.5,51,60,58,59,65,55,70,49,74,45,71],[68,60,72,62,80,62,83,56,84,49],[62,80,66,74],[76,75,82,73,88,73,90,68]],"cau":[[60,59,68,60],[66,74,71,71,76,75],[88,50,97,54]],"vong":[58.5,40,10.5,12.5],"nuoc":[[99,48,96,52,92,56,86,57,84,63,79,66,70,66,65,64,64,70,60,74,54,78],[72,68,74,78]],"moc":[["cung dien dong ho",55,9,40,18],["dai phun nuoc",58.5,39,7,16],["nha nguyen mai lam",76.5,37,13,20],["san tap ngua",89,31,17,13],["cong thanh hai thap",30,74,14,20],["cong tay bac",20,14,8,8],["nha tra tren dao",74,55,9,13],["thac hai tang",45,26,7,14],["day cho tay",23,46,40,38]]}
+ const {sin,cos,PI,abs,max,min,hypot}=Math
+ const water=chart.nuoc.map((line,i)=>[i?1.8:2.18,...line.map((n,j)=>n*(j%2?.5:.9)-.5)])
+ const bridges=chart.cau.map(deckLine)
+ const banks=(x,z)=>clearance(water,x,z)
+ const pool=[52,19],rim=(x,z)=>hypot(x-pool[0],z-pool[1])<=2.25
  function build(d){
-  d.water=[['canal',0,0,0]];
-  d.objects=[];d.occluders=[];
-  const add=(type,x,z,radius,height,v=0)=>d.objects.push({type,x,z,radius,height,v});
-  for(const [v,x,z]of [[0,4,8],[1,10,8],[2,4,24],[3,3,34],[0,3,41],[1,16,41],[2,35,41]])add('house',x,z,3.2,6,v)
-  add('forge',7.4,11.6,.85,2.8);add('stall',3,16,1.2,2.45);
-  add('well',5,17,1.15,3);add('fountain',18.5,13.5,2.24,4);
-  add('chapel',36,10,4.1,9);
-  for(const [x,z]of [[2,15],[13,17],[22,10],[16,8],[29,22],[33,15],[12,31],[34,31],[37,40],[10,38],[4,19]])add('lamp',x,z,.28,2.5)
-  for(const [x,z]of [[.5,10],[1,20],[2,30],[5,34],[25,8],[29,12],[39,16],[40,25],[16,33],[35,35],[26,41],[12,44],[39,42]])add('bloom',x,z,.65,5.1)
-  for(const [x,z,h] of [[1,12,7],[9,4,9],[12,5,5],[24,6,5],[32,6,9],[31,13,5],[39,13,7],[42,8,8],[40,29,7],[28,31,5],[20,31,6],[13,33,5],[8,25,5]])add("tree",x,z,.64,h);
-  d.paths=[[2.3,18,5,18,20,15,28,10,35,10,43],[2.45,4,14,13,14,17,17,38,17],
-   [1.7,5,13,5,20,18,20],[2.35,5,29,15,29,18,26,37,26,37,17],
-   [1.8,10,36,36,36,37,26],[1.55,14,9,22,9,22,17,21,23,18,26],
-   [1.6,33,15,32,24,30,30,27,36],[1.35,7,36,5,29],[1.8,20,21,14,22,14,15],
-   [1.4,28,26,34,26,37,31],[2.1,32,36,38,40,43,38,43,21,37,17]];
-  for(let i=0;i<16;i++){
-   const a=i*PI/8,b=a+PI/8;
-   d.paths.push([1.85,18+4.4*cos(a),13+4.4*sin(a),18+4.4*cos(b),13+4.4*sin(b)])
+  d.spawn=[52,25];d.water=[['canal']];d.objects=[];d.occluders=[]
+  const add=(type,x,z,radius,height,v=0)=>d.objects.push({type,x,z,radius,height,v})
+  d.paths=chartLines(chart)
+  // East quay stairs connect the island promenade to the lower crossing.
+  d.paths.push([2.5,80.5,33.5,81.1,30.3,84,27.5,86.8,26.5])
+  const [a,b,u,v]=chart.vong
+  const circle=Array.from({length:49},(_,i)=>[(a+u*cos(i*PI/24))*.9-.5,(b+v*sin(i*PI/24))*.5-.5]).flat()
+  d.paths.push([1.75,...circle])
+  // Paved plaza extends from the outer ring to the rim of the fountain.
+  for(let j=-5;j<=5;j++){
+   const half=9*Math.sqrt(1-j*j/36)
+   d.paths.push([1.22,52-half,19+j,52+half,19+j])
   }
+  add('fountain',52.5,19.5,2.25,4)
+  add('chapel',68.85,18.3,4,9)
+  add('fallTown',40.5,13,2.3,6)
+  add('paddock',80.1,15.5,3,4)
+  add('southGate',27,37,0,10);add('northGate',18,7,0,5)
+  for(const [x,z,v] of [[8,12,0],[13,9,1],[23,9,3],[28,9,2],[6,20,1],[14,22,0],[22,16,1],[28,19,3],[34,23,2],[9,29,0],[18,27,3],[26,15,1],[32,34,2],[38,32.8,0],[66.6,27.65,1]])add('house',x,z,2.85,6,v)
+  for(const [x,z]of [[18,24],[30,23],[35,25],[22,19],[12,32],[37,35]])add('stall',x,z,1,2.4)
+  add('forge',24,19,.68,2);add('well',36,31,1,3)
+  for(const [x,z]of [[23,42],[31,42],[44,24],[62,22],[44,16],[60,16],[49,11],[54,11],[57,29],[64,28],[72,33],[81,32],[16,11],[26,27],[30,32],[69,23]])add('lamp',x,z,.24,2.7)
+  for(const [x,z]of [[6,26],[24,14],[40,21],[45,30],[57,12],[75,22],[84,11],[76,33],[82,38],[70,42],[12,36],[39,40],[64,7]])add('bloom',x,z,.55,5.8)
+  for(const [x,z]of [[3,12],[10,6],[10,16],[31,6],[37,8],[43,11],[56,9],[60,10],[64,12],[72,8],[79,7],[87,21],[4,33],[16,37],[33,40],[73,39],[59,43],[21,44],[34,46]])add('tree',x,z,.65,6.5)
+  const roads=d.paths.slice(0,chart.duong.length)
+  const decks=d.paths.slice(chart.duong.length,chart.duong.length+chart.cau.length)
+  const edge=(x,z)=>{
+   const bank=banks(x,z)
+   if(bank>1||clearance(decks,x,z)<0)return bank
+   return max(bank,-clearance(roads,x,z)+.2)
+  }
+  const data=new Uint8Array(360*200)
+  for(let j=0;j<200;j++)for(let i=0;i<360;i++)data[j*360+i]=max(0,min(255,128+32*edge((i+.5)/4,(j+.5)/4)))
+  d.coast={width:360,height:200,data,at:edge}
  }
  function rise(x,z){
-  const ramp=max(0,min(1,(10-z)/5))*1.6;
-  const deck=max(...crossings.map(t=>abs(z-t-.5)<2.5?max(0,1-((x-canal(t+.5))/5.5)**2):0));
-  return ramp+.78*deck
+  const stairs=2.45*max(0,min(1,(14-z)/5))*max(0,min(1,(20-abs(x-50))/7))
+  return stairs
  }
  function prop(type,{B,C,O,P,K,x,y,z,T,scene,motions,loop}){
   const marble=0xf1daa0,edge=0xb49160,gold=0xe9a736,azure=0x24489c;
+  if(type==='southGate'||type==='northGate'){
+   const w=type==='southGate'?4.2:3,h=type==='southGate'?7:4.5
+   for(const s of [-1,1]){
+    C(marble,s*w,h/2,0,3.6,h,3.6)
+    for(let i=0;i<5;i++)C(i===4?gold:edge,s*w,h*i/4,0,3.87,.22,3.87)
+    K(azure,s*w,h+1.34,0,4.38,2.8,4.38)
+    C(gold,s*w,h+2.8,0,.16,1.48,.16)
+    B(azure,s*w,h*.64,1.83,1.28,2.88,.12)
+    B(gold,s*w,h*.64,1.96,.64,.64,.13,.785)
+    B(gold,s*w,h*.64,1.96,.13,2.28,.14)
+   }
+   for(let j=0;j<21;j++){
+    const a=PI*j/20
+    B(j===10?gold:marble,(w-1.32)*cos(a),3+(w-1.32)*sin(a),0,1.15,.57,1.87,a)
+   }
+  }
+  if(type==='fallTown'){
+   for(let j=0;j<2;j++){
+    const h=2.3-j*2.3
+    B(edge,0,h+.93,j*1.4,5.6,2.55,1.45)
+    for(let i=-7;i<=7;i++)B(i%2?0x78ddff:0x34a4c1,i*.26,h+1.05,.8+j*1.4,.27,2.64,.24)
+    for(let i=-4;i<=4;i++)O(0xe5ffff,i*.49,h+.22,1.19+j*1.4,.8,.5,.76)
+   }
+   const jets=new T.InstancedMesh(new T.BoxGeometry(.087,.39,.09),new T.MeshBasicMaterial({color:0xe2fbff}),88),m=new T.Matrix4()
+   jets.position.set(x,y,z);scene.add(jets)
+   motions.push(t=>{for(let i=0;i<88;i++)jets.setMatrixAt(i,m.makeTranslation(1.78*sin(i*4.3),4.74-2.3*(i%2)-(t*3.47+i*.72)%2.4,1.02+1.4*(i%2)));jets.instanceMatrix.needsUpdate=true})
+  }
+  if(type==='paddock'){
+   for(let s of [-1,1]){
+    for(let j=-7;j<=7;j+=2)B(0x753f23,j, .62,s*3.1,.18,1.25,.18)
+    for(let h of [.45,.99]){
+     B(0xab7642,0,h,s*3.1,14,.13,.19);B(0xab7642,s*7,h,0,.17,.13,6.3)
+    }
+    for(let i=0;i<3;i++)C([0xeddbb1,0xbc4528,0xffca4a][i],s*4,1.55,-2+i*.13,1.51-i*.49,.18,1.51-i*.49,0,0,1.57)
+    B(edge,s*4,.68,-2,.21,1.4,.2)
+   }
+   for(const [a,b,c]of [[-3,1,0x88472b],[2,.45,0xb5743e],[5,1.5,0x562f26]]){
+    O(c,a,1.06,b,1.84,.87,.72);O(c,a-.69,1.49,b,.63,1.25,.55,.43);O(c,a-1.03,1.96,b,.93,.51,.52,.28)
+    O(0x302229,a+.95,.84,b,.26,1.29,.34,.25)
+    for(let s of [-1,1]){
+     B(c,a-.9,2.28,b+s*.14,.13,.34,.12)
+     for(let j of [-1,1])B(c,a+j*.59,.53,b+s*.18,.18,1,.19,.08*j)
+    }
+   }
+  }
   if(type==='fountain'){
    for(const [w,h,c]of [[4.5,.16,edge],[4.26,.3,marble],[3.85,.34,0x24c2d6],[2.1,.45,edge],[1.2,.62,marble],[.78,1.05,marble],[2.36,1.38,edge],[2.25,1.49,marble],[2.08,1.54,0x4adce7],[.43,1.87,gold]])C(c,0,h,0,w,h===1.05?.92:.17,w);
-   C(gold,0,2.03,0,.27,1.12,.27);O(gold,0,2.87,0,.64,.64,.64);
+   C(gold,0,2.03,0,.27,1.12,.27);O(0x36e5ff,0,2.87,0,.56,.86,.56);
    for(let j=0;j<3;j++)P(loop,gold,0,2.87,0,1.57,1.57,1.57,.32,j*.94,.32);
    const drops=new T.InstancedMesh(new T.BoxGeometry(.073,.126,.072),new T.MeshBasicMaterial({color:0xa6fdff}),168);
    drops.position.set(x,y,z);drops.frustumCulled=false;scene.add(drops);
@@ -716,62 +797,56 @@ const DawnQuay=(()=>{
   }
  }
  function draw({put,slab,log,stone,height,merge}){
-  const block=(c,x,y,z,w,h,d,a=0)=>put(slab,c,x,y,z,w,h,d,a);
-  const ivory=0xf4e1b9,blue=0x315cac,gold=0xd9a04c;
-  for(let i=0;i<16;i++){
-   const z=5+i*.33;
-   block(ivory,18.5,height(18.5,z),z,5.34,.12,.34);
-   for(let s of [-1,1])block(gold,18.5+s*2.33,height(18.5,z)+.07,z,.14,.08,.34)
+  const block=(c,x,y,z,w,h,d,a=0)=>put(slab,c,x,y,z,w,h,d,0,a)
+  const ivory=0xf4e1b9,blue=0x315cac,gold=0xd9a04c
+  for(let i=0;i<20;i++){
+   const z=9+i*.26
+   block(ivory,51.5,height(51.5,z)+.035,z,4.26,.18,.28)
+   for(const s of [-1,1])block(gold,51.5+s*2,height(51.5,z)+.15,z,.16,.16,.28)
   }
-  for(let i=0;i<48;i++){
-   const a=i*PI/24;
-   for(let r of [2.5,3.8,5.45]){
-    const x=18.5+r*sin(a),z=13.5+r*cos(a);
-    put(slab,i%2?gold:blue,x,height(x,z)+.042,z,r*.125,.053,r===3.8?.74:.24,0,a)
+  for(let i=0;i<120;i++){
+   const a=i*PI/60
+   for(const r of [2.5,4,5.9,6.22]){
+    const x=52.5+r*sin(a),z=19.5+r*cos(a)
+    block(i%3?ivory:i%2?blue:gold,x,height(x,z)+.05,z,r*.054,.058,r===4?.76:.24,a)
    }
   }
-  // Flower boxes along the arc, with gaps for stairs, vendors and the bridges.
-  for(const a of [.5,2.48,3.88,5.62]){
-   for(let j=-5;j<=5;j++){
-    const u=a+.057*j,x=18.5+5.86*sin(u),z=13.5+5.86*cos(u),y=height(x,z);
-    put(slab,ivory,x,y+.18,z,.38,.36,.63,0,u);
-    put(stone,0x457022,x,y+.43,z,.64,.53,.75);
-    for(let k=0;k<3;k++)put(stone,[0xff7e89,0xffdd68,0xffdae4][(k+j+6)%3],x+.2*sin(k*5+j),y+.62+.11*cos(k+j),z+.23*cos(k*5+j),.17,.19,.23)
-   }
-  }
-  for(let z=4;z<45;z+=.41){
-   if(crossings.some(t=>abs(z-t-.5)<2.4))continue;
-   const x=canal(z)+sin(z*8)*1.77;
-   put(log,0x4aa54e,x,.07,z,.46,.08,.42);
-   if(sin(13*z)>.32)put(stone,0xffa6ba,x,.15,z,.19,.23,.19)
-  }
-  for(let z=3;z<46;z+=.43){
-   if(crossings.some(t=>abs(t+.5-z)<2.08))continue;
+  for(const [index,deck]of bridges.entries())for(let i=1;i<deck.length;i++){
+   const [x,z]=deck[i],[a,b]=deck[i-1],yaw=Math.atan2(b-z,x-a),h=height(x,z)
+   block(i%3?ivory:0xddc6a0,x,h+.018,z,.49,.19,5.94,yaw)
    for(const s of [-1,1]){
-    const x=canal(z)+s*2.65;
-    block(0xa69383,x,.05,z,.72,.59,.55);block(ivory,x,.42,z,.83,.18,.53);
-    if(sin(z*3)>.32)put(stone,0x648732,x,.64,z,.82,.53,.75)
-   }
-  }
-  for(let t of crossings){
-   let z=t+.5;
-   for(let j=-14;j<=14;j++){
-    const x=canal(z)+j*.4,h=height(x,z);
-    block(j%2?0xddc6a0:ivory,x,h+.02,z,.415,.21,4.23,-j*.019);
-    for(const s of [-1,1]){
-     if(j%3===0)block(ivory,x,h+.51,z+s*2.07,.26,.98,.26);
-     block(t===26?0xb2432b:gold,x,h+.92,z+s*2.07,.44,.14,.18,-j*.019)
+    const X=x+s*2.94*sin(yaw),Z=z+s*2.94*cos(yaw)
+    if(i%4===1)block(ivory,X,h+.41,Z,.25,.98,.26)
+    block(index?gold:0xb2432b,X,h+.91,Z,.48,.16,.17,yaw)
+    if(index===2){
+     if(i%6===1)block(0x854126,X,h+1.56,Z,.17,3.17,.18)
+     block(blue,X-s*1.44*sin(yaw),h+3.15,Z-s*1.44*cos(yaw),.5,.22,3.26,yaw)
     }
    }
   }
   merge(true,{type:'span'})
+  for(const line of chart.nuoc){
+   const bank=deckLine(line)
+   for(let i=1;i<bank.length;i++){
+    const [x,z]=bank[i],[a,b]=bank[i-1],yaw=Math.atan2(b-z,x-a)
+    for(let s of [-1,1]){
+     const X=x+s*2.23*sin(yaw),Z=z+s*2.23*cos(yaw)
+     if(abs(banks(X,Z))>.36||clearance(DayAtlas[-1].paths,X,Z)<.25)continue
+     block(ivory,X,.16,Z,.46,.48,.55,yaw)
+     if(i%3===0)put(stone,0x648732,X,.57,Z,.73,.52,.69)
+    }
+   }
+  }
+  merge()
  }
- return {canal,crossings,build,rise,prop,draw}
+ return {banks,pool,rim,build,rise,prop,draw}
 })();
 
 // Coordinates in the signed-off drawings refer to the whole frame, including the margins.
-function chartLines(c,width=1.55){
- return [...c.duong,...c.cau].map((p,j)=>[j<c.duong.length?width:1.36,...p.map((v,i)=>v*(i%2?.5:.9)-.5)])
+// World-cell radii. Keep room for sidestepping mobs even on curved decks.
+const CHART_ROAD=2.7,CHART_BRIDGE=2.45
+function chartLines(c,width=CHART_ROAD){
+ return [...c.duong,...c.cau].map((p,j)=>[j<c.duong.length?width:Math.min(width,CHART_BRIDGE),...p.map((v,i)=>v*(i%2?.5:.9)-.5)])
 }
 function deckLine(p){
  const deck=[]
