@@ -31,6 +31,11 @@ function dungVungB(d,c,props,draw){
      continue
     }
     put(slab,stair?(i%2?0xc7ac89:0xead2aa):(i%3?0xaf6937:0xd29049),x,y+.04,z,5.15,.16,.37,0,r)
+    if(c.cauDa&&k===0)for(const side of [-2.68,2.68]){
+     const a=x+side*Math.cos(r),b=z-side*Math.sin(r)
+     put(slab,0xa99883,a,y+.29,b,.47,.87,.41,0,r)
+     put(slab,i%3?0xe4d4be:0xc9bba7,a,y+.84,b,.56,.36,.34,0,r)
+    }
     if(!stair)for(const side of [-2.57,2.57]){
      const a=x+side*Math.cos(r),b=z-side*Math.sin(r)
      if(i%5===0||i===points.length-2){
