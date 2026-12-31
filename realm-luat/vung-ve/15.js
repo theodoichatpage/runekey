@@ -1,4 +1,4 @@
-veVung(15,{ground:'98caef',trail:'fff5db',sky:'3676c2',fog:'a5dfff',khoi:{
+veVung(15,{tyLe:{cung:.72},cau:[0xf8f9ff,0xfbbc55,0x31dfff],nuocVe:'water*vec3(.35,1.8,2.2)',ground:'98caef',trail:'fff5db',sky:'3676c2',fog:'a5dfff',khoi:{
  cung(x,y){
   const u=Math.abs(x-.5)
   if(y<.28)return [.21-y*.48,.18+tronVe(u,.25)]
