@@ -119,15 +119,11 @@ s0=s0.replace("water+=.008*wave","${Z===6?'water=mix(vec3(.006,.095,.22),vec3(.0
 s0=s0.replace("return (Z===7?RKForest.rise","return (Z===6?coralRise(x,z):0)+(Z===7?RKForest.rise",1)
 s0=s0.replace("pos[i+1]=height(pos[i],pos[i+2]);if(Z2","pos[i+1]=height(pos[i],pos[i+2])-(Z===6?coralRise(pos[i],pos[i+2]):0);if(Z2",1)
 s0=s0.replace(" if(D.expanded)RKExpedition.bridges"," if(Z===6)coralCoast({put,T,stone,slab,log,merge,height,scene,motions});\n if(D.expanded)RKExpedition.bridges",1)
-s0=s0.replace("if(Z===7)RKForest.draw","if(Z===-1)DawnQuay.prop(t,{B,C,O,P,K,x,y,z,T,scene,motions,loop,item});\n  if(Z===7)RKForest.draw",1)
+s0=s0.replace("if(Z===7)RKForest.draw","if(Z===-1)DawnQuay.prop(t,{B,C,O,P,K,x,y,z,T,scene,motions,loop});\n  if(Z===7)RKForest.draw",1)
 s0=s0.replace("return (Z===6?coralRise","return (Z===-1?DawnQuay.rise(x,z):0)+(Z===6?coralRise",1)
-s0=s0.replace("-(Z===6?coralRise(pos[i],pos[i+2]):0);if(Z2","-(Z===6?coralRise(pos[i],pos[i+2]):Z===-1?DawnQuay.deck(pos[i],pos[i+2]):0);if(Z2",1)
-assert s0.count('Z2?.015:.019')==1;s0=s0.replace('Z2?.015:.019','Z2?.015:Z===-1?.0105:.019') # Thành: sương mỏng để thấy rõ cung điện
-# Thành: vật sát ngay trước máy quay cũng mờ đi, kể cả khi tia nhìn đi trên nóc
-_a="   const target=.018+.982*T.MathUtils.smoothstep(margin,1.02,2.1);";assert s0.count(_a)==1
-s0=s0.replace(_a,_a.replace('const target','const c4=camera.position,gan=Z===-1&&b.z>hz+1?Math.max(a.x-1-c4.x,c4.x-b.x-1,c4.z-b.z-4.5,c4.y-b.y-2.2):9;\n   const target').replace('(margin,','(Math.min(margin,gan+1.02),'))
-# Thành theo hình vẽ: nền lát theo khuôn, không còn ô quảng trường gõ tay
-_a=s0.index("const plaza=(x>4&&x<33");_b=s0.index("b.fillRect(x,z,.75,.56);",_a);s0=s0[:_a]+"const tint=DawnQuay.tile(x+.37,z+.27);if(!tint)continue;b.fillStyle=tint;"+s0[_b:]
+s0=s0.replace("if(D.coast)return","if(Z===-1)return Math.abs(x-DawnQuay.canal(z))-2.6;if(D.coast)return",1)
+s0=s0.replace("const waterGL=coast?","const waterGL=Z===-1?'abs(field.x-30.+.24*field.z-2.7*sin(.29*field.z))-2.6':coast?",1)
+s0=s0.replace("-(Z===6?coralRise(pos[i],pos[i+2]):0);if(Z2","-(Z===6?coralRise(pos[i],pos[i+2]):Z===-1&&pos[i+2]>10?DawnQuay.rise(pos[i],pos[i+2]):0);if(Z2",1)
 s0=s0.replace(" if(Z===6)coralCoast"," if(Z===-1)DawnQuay.draw({put,slab,log,stone,height,merge});\n if(Z===6)coralCoast",1)
 s0=s0.replace("   if(mesh.userData.foreground93.type==='span')continue;","   if(mesh.userData.foreground93.type==='span')continue;\n   if(mesh.userData.foreground93.type==='cave'){\n    const alpha=T.MathUtils.smoothstep(hz,35,38.4);\n    mesh.visible=alpha>0;mesh.material.opacity=alpha;mesh.material.transparent=alpha<1;mesh.material.depthWrite=alpha===1;continue\n   }",1)
 s0=s0.replace("o.type==='tree'&&!(Z===-1","(o.type==='tree'||o.type==='bloom')&&!(Z===-1",1)
@@ -136,6 +132,15 @@ s0=s0.replace("     `).replace('#include <emissivemap_fragment>',`#include <emis
 s0=s0.replace("leaf.material=colorsOfFall[[0,1,0,2,1][i%5]];","const blossom=Z===-1&&D.objects.some(o=>o.type==='bloom'&&o.x===tr.position.x&&o.z===tr.position.z);\n    leaf.material=colorsOfFall[blossom?3:[0,1,0,2,1][i%5]];",1)
 s0=s0.replace("singleProp?0:Z===7?","singleProp?0:(Z===7||Z===6)?",1)
 s0=s0.replace("   if(mesh.userData.foreground93.type==='span')continue;","   if(Z===6&&['palm','coral'].includes(mesh.userData.foreground93.type)){\n    const o=mesh.userData.foreground93;\n    const distance=Math.hypot(o.x-hx,o.z-hz);\n    mesh.visible=distance<(o.type==='palm'?40:27)&&o.z<hz+9;\n    mesh.castShadow=distance<17;\n    if(!mesh.visible)continue\n   }\n   if(mesh.userData.foreground93.type==='span')continue;",1)
+s0=s0.replace("if(Z===-1)return Math.abs(x-DawnQuay.canal(z))-2.6;","",1)
+s0=s0.replace("Z===-1?'abs(field.x-30.+.24*field.z-2.7*sin(.29*field.z))-2.6':coast?","coast?",1)
+s0=s0.replace("Z===-1&&pos[i+2]>10?DawnQuay.rise(pos[i],pos[i+2]):0","0",1)
+s0=s0.replace("RKExpedition.skyline(Z,{put,slab,log,stone,loop,T})","RKExpedition.skyline(Z,{put,slab,log,stone,loop,T,merge})",1)
+s0=s0.replace("const plaza=(x>4&&x<33&&z>10&&z<21.85+.29*sin(x*2.7))||Math.abs(x-18)<1.86&&z<14||Math.abs(x-10)<1.33&&z<29;","const plaza=dist(x,z)<1.95||Math.hypot(x-52.5,z-19.5)<7;",1)
+assert s0.count('Z2?.015:.019')==1;s0=s0.replace('Z2?.015:.019','Z2?.015:Z===-1?.0105:.019') # Thành: sương mỏng để thấy rõ cung điện
+# Thành: vật sát ngay trước máy quay cũng mờ đi, kể cả khi tia nhìn đi trên nóc
+_a="   const target=.018+.982*T.MathUtils.smoothstep(margin,1.02,2.1);";assert s0.count(_a)==1
+s0=s0.replace(_a,_a.replace('const target','const c4=camera.position,gan=Z===-1&&b.z>hz+1?Math.max(a.x-1-c4.x,c4.x-b.x-1,c4.z-b.z-4.5,c4.y-b.y-2.2):9;\n   const target').replace('(margin,','(Math.min(margin,gan+1.02),'))
 open('canh-suoi.js','w',encoding='utf-8',newline='\n').write(dau+s0+s);s=s0
 # trang chơi thử: vào thẳng Bờ Suối bằng nhân vật giả, không ghi bản lưu nào
 t=open('ban-xoay.html' if '--chinh' in sys.argv else '_xoay.html',encoding='utf-8').read()
@@ -247,11 +252,11 @@ if CHINH:
     # tấm hình nhân vật đời trước không đóng kèm
     U("const anh=k=>{if(!J[k])return null;","const anh=k=>{return null;")
 U("Lv.${ADVLV[r]} lên ${rankN","Lv.${ADVLV[r]} ${UI=='en'?'to':'lên'} ${rankN")
-# Thành: chỗ đứng khi vào, khi hồi sinh; cổng ra lùi về đúng ô vừa đứng dù đi từ hướng nào
+U("CAM.fx.forEach(q=>{const t=(now-q.t)/q.d;","CAM.fx.forEach(q=>{if(q.runeHD)return;const t=(now-q.t)/q.d;")
+U("if(E)CAM.lastE=E;","if(E)CAM.lastE=E;\n if(A)for(const q of CAM.fx){if(!q.runeHD||now<q.t)continue;g.save();try{g.globalAlpha=1;g.globalCompositeOperation='source-over';q.f(g,(now-q.t)/q.d,A,q.fix||E||CAM.lastE||A,q)}finally{g.restore()}}")
+# Thành: vào và hồi sinh ở quảng trường (THANH.VAO); cổng ra lùi về đúng ô vừa đứng dù đi từ hướng nào
 for a,b in((r"V\.px=18;V\.py=20","V.px=52;V.py=25"),(r"let V=\{px:18,py:20","let V={px:52,py:25")):
     t,n=re.subn(a,b,t);assert n,a
 U("if(c=='G'){vStop();V.py=ny+1;","if(c=='G'){vStop();V.px=nx-dx;V.py=ny-dy;")
-U("CAM.fx.forEach(q=>{const t=(now-q.t)/q.d;","CAM.fx.forEach(q=>{if(q.runeHD)return;const t=(now-q.t)/q.d;")
-U("if(E)CAM.lastE=E;","if(E)CAM.lastE=E;\n if(A)for(const q of CAM.fx){if(!q.runeHD||now<q.t)continue;g.save();try{g.globalAlpha=1;g.globalCompositeOperation='source-over';q.f(g,(now-q.t)/q.d,A,q.fix||E||CAM.lastE||A,q)}finally{g.restore()}}")
 TEN='ban-chinh.html' if CHINH else 'ban-suoi.html'
 open(TEN,'w',encoding='utf-8',newline='\n').write(t);print(TEN,len(t))
