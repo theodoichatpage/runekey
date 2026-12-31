@@ -129,7 +129,7 @@ Q("h:q.boss?2.9:(MSM.has(q.t[0])?.8:1.3)*(en&&B.m.el?1.25:1),","h:q.boss?3.6:COQ
 Q("(wide&&e.t=='mon'&&!e.en?(e.q.boss?.8:.79):1)","1")
 a='<script src="canh.js"></script>';assert t.count(a)==1;t=t.replace(a,'<script src="suoi.js"></script><script src="nui-suoi.js"></script><script src="suoi-12.js"></script><script src="vung-xa.js"></script><script src="moi-truong.js"></script><script src="phe-tich.js"></script><script src="vat-v4.js"></script><script src="vat-moi.js"></script><script src="canh-suoi.js"></script>'+GIO)
 V="""<script>(async()=>{const q=new URLSearchParams(location.search);if(q.get('tay')==='1')return;for(let i=0;i<150&&!(window.DICHVU&&window.T0);i++)await new Promise(r=>setTimeout(r,100));
-const c=ALLC.includes(q.get('lop'))?q.get('lop'):'paladin',l=Math.max(1,Math.min(60,+q.get('cap')||60));const nr=Math.random;let sd=+q.get('seed')||673;Math.random=()=>{sd=(Math.imul(sd,1664525)+1013904223)>>>0;return sd/4294967296};{const im=RK.image;RK.image=function(){const a=im.apply(this,arguments);if(CANH.key===11&&TUYET.on&&window.RKRelics)a.addEventListener('load',()=>{const c=document.createElement('canvas'),W=c.width=a.naturalWidth,H=c.height=a.naturalHeight,b=c.getContext('2d');b.drawImage(a,0,0);b.scale(W/90,H/50);b.lineCap=b.lineJoin='round';b.strokeStyle='#dfe9f6a0';b.lineWidth=.9;for(const[r,...p]of CANH.D.paths.slice(8)){b.beginPath();for(let i=0;i<p.length;i+=2)b.lineTo(p[i]+.5,p[i+1]+.5);b.stroke()}a.src=c.toDataURL()},{once:true});return a}}const vg=+(q.get('vung')??2);await T0(c,l,vg>=0&&vg<=17?vg:2);Math.random=nr;if(q.get('en')==='1')setUI('en');window.VAOXONG=true})()</script><script src="do-khung.js"></script><script src="hud-moi.js"></script><script src="font-game.js"></script><script src="qa.js"></script>"""
+const c=ALLC.includes(q.get('lop'))?q.get('lop'):'paladin',l=Math.max(1,Math.min(60,+q.get('cap')||60));const nr=Math.random;let sd=+q.get('seed')||673;Math.random=()=>{sd=(Math.imul(sd,1664525)+1013904223)>>>0;return sd/4294967296};{const im=RK.image;RK.image=function(){const a=im.apply(this,arguments);if(CANH.key===11&&TUYET.on&&window.RKRelics)a.addEventListener('load',()=>{const c=document.createElement('canvas'),W=c.width=a.naturalWidth,H=c.height=a.naturalHeight,b=c.getContext('2d');b.drawImage(a,0,0);b.scale(W/90,H/50);b.lineCap=b.lineJoin='round';b.strokeStyle='#dfe9f6a0';b.lineWidth=.9;for(const[r,...p]of CANH.D.paths.slice(8)){b.beginPath();for(let i=0;i<p.length;i+=2)b.lineTo(p[i]+.5,p[i+1]+.5);b.stroke()}a.src=c.toDataURL()},{once:true});return a}}const vg=+(q.get('vung')??2);await T0(c,l,vg===18?0:vg>=0&&vg<=17?vg:2,vg===18);Math.random=nr;if(q.get('en')==='1')setUI('en');window.VAOXONG=true})()</script><script src="do-khung.js"></script><script src="hud-moi.js"></script><script src="font-game.js"></script><script src="qa.js"></script>"""
 i=t.rindex('</body>') if '</body>' in t else len(t);t=t[:i]+V+t[i:]
 # số sát thương gọn: cộng dồn theo từng con, đứng lệch bên, chớp nhẹ hơn. Chỉ hiển thị, chỉ ở Bờ Suối
 def U(a,b):
@@ -173,9 +173,9 @@ U('<script src="che-khuat.js"></script>','<script src="che-khuat-suoi.js"></scri
 # khung đầu sau khi đổi lớp chưa có tên bộ cũ
 U('(J[K2]._h||130)','(J[K2]?._h||130)')
 # ---- chủ dự án: tầm đánh rộng hơn, quái dày hơn. Sát thương từng con và số con ra đòn mỗi lượt giữ nguyên (trần 2 con ở vùng tập, 3 con ở vùng sau)
-U("const VISN=3;","const VISN=5;/* đàn hiện 6 con, chiêu lan trúng cả 6 */const TAMV=()=>S.cls=='archer'?5:isMage(S.cls)?4:3;")
-U("isMage(S.cls)?(rngM(q)?3:2):S.cls=='berserk'?1:2;","S.cls=='archer'?4:isMage(S.cls)?(rngM(q)?4:3):S.cls=='berserk'?1:2;")
-U("const fightD=q=>q.boss||bigM(q)?2:","const fightD=q=>q.boss||bigM(q)?(S.cls=='archer'?4:isMage(S.cls)?3:2):")
+U("const VISN=3;","const VISN=5;/* đàn hiện 6 con, chiêu lan trúng cả 6 */const TAMV=()=>S.cls=='archer'?8:isMage(S.cls)?4:3;")
+U("isMage(S.cls)?(rngM(q)?3:2):S.cls=='berserk'?1:2;","S.cls=='archer'?7:isMage(S.cls)?(rngM(q)?4:3):S.cls=='berserk'?1:2;")
+U("const fightD=q=>q.boss||bigM(q)?2:","const fightD=q=>q.boss||bigM(q)?(S.cls=='archer'?7:isMage(S.cls)?3:2):")
 U("if(R>(q.boss?3:2))continue;let d=99;","if(R>(q.boss?Math.max(3,TAMV()):TAMV()))continue;let d=99;")
 U("if(CHB(...c,4,4)>2)return;","if(CHB(...c,4,4)>TAMV())return;")
 # quái đã ở gần thì đứng đánh luôn, không lùi ra cho đủ tầm; quái lao tới vừa vào tầm là vào trận
@@ -200,4 +200,5 @@ U("return{on,J,A,anh,hat,mat,nguoi,","return{on,J,A,anh,hat,mat,nguoi,phu,")
 MJ={os.path.basename(f)[2:-5]:json.load(open(f)) for f in glob.glob('xoay-mon/m_*.json')}
 open('nhan-vat.js','w',encoding='utf-8',newline='\n').write(open('xoay/ken-codex.js',encoding='utf-8').read()+open('xoay/mon2d.js',encoding='utf-8').read().replace('/*TOADO*/{}',json.dumps(MJ,separators=(',',':'))))
 U('<script src="do-khung.js"></script>','<script src="nhan-vat.js"></script><script src="do-khung.js"></script>')
+U("pixelField?1/Math.max(1,Math.round(innerHeight/360))","pixelField?(location.search.includes('net=1')?1:1/Math.max(1,Math.round(innerHeight/360)))")
 open('ban-suoi.html','w',encoding='utf-8',newline='\n').write(t);print('ban-suoi.html',len(t))
