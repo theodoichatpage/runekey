@@ -113,3 +113,16 @@ function vomB({B,O},color=0xc8b495){
   B(j%2?color:0xe1d1b5,2*Math.cos(r),4+2*Math.sin(r),0,1.1,.64,1.55,r)
  }
 }
+function coiB({B,C,O,K},tile=0xd9641d){
+   for(let i=0;i<9;i++)C(i%2?0xf3dcb0:0xe4c798,0,.45+i*.83,0,6.5-i*.23,.91,6.5-i*.23)
+   K(tile,0,8.86,0,6.8,3.5,6.8)
+   B(0x672c14,0,1.27,3.12,1.57,2.65,.28)
+   for(let j=0;j<4;j++){
+    const r=Math.PI*(.25+j/2),a=Math.cos(r),b=Math.sin(r)
+    B(0x643219,3*a,7+3*b,3.52,6,.24,.26,r)
+    B(0xffeabb,3.7*a,7+3.7*b,3.68,4.6,1.32,.14,r)
+    for(const k of [-.7,.7])B(0x70311a,3.7*a-k*b,7+3.7*b+k*a,3.81,4.8,.14,.16,r)
+    for(let k=1.4;k<6.2;k+=.76)B(0x743a1b,k*a,7+k*b,3.83,.11,1.49,.13,r)
+   }
+   O(0xb87830,0,7,3.88,1.25,1.25,1.2)
+}
