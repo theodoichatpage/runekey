@@ -90,6 +90,11 @@ Sửa trong `realm-luat/ghep-suoi.py`, tìm "tầm đánh rộng hơn".
 - Ảnh NPC và vật phẩm mới luôn lấy từ `choi/kiem-phim-assets/`, kể cả khi máy chủ chạy với thư mục Realm.
 - FPS sau khi đổi cỡ quái, đang gõ đánh, 1280x720, Vega 8, máy còn chạy chương trình khác: Rừng 56 quái 53,2 (p95 20,7 ms); Núi Tuyết 41 quái 52,8 (p95 19,3 ms). Lượt đo trước lúc máy bận hơn: 52,3 và 48,1.
 
+## Sửa lỗi gõ mà không ra đòn (31/12, Claude máy hai)
+- Lỗi: con đầu đàn bị đồng đội chiếm chỗ, `placeFight` chọn lại đúng ô đó mãi, `RDY()` không bao giờ đúng nên đòn không tung ra (đo được 24 và 29 giây ở vùng 16 và 5). Đàn 6 con nên dễ gặp hơn.
+- Sửa trong `ghep-suoi.py`, tìm "sửa kẹt đòn": khi bị chặn 0,35 giây thì chọn ô trống gần nhất tới được, có tính đồng đội. Sát thương, tầm đánh, luật gõ giữ nguyên.
+- Thử: 18 vùng, 5 lớp, 2 boss, không còn kẹt; các lần chờ trên 1,5 giây còn lại trùng lúc máy đứng hình do chạy nhiều trình duyệt. Hàm thử cũ `LOGIC()` không chạy được trong `ban-suoi.html` (thiếu `ISO_S`), chưa sửa.
+
 ## Câu mở đầu cho Claude ở máy khác
 > Tải https://github.com/theodoichatpage/runekey, chuyển sang nhánh handoff/bo-suoi-4huong-3112, đọc LAM-TIEP-MAY-KHAC.md và MAY-THU-HAI.md rồi làm tiếp. Không đẩy vào main, không ép đẩy.
 

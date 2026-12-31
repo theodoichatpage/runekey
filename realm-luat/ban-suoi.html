@@ -2377,9 +2377,9 @@ function fanOut(M,q,dir){const o=slotOf(q,q.n-1),F=bigM(q)?FANB:FANS,used=[o],c=
 const rngM=q=>{const K=MSK[q.t[0]];return!!(K&&MFAR[K[0]])};
 const fightD=q=>q.boss||bigM(q)?(S.cls=='archer'?4:isMage(S.cls)?3:2):S.cls=='archer'?4:isMage(S.cls)?(rngM(q)?4:3):S.cls=='berserk'?1:2;
 // chọn chỗ đánh: ưu tiên ngang hàng, đúng tầm, đường ngắn; false nếu không có chỗ hợp lệ
-function placeFight(M,q){const l=q.n-1,c0=memCell(q,l),D0=fightD(q),D=Math.min(D0,Math.max(S.cls=='berserk'&&!q.boss&&!bigM(q)?1:2,CHB(c0[0],c0[1],M.px,M.py))),sd=c0[0]>=M.px?1:-1,ok=canStand(M,q,l,occSet(M,q),heroSet(M)),Z=flood(M,c0[0],c0[1],14,ok),HZ=flood(M,M.px,M.py,7,(x,y)=>!terr(M,x,y)),mx=D0+1;let b=null,bs=1e9;
+function placeFight(M,q,kin){const l=q.n-1,c0=memCell(q,l),D0=fightD(q),D=Math.min(D0,Math.max(S.cls=='berserk'&&!q.boss&&!bigM(q)?1:2,CHB(c0[0],c0[1],M.px,M.py))),sd=c0[0]>=M.px?1:-1,ok=canStand(M,q,l,kin?occSet(M,q,l):occSet(M,q),heroSet(M)),Z=flood(M,c0[0],c0[1],14,ok),HZ=flood(M,M.px,M.py,7,(x,y)=>!terr(M,x,y)),mx=D0+1;let b=null,bs=1e9;
  for(let dy=-3;dy<=3;dy++)for(let dx=-mx;dx<=mx;dx++){const x=M.px+dx,y=M.py+dy,R=CHB(x,y,M.px,M.py);if(R<(q.boss?2:1)||R>mx||q.boss&&Math.abs(dx)<2)continue;const z=Z.get(x+','+y);if(z==null||HZ.get(x+','+y)==null)continue;let los=1;if(!dy)for(let v=Math.min(x,M.px)+1;v<Math.max(x,M.px);v++)if(terr(M,v,y))los=0;
-  const s=Math.abs(dy)*2.4+(dx?0:4)+Math.abs(Math.abs(dx)-D)*1.6+z*.35+(los?0:3)+(HZ.get(x+','+y)>R+3?4:0)+(terr(M,x,y+1)?1.2:0)+(Math.sign(dx)==sd?0:1.5);if(s<bs){bs=s;b=[x,y]}}
+  const s=Math.abs(dy)*2.4+(dx?0:4)+Math.abs(Math.abs(dx)-D)*1.6+z*(kin?1.2:.35)+(los?0:3)+(HZ.get(x+','+y)>R+3?4:0)+(terr(M,x,y+1)?1.2:0)+(Math.sign(dx)==sd?0:1.5);if(s<bs){bs=s;b=[x,y]}}
  if(!b)return false;if(!q.live){const P=q.pos||(q.pos={});visIdx(q).forEach(i=>{const c=memCell(q,i);if(!P[i]&&c)P[i]=mkP(c,performance.now())})}q.tx=b[0];q.ty=b[1];q.dir=b[0]>M.px?1:b[0]<M.px?-1:sd;q.live=1;fanOut(M,q,q.dir);return true}
 // quãng đường đi bộ thật từ người chơi tới sát từng con
 function foes(M){const O=occSet(M),Z=flood(M,M.px,M.py,9,(x,y)=>!terr(M,x,y)&&!O.has(x+','+y)),L=[];M.groups.forEach((q,i)=>{if(q.n<=0||q.boss&&!bossUp(M))return;for(const j of visIdx(q)){const c=memCell(q,j);if(!c)continue;const R=CHB(c[0],c[1],M.px,M.py);if(R>(q.boss?Math.max(3,TAMV()):TAMV()))continue;let d=99;for(const f of foot(q,c))for(const[a,b]of N4){const z=Z.get((f[0]+a)+','+(f[1]+b));if(z!=null)d=Math.min(d,z+1)}if(d<=(R>2?R+2:8))L.push({d,i,j,h:Math.hypot(c[0]-M.px,c[1]-M.py)})}});return L.sort((a,b)=>a.d-b.d||a.h-b.h)}
@@ -2394,8 +2394,8 @@ function packPos(q,i,n,en){const M=B.map,now=performance.now(),P=q.pos||(q.pos={
  if(!en&&!q.boss){if(!q.dir)q.dir=q.x>=M.px?1:-1;if(q.ck!=slotOf(q,q.n-1)+','+q.n+','+q.dir)fanOut(M,q,q.dir)}
  let t=slotOf(q,i),p=P[i];if(!p){if(!t)return null;let c=t;if(q.live){c=spawnAt(M,q,i,t);if(!c)return null}else if(occSet(M,q,i).has(t+''))return null;p=P[i]=mkP(c,now);if(q.live)p.b=now;if(l){q.x=c[0];q.y=c[1]}}
  if(p[2]!=now){let r=Math.min(.06,(now-p[2])/1000)*VMON(q);p[2]=now;for(let g=0;g<3&&r>1e-6;g++){
-   if(!p.n){t=slotOf(q,i);if(!t||t[0]==p.c[0]&&t[1]==p.c[1]){p.w=0;break}if(now<(p.r||0))break;const H=heroSet(M),ok=canStand(M,q,i,occSet(M,q,i),H);let w=pathTo(p.c,t,ok);if(!w){const o2=canStand(M,q,i,occSet(M,q),H);w=pathTo(p.c,t,o2);if(w&&!ok(...w[0]))w=null}
-    if(!w){p.r=now+110;p.w=p.w||now;if(now-p.w>800){p.w=0;if(l){if(en){if(!placeFight(M,q)){q.tx=p.c[0];q.ty=p.c[1]}}else{q.tx=p.c[0];q.ty=p.c[1]}}else if(q.cell)q.cell[i]=[...p.c]}break}p.w=0;p.n=w[0]}
+   if(!p.n){t=slotOf(q,i);if(!t||t[0]==p.c[0]&&t[1]==p.c[1]){p.w=0;if(t&&l&&en&&now>=(p.r||0)&&CHB(p.c[0],p.c[1],M.px,M.py)>fightD(q)+1){p.r=now+800;if(placeFight(M,q,1))continue}break}if(now<(p.r||0))break;const H=heroSet(M),ok=canStand(M,q,i,occSet(M,q,i),H);let w=pathTo(p.c,t,ok);if(!w){const o2=canStand(M,q,i,occSet(M,q),H);w=pathTo(p.c,t,o2);if(w&&!ok(...w[0]))w=null}
+    if(!w){p.r=now+110;p.w=p.w||now;if(now-p.w>(l&&en?350:800)){p.w=0;if(l){if(en){if(!placeFight(M,q,1)){q.tx=p.c[0];q.ty=p.c[1]}}else{q.tx=p.c[0];q.ty=p.c[1]}}else if(q.cell)q.cell[i]=[...p.c]}break}p.w=0;p.n=w[0]}
    const X=p.n[0]+.5,Y=p.n[1]+.5,d=Math.abs(X-p[0])+Math.abs(Y-p[1]),s=Math.min(d,r);p[0]+=Math.sign(X-p[0])*Math.min(s,Math.abs(X-p[0]));p[1]+=Math.sign(Y-p[1])*Math.min(s,Math.abs(Y-p[1]));r-=s;q.wk=now;
    if(d-s<1e-6){p[0]=X;p[1]=Y;if(l){q.ox=p.c[0];q.x=p.n[0];q.y=p.n[1]}p.c=p.n;p.n=null}}}
  if(l){q.fx=p[0];q.fy=p[1]}return p}

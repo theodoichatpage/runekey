@@ -173,6 +173,14 @@ U("if(CHB(...c,4,4)>2)return;","if(CHB(...c,4,4)>TAMV())return;")
 U("function placeFight(M,q){const D=fightD(q),l=q.n-1,c0=memCell(q,l),","function placeFight(M,q){const l=q.n-1,c0=memCell(q,l),D0=fightD(q),D=Math.min(D0,Math.max(S.cls=='berserk'&&!q.boss&&!bigM(q)?1:2,CHB(c0[0],c0[1],M.px,M.py))),")
 U("(x,y)=>!terr(M,x,y)),mx=D+1;let b=null","(x,y)=>!terr(M,x,y)),mx=D0+1;let b=null")
 U("if(adj(q)){q.al=0;tryEngage();","if(adj(q,Math.max(2,TAMV()-1))){q.al=0;tryEngage();")
+# sửa kẹt đòn: con đầu đàn bị đồng đội chiếm chỗ thì chọn ô thật sự trống và tới được (kin), không chọn lại đúng ô bị chiếm.
+# đứng yên mà ngoài tầm thì thử tìm chỗ lại mỗi 0,8 giây. Sát thương, tầm đánh, nhịp giữ nguyên
+U("function placeFight(M,q){","function placeFight(M,q,kin){")
+U("ok=canStand(M,q,l,occSet(M,q),heroSet(M)),Z=flood(M,c0[0],c0[1],14,ok)","ok=canStand(M,q,l,kin?occSet(M,q,l):occSet(M,q),heroSet(M)),Z=flood(M,c0[0],c0[1],14,ok)")
+U("+z*.35+(los?0:3)","+z*(kin?1.2:.35)+(los?0:3)")
+U("if(now-p.w>800){p.w=0;","if(now-p.w>(l&&en?350:800)){p.w=0;")
+U("if(l){if(en){if(!placeFight(M,q)){","if(l){if(en){if(!placeFight(M,q,1)){")
+U("if(!t||t[0]==p.c[0]&&t[1]==p.c[1]){p.w=0;break}","if(!t||t[0]==p.c[0]&&t[1]==p.c[1]){p.w=0;if(t&&l&&en&&now>=(p.r||0)&&CHB(p.c[0],p.c[1],M.px,M.py)>fightD(q)+1){p.r=now+800;if(placeFight(M,q,1))continue}break}")
 # chỉ khai chiến từ xa khi đường tới con đó gần thẳng, tránh đánh vòng qua cây, đá
 U("if(d<=8)L.push({d,i,j,","if(d<=(R>2?R+2:8))L.push({d,i,j,")
 U("gn=zz.per+(z<5?13:26);","gn=Math.round((zz.per+(z<5?13:26))*1.25);")
