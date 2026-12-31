@@ -3,8 +3,17 @@ window.MON=(()=>{const J=/*TOADO*/{},CAP=['01','06','16','28','45','60'],O=['wea
  // món nào quyết định nhãn nào trong hình: 1 đầu 2 áo và cánh 3,7 găng 4 giày 5 vũ khí 6 khiên/đai
  NH={1:'helm',2:'armor',3:'gloves',4:'boots',5:'weapon',6:'shield',7:'gloves'},THU=[2,4,6,1,3,5,7],
  SETC={5:2,6:2,7:3,8:3,9:3,10:3,11:4,12:4,13:4,14:5,15:5,16:5},TC=[0,1,2,3,4,4,5],xem={};
+ // ---- thăng bậc hình thái: đồ khởi đầu lớn theo cấp của người; chỉ gainXp vượt mốc mới gọi kén, đổi dạng khi kén khép kín
+ let KEN=null;const moc=lv=>Math.max(0,CAP.filter(v=>lv>=+v).length-1),kt=now=>KEN?MON.kenep!=null?MON.kenep:(now-KEN.t0)/RKVeil.duration:-1,
+ thai=c=>{const h=S.heroes[c];return!h?0:KEN&&KEN.c==c&&!KEN.doi?KEN.tu:moc(h.lv)},
+ // tải và mở sẵn hình bậc kế khi rảnh, để lúc lột xác không phải chờ
+ tsan={},sanke=(c,now)=>{const h=S.heroes[c];if(!h||!J[c])return;const m=moc(h.lv)+1,k=c+m;if(m>5||tsan[k]==1)return;tsan[k]=tsan[k]||now;if(now-tsan[k]<2500)return;tsan[k]=1;let i=0;for(const v of['n','b','r','g'])if(J[c]._s[v])for(const p of['m_','ml_'])setTimeout(()=>{const n=p+c+'_'+v+CAP[m];tai(n);ANH[n].decode().catch(()=>{})},180*i++)},
+ ken=now=>{if(!KEN){sanke(S.cls,now);return-1}if(KEN.c!=S.cls){KEN=null;return-1}let t=kt(now);if(!KEN.doi&&t>=RKVeil.swap){KEN.doi=1;const b=O.map(s=>bac(KEN.c,s));if(!san(KEN.c,'n',b)|!san(KEN.c,'b',b)&&now-KEN.b0<4000){KEN.doi=0;KEN.t0=now-(RKVeil.swap-.005)*RKVeil.duration;t=RKVeil.swap-.005}}if(t>=1){KEN=null;return-1}return t};
+ {const g=gainXp;gainXp=function(k,x){const h=S.heroes[k],a=h.lv,r=g.apply(this,arguments);if(k==S.cls&&moc(h.lv)>moc(a)&&J[k]){const n=performance.now();KEN={c:k,tu:moc(a),t0:n,b0:n,doi:0};MON.kenlan=(MON.kenlan||0)+1;KEN.doi=1;const b=O.map(s=>bac(k,s));KEN.doi=0;for(const v of['n','b','r','g'])if(J[k]._s[v])san(k,v,b)}return r}}
+ // bật nhảy khi tung chiêu: nhiều nhất một lần mỗi 2,4 giây, chỉ nâng hình, bóng ở lại mặt đất
+ let nc=-9e9,nl=-9e9,nok=false;const nhay=()=>{const c=CAM.cast||-9e9;if(c!=nc){nc=c;nok=c-nl>2400;if(nok)nl=c}return nok};
  // bậc hình của một món: theo bộ, rồi theo bậc đồ; ô trống là bộ khởi đầu
- const bac=(c,s)=>xem[s]!=null?xem[s]:(it=>!it?0:it.hinh!=null?it.hinh:it.set!=null&&SETC[it.set]!=null?SETC[it.set]:it.leg?5:TC[Math.max(0,Math.min(6,it.tier|0))])(S.heroes[c]&&S.heroes[c].eq[s]);
+ const bac=(c,s)=>xem[s]!=null?xem[s]:(it=>!it?0:it.hinh!=null?Math.max(it.hinh,thai(c)):it.set!=null&&SETC[it.set]!=null?SETC[it.set]:it.leg?5:TC[Math.max(0,Math.min(6,it.tier|0))])(S.heroes[c]&&S.heroes[c].eq[s]);
  const ANH={},tai=n=>{let a=ANH[n];if(!a){a=ANH[n]=new Image();a.src='xoay-mon/'+n+'2d.webp'}return a.complete&&a.naturalWidth?a:null};
  const san=(c,tam,b)=>{let ok=true;for(const i of new Set(b))for(const p of['m_','ml_'])if(!tai(p+c+'_'+tam+CAP[i]))ok=false;return ok};
  // giữ bộ cũ trên người tới khi hình bộ mới tải xong, tránh chớp
@@ -46,44 +55,51 @@ window.MON=(()=>{const J=/*TOADO*/{},CAP=['01','06','16','28','45','60'],O=['wea
  function dang(now){const c=S.cls,ph=PHEP[c],t=(a,q)=>{for(let i=0;i<a.length;i+=2)if(q<a[i])return a[i+1];return'hoi'};theo(now);
   if(B&&B.ko){ko0=ko0||now;return[now-ko0<220?'nga':'nam',0]}ko0=0;
   const u=(now-(CAM.cast||-9e9))/(ADUR[CAM.ck]||900),w=(now-(CAM.sw||-9e9))/300,h=(now-(CAM.mhit||-9e9))/420;
-  if(u>=0&&u<1)return ph?[t([.1,'phep0',.3,'phep1',.5,'phep'+(1+(now/110|0)%2),.55,'chem0',.7,'chem1',.86,'chem2'],u),u<.3?Math.sin(u/.3*1.57)*34:u<.5?34+Math.sin(now/90)*2:u<.72?34*(1-(u-.5)/.22):0]
-   :[t([.06,'vung0',.13,'vung1',.47,'nhay',.52,'chem0',.7,'chem1',.86,'chem2'],u),u<.13?0:u<.42?Math.sin((u-.13)/.29*1.57)*26:u<.52?26*(1-(u-.42)*10):0];
+  const nx=u>=0&&u<1&&nhay()?1:0,cao=nx?3.4:0;if(u>=0&&u<1)return ph?[t([.1,'phep0',.3,'phep1',.5,'phep'+(1+(now/110|0)%2),.55,'chem0',.7,'chem1',.86,'chem2'],u),cao*(u<.3?Math.sin(u/.3*1.57)*34:u<.5?34+Math.sin(now/90):u<.72?34*(1-((u-.5)/.22)**2):0)]
+   :[t([.06,'vung0',.13,'vung1',.47,nx?'nhay':'vung2',.52,'chem0',.7,'chem1',.86,'chem2'],u),cao*1.25*(u<.13?0:u<.38?Math.sin((u-.13)/.25*1.57)*26:u<.52?26*(1-((u-.38)/.14)**2):0)];
   if(w>=0&&w<1.25)return[t([.1,'vung0',.2,'vung1',.3,'vung2',.38,'chem0',.65,'chem1',.95,'chem2'],w),0];
   if(h>=0&&h<1)return[h<.5?'dau0':'dau1',0];
   if(di)return['di'+Math.floor(pha/VONG()*8)%8,0];
   if(view=='battle'&&B&&B.m&&!B.dead)return['thu'+(now/430|0)%2,0];
   return['dung'+(now/280|0)%4,0]}
  // chọn tấm hình: đi và đứng theo 4 hướng; ra đòn, thủ, trúng đòn luôn quay ngang về phía quái
- function chon(now){const c=S.cls;let[t,up]=dang(now),h=MON.ep||huong,tam='n',lat=false;const danh=!/^d[iu]/.test(t);if(MON.epdang){t=MON.epdang;up=0}
+ function chon(now){const c=S.cls;let[t,up]=dang(now),h=MON.ep||huong,tam='n',lat=false;const danh=!/^d[iu]/.test(t);if(MON.epdang){t=MON.epdang;up=0}const kn=ken(now);if(kn>=0){t='dung0';up=RKVeil.lift(kn)*350;h='d'}
   if(danh)h=(view=='battle'&&B&&B.m?CAM.flip:h=='l')?'l':'r';
   if(!danh&&(h=='u'||h=='d')){tam='b';t=(h=='u'?'l':'t')+t}
   else if(h=='l'){if(!danh&&J[c]._s.r&&mac(c,'r')){tam='r';t='r'+t}else lat=true}
   if(tam=='n'&&window.GIO&&/^(dung|thu)/.test(t)&&typeof BS!='undefined'&&BS.n>=8&&CANH.key===2&&view=='battle'){const n=t.replace(/\d/,'')+(lat?'n':'p')+(now/(t[0]=='d'?280:215)|0)%4;if(J[c]._s.g[n]&&mac(c,'g')){tam='g';t=n}}
   let b=mac(c,tam);if(!b){if(tam=='b'||tam=='r'){lat=h=='l';t=t.slice(1)}tam='n';b=mac(c,'n')}
-  const R=ghep(c,tam,t,b);MON.ten=t;MON.huong=h;return{R,t,up,lat,b,z:350/J[c]._h}}
+  const R=ghep(c,tam,t,b);MON.ten=t;MON.huong=h;return{R,t,up,lat,b,kn,z:350/J[c]._h}}
  // cánh ở hình nghiêng là lớp riêng, vỗ nhẹ; mặt trước, lưng, trái có cánh vẽ liền
  function canh(q,now,gap){const c=S.cls,C=J[c]._s.n.canh;if(!C||q.b[1]<3||q.R.vk.length<6)return null;const nh=now-(CAM.cast||-9e9)<700||now-(CAM.sw||-9e9)<260,v=Math.sin(now/(nh?95:430))*(nh?.16:.07),R=ghep(c,'n','canh',q.b.map(()=>q.b[1]));return{R,k:gap,fx:Math.round((1+v)*25)/25,X:q.R.vk[4]-q.R.ax,Y:q.R.vk[5]-q.R.ay,lx:C[6],ly:C[7]}}
  let gk=1,gt=0;const gap=()=>{const n=performance.now(),d=view=='battle'&&B&&B.m?.62:1;gk+=Math.max(-1,Math.min(1,(n-gt)/180))*(d-gk);gt=n;return Math.abs(d-gk)<.02?gk=d:Math.round(gk*20)/20},tam=document.createElement('canvas');let tx;
  const cu={draw:X2D.draw,bong:X2D.bong,mat:X2D.mat,nguoi:X2D.nguoi};
  // ánh sáng vũ khí mượn đúng hàm cũ, theo chiều hình đang vẽ
  function sang(g,img,now,q,tr){if(q.R.vk.length<4)return;const m=g.getTransform(),ng=m.a<0;g.save();if(ng!=q.lat){g.translate(img.width,0);g.scale(-1,1)}X2D.phu(g,img,now,{t:q.R.id,ax:q.R.ax,ay:q.R.ay,z:q.z,by:img.height-8,up:q.up,vk:q.R.vk},tr);g.restore()}
+ // chạm đất sau cú nhảy: vài hạt bụi pixel toả hai bên
+ function bui(g,x,y,now){if(!nok)return;const ph=PHEP[S.cls],v=(now-nl-(ph?.72:.52)*(ADUR[CAM.ck]||900))/300;if(v<0||v>=1)return;g.save();g.globalAlpha*=.75*(1-v);for(let i=0;i<14;i++){const k=i%2?1:-1,r=30+v*(46+i*7),e=i%3?8:12;g.fillStyle=i%4?'#e8dcc0':'#fffbe8';g.fillRect(Math.round(x+k*r-e/2),Math.round(y-4-Math.sin(v*3.14)*(6+i%5*7)),e,e)}g.restore()}
+ // kén vẽ ở lưới 1:1 của Codex rồi phóng nguyên hạt, không để lộ khe giữa các hàng
+ const vc=document.createElement('canvas');vc.width=200;vc.height=230;const vg=vc.getContext('2d');
+ function veil(g,c,x,y,t,tr){vg.clearRect(0,0,200,230);RKVeil.paint(vg,c,100,140,96,t,tr);const k=350/96;g.save();g.imageSmoothingEnabled=false;g.drawImage(vc,x-100*k,y-140*k,200*k,230*k);g.restore()}
  X2D.draw=(g,img,now)=>{if(!on(S.cls))return cu.draw.call(X2D,g,img,now);const c=S.cls,q=chon(now),m=g.getTransform(),sc=Math.hypot(m.a,m.b)||1,n=window.PXN||(sc*300<165?1:Math.max(2,Math.round(sc*300/135))),s=Math.round(sc*q.z/n*96)/96,X=img.width/2,y=img.height-8-q.up,o=hat(c,q.R,s);
   X2D.px=s*130;X2D.n=n;X2D.ten=q.t;X2D.k=c+q.b.join('');MON.caoman=J[c]._h*s*n;MON.vt=[m.a*X+m.c*y+m.e,m.b*X+m.d*y+m.f];
-  sang(g,img,now,q,false);g.save();g.setTransform(q.lat?-1:1,0,0,1,Math.round(m.a*X+m.c*y+m.e),Math.round(m.b*X+m.d*y+m.f));g.imageSmoothingEnabled=false;
+  bui(g,X,img.height-8,now);if(q.kn>=0)veil(g,c,X,y,q.kn,false);sang(g,img,now,q,false);g.save();g.setTransform(q.lat?-1:1,0,0,1,Math.round(m.a*X+m.c*y+m.e),Math.round(m.b*X+m.d*y+m.f));g.imageSmoothingEnabled=false;
   const C=canh(q,now,gap());if(C){const cs=Math.round(s*C.k*96)/96,cc=hat(c,C.R,cs,C.fx);g.drawImage(cc,Math.round(C.X*s-C.lx*cs*C.fx)*n,Math.round(C.Y*s-C.ly*cs)*n,cc.width*n,cc.height*n)}
-  g.drawImage(o,-Math.round(q.R.ax*s)*n,-Math.round(q.R.ay*s)*n,o.width*n,o.height*n);g.restore();sang(g,img,now,q,true);return true};
- X2D.bong=(img,now)=>{if(!on(S.cls))return cu.bong.call(X2D,img,now);const q=chon(now),W=img.width,H=img.height;if(tam.width!=W||tam.height!=H){tam.width=W;tam.height=H;tx=tam.getContext('2d')}tx.setTransform(1,0,0,1,0,0);tx.clearRect(0,0,W,H);if(CAM.flip&&!q.lat){tx.translate(W,0);tx.scale(-1,1)}const z=q.z,C=canh(q,now,gap());if(C)tx.drawImage(C.R.cv,W/2+C.X*z-C.lx*z*C.k,H-8-q.up+C.Y*z-C.ly*z*C.k,C.R.w*z*C.k,C.R.h*z*C.k);tx.drawImage(q.R.cv,W/2-q.R.ax*z,H-8-q.up-q.R.ay*z,q.R.w*z,q.R.h*z);return tam};
+  g.drawImage(o,-Math.round(q.R.ax*s)*n,-Math.round(q.R.ay*s)*n,o.width*n,o.height*n);g.restore();sang(g,img,now,q,true);if(q.kn>=0)veil(g,c,X,y,q.kn,true);return true};
+ X2D.bong=(img,now)=>{if(!on(S.cls))return cu.bong.call(X2D,img,now);const q=chon(now),W=img.width,H=img.height;if(tam.width!=W||tam.height!=H){tam.width=W;tam.height=H;tx=tam.getContext('2d')}tx.setTransform(1,0,0,1,0,0);tx.clearRect(0,0,W,H);if(CAM.flip&&!q.lat){tx.translate(W,0);tx.scale(-1,1)}const z=q.z,C=canh(q,now,gap());if(C)tx.drawImage(C.R.cv,W/2+C.X*z-C.lx*z*C.k,H-8+C.Y*z-C.ly*z*C.k,C.R.w*z*C.k,C.R.h*z*C.k);tx.drawImage(q.R.cv,W/2-q.R.ax*z,H-8-q.R.ay*z,q.R.w*z,q.R.h*z);return tam};
  // ảnh đại diện và ô Nhân vật: cùng món đang mặc
  const mt=document.createElement('canvas');
  X2D.mat=cv=>{const c=S.cls;if(!J[c])return cu.mat.call(X2D,cv);const b=mac(c,'n');if(!b)return 0;const R=ghep(c,'n','dung0',b),[u,v,n]=J[c]._m,N=cv.width,k=Math.max(1,Math.round(N/n)),w=Math.ceil(N/k),y=mt.getContext('2d'),q={R,b,z:1};mt.width=mt.height=w;const C=canh(q,0,1);y.imageSmoothingEnabled=false;const X=Math.round(w/2-u),Y=Math.round(w/2+J[c]._h-v);if(C)y.drawImage(C.R.cv,Math.round(X+C.X-C.lx),Math.round(Y+C.Y-C.ly));y.drawImage(R.cv,Math.round(X-R.ax),Math.round(Y-R.ay));const g=cv.getContext('2d');g.clearRect(0,0,N,N);g.imageSmoothingEnabled=false;g.drawImage(mt,0,0,w*k,w*k);cv._k=X2D.k=c+b.join('');return 1};
  X2D.nguoi=(cv,now)=>{const c=S.cls;if(!J[c])return cu.nguoi.call(X2D,cv,now);const b=mac(c,'n');if(!b)return 0;const R=ghep(c,'n','dung'+(now/280|0)%4,b),q={R,b,z:2,up:0,lat:false},f=figCanvas(c),g=cv.getContext('2d'),X=cv.width/2,Y=cv.height-4;g.clearRect(0,0,cv.width,cv.height);
   const p=tr=>{if(!f||!f.lay)return;g.save();g.translate(X-f.width/2,0);X2D.phu(g,f,now,{t:R.id,ax:R.ax,ay:R.ay,z:2,by:Y,up:0,vk:R.vk},tr);g.restore()};p(false);g.imageSmoothingEnabled=false;const C=canh(q,now,1);if(C)g.drawImage(C.R.cv,Math.round(X+(C.X-C.lx*C.fx)*2),Math.round(Y+(C.Y-C.ly)*2),Math.round(C.R.w*C.fx)*2,C.R.h*2);g.drawImage(R.cv,Math.round(X-R.ax*2),Math.round(Y-R.ay*2),R.w*2,R.h*2);p(true);return 1};
- return{J,xem,bac,on,mac,O,CAP,ghep,get di(){return di},get v(){return[vx,vy]},get pha(){return pha},get nhip(){return S.cls&&on(S.cls)?Math.floor(pha/VONG()*2):null},GH,HT}})();
+ return{J,xem,bac,on,mac,O,CAP,ghep,get di(){return di},get ken(){return KEN&&kt(performance.now())},get nhay(){return nok?nl:0},thai,get v(){return[vx,vy]},get pha(){return pha},get nhip(){return S.cls&&on(S.cls)?Math.floor(pha/VONG()*2):null},GH,HT}})();
 /* bản thử: đồ khởi đầu mang hình đúng cấp chọn trên link; món nhặt hay thay sau đó theo cấp của chính món */
 if(window.T0){const o=T0,gan=(c,lv)=>{const i=Math.max(0,[1,6,16,28,45,60].filter(v=>lv>=v).length-1);for(const it of Object.values(S.heroes[c].eq))if(it)it.hinh=i};if(S&&S.cls)gan(S.cls,S.heroes[S.cls].lv);T0=(c,lv,...a)=>{const t=o(c,lv,...a);gan(c,lv);return t}}
+// thử lên cấp bằng đúng đường kinh nghiệm của game: 1 = một cấp, 2 = tới mốc hình thái kế; dữ liệu thử, không ghi bản lưu
+MON.lencap=n=>{const h=S.heroes[S.cls],m=n==2?MON.CAP.map(Number).find(v=>v>h.lv):h.lv+1;if(!m||h.lv>=60)return 0;let x=-h.xp;for(let l=h.lv;l<m;l++)x+=need(l);gainXp(S.cls,x);return h.lv};
 /* ---- bảng thử đồ của bản thử: bấm mũi tên đổi hình từng món, không đổi chỉ số ---- */
 (()=>{const T={weapon:['Vũ khí','Weapon'],armor:['Áo, cánh','Armor, wings'],helm:['Mũ','Helm'],gloves:['Găng','Gloves'],boots:['Giày','Boots'],shield:['Khiên, đai','Shield, belt']},en=()=>typeof UI!='undefined'&&UI=='en',L=(a,b)=>en()?b:a;
  const e=document.createElement('div');e.id='thudo';e.innerHTML='<style>#thudo{position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:60;font:600 13px/1.2 inherit;color:#f3e6c4;user-select:none}#thudo button{font:inherit;color:inherit;background:#3a2a1c;border:2px solid #8a6a3a;cursor:pointer;padding:5px 9px;image-rendering:pixelated}#thudo button:hover{background:#5a4026}#thudo .b{display:none;margin-top:6px;padding:8px;background:rgba(24,16,12,.93);border:2px solid #8a6a3a;width:212px}#thudo.mo .b{display:block}#thudo .h{display:flex;align-items:center;gap:6px;margin:4px 0}#thudo .h span{flex:1}#thudo .h b{width:34px;text-align:center;color:#ffd45a}#thudo .h button{padding:3px 8px}#thudo .c button{padding:4px 7px;margin:6px 4px 0 0}#thudo small{display:block;margin-top:8px;color:#c9b48a;font-weight:400}</style><button class="m"></button><div class="b"></div>';
- const ve=()=>{e.querySelector('.m').textContent=L('Thay đồ','Change gear');e.querySelector('.b').innerHTML=MON.O.map(s=>`<div class="h"><span>${L(...T[s])}</span><button data-s="${s}" data-d="-1">◀</button><b>${+MON.CAP[MON.bac(S.cls,s)]}</b><button data-s="${s}" data-d="1">▶</button></div>`).join('')+`<div class="c">${MON.CAP.map((c,i)=>`<button data-b="${i}">${+c}</button>`).join('')}</div><div class="c"><button data-r="1">${L('Theo đồ đang mặc','Use equipped')}</button><button data-t="1">${L('Mở tủ đồ','Open wardrobe')}</button></div><small>${L('Số là cấp của món. Chỉ đổi hình, không đổi chỉ số.','Numbers are item levels. Looks only, stats stay.')}</small>`};
- e.addEventListener('mousedown',v=>v.preventDefault());e.addEventListener('click',v=>{const b=v.target.closest('button');if(!b)return;const d=b.dataset;if(b.className=='m'){e.classList.toggle('mo');MON.mo=1}else if(d.s)MON.xem[d.s]=(MON.bac(S.cls,d.s)+ +d.d+6)%6;else if(d.b)MON.O.forEach(s=>MON.xem[s]=+d.b);else if(d.r)MON.O.forEach(s=>delete MON.xem[s]);else if(d.t)openTab('party');ve()});
+ const ve=()=>{e.querySelector('.m').textContent=L('Thay đồ','Change gear');e.querySelector('.b').innerHTML=MON.O.map(s=>`<div class="h"><span>${L(...T[s])}</span><button data-s="${s}" data-d="-1">◀</button><b>${+MON.CAP[MON.bac(S.cls,s)]}</b><button data-s="${s}" data-d="1">▶</button></div>`).join('')+`<div class="c">${MON.CAP.map((c,i)=>`<button data-b="${i}">${+c}</button>`).join('')}</div><div class="c"><button data-r="1">${L('Theo đồ đang mặc','Use equipped')}</button><button data-t="1">${L('Mở tủ đồ','Open wardrobe')}</button></div><div class="c"><button data-l="1">${L('Lên 1 cấp','Level up')}</button><button data-l="2">${L('Lên bậc kế','Next form')}</button></div><small>${L('Số là cấp của món. Chỉ đổi hình, không đổi chỉ số.','Numbers are item levels. Looks only, stats stay.')}</small>`};
+ e.addEventListener('mousedown',v=>v.preventDefault());e.addEventListener('click',v=>{const b=v.target.closest('button');if(!b)return;const d=b.dataset;if(b.className=='m'){e.classList.toggle('mo');MON.mo=1}else if(d.s)MON.xem[d.s]=(MON.bac(S.cls,d.s)+ +d.d+6)%6;else if(d.b)MON.O.forEach(s=>MON.xem[s]=+d.b);else if(d.r)MON.O.forEach(s=>delete MON.xem[s]);else if(d.t)openTab('party');else if(d.l)MON.lencap(+d.l);ve()});
  const vao=()=>{if(typeof S!='undefined'&&S&&S.cls&&window.VAOXONG){ve();document.body.append(e)}else setTimeout(vao,300)};vao()})();

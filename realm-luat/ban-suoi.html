@@ -3191,7 +3191,7 @@ const X2D=window.X2D=(()=>{const J={"paladin": {"truoc": [0, 0, 96, 126, 58.0, 1
  // cánh và ánh sáng vũ khí: mượn đúng hàm của game, chỉ đổi mốc lưng và mốc tay theo dáng 2D
  const VK={};function phu(g,img,now,q,truoc){const L=img.lay;if(!L)return;const u=upState(),nam=q.t=='nam'||q.t=='nga',lung=q.t=='sau'||q.t[0]=='l'&&q.t[1]=='n',canh=L.wr>=3&&L.back&&!nam&&!M31(K2);const W=img.width/2,o=heroPose0;
   if(!(canh||u.u>=5&&q.vk.length))return;
-  const ve2=x=>{if(canh&&truoc==lung){x.save();x.translate(W,q.by-q.up-.6*q.z*(J[K2]._h||130)-(BACKC[S.cls][1]+FPT));x.scale(1+Math.sin(now/420)*.07,1);wingDraw(x,L,now);x.restore()}
+  const ve2=x=>{if(canh&&truoc==lung){x.save();x.translate(W,q.by-q.up-.6*q.z*(J[K2]?._h||130)-(BACKC[S.cls][1]+FPT));x.scale(1+Math.sin(now/420)*.07,1);wingDraw(x,L,now);x.restore()}
    if(canh&&truoc&&!lung){x.save();x.translate(W-L.bx,q.by-q.up-L.gy);wingFx(x,L,now,S.cls,advRank(S.cls));x.restore()}
    if(u.u>=5&&q.vk.length&&!nam){const[ax,ay,bx,by]=q.vk,z=q.z,dx=(bx-ax)*z,dy=(by-ay)*z,X=W+(ax-q.ax)*z,Y=q.by-q.up+(ay-q.ay)*z,id=K2+q.t+(L.pc||'');let F=VK[id];if(!F){const c=document.createElement('canvas'),p=30,x0=Math.min(0,dx)-p,y0=Math.min(0,dy)-p;c.width=Math.abs(dx)+p*2;c.height=Math.abs(dy)+p*2;const y=c.getContext('2d');y.lineCap='round';y.lineWidth=9;y.strokeStyle='#fff';y.beginPath();y.moveTo(-x0+dx*.25,-y0+dy*.25);y.lineTo(-x0+dx,-y0+dy);y.stroke();F=VK[id]={k:S.cls,wp:c,hx:-x0,hy:-y0,pc:L.pc,wpts:[[dx,dy],[dx*.94,dy*.94],[dx*.7,dy*.7],[dx*.5,dy*.5]]}}
     x.save();x.translate(X,Y);if(truoc)wpFx(x,F,u.u,now);else wpHalo(x,F,u.u,now);x.restore()}};

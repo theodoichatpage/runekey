@@ -126,9 +126,11 @@ K("eraseSoft(g,dst,X,Y,ww,hh);","eraseSoft(g,dst,X,Y,ww,hh,o,dst===scratch95?0:s
 K("xoa(){cache.clear();","xoa(){cache.clear();MEM.clear();")
 open('che-khuat-suoi.js','w',encoding='utf-8',newline='\n').write(_c)
 U('<script src="che-khuat.js"></script>','<script src="che-khuat-suoi.js"></script>')
+# khung đầu sau khi đổi lớp chưa có tên bộ cũ
+U('(J[K2]._h||130)','(J[K2]?._h||130)')
 # nhân vật ghép từng món, 4 hướng: nhan-vat.js nạp ngay sau phần nhân vật cũ
 U("return{on,J,A,anh,hat,mat,nguoi,","return{on,J,A,anh,hat,mat,nguoi,phu,")
 MJ={os.path.basename(f)[2:-5]:json.load(open(f)) for f in glob.glob('xoay-mon/m_*.json')}
-open('nhan-vat.js','w',encoding='utf-8',newline='\n').write(open('xoay/mon2d.js',encoding='utf-8').read().replace('/*TOADO*/{}',json.dumps(MJ,separators=(',',':'))))
+open('nhan-vat.js','w',encoding='utf-8',newline='\n').write(open('xoay/ken-codex.js',encoding='utf-8').read()+open('xoay/mon2d.js',encoding='utf-8').read().replace('/*TOADO*/{}',json.dumps(MJ,separators=(',',':'))))
 U('<script src="do-khung.js"></script>','<script src="nhan-vat.js"></script><script src="do-khung.js"></script>')
 open('ban-suoi.html','w',encoding='utf-8',newline='\n').write(t);print('ban-suoi.html',len(t))
