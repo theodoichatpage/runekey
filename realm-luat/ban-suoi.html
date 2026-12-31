@@ -2346,7 +2346,7 @@ const FX={
 function camP(bt,W,H){const D0=bt?5.1:CAM.D0,f=bt?Math.min(.76*H,1.2*W):Math.min(.8*H,1.12*W),hor=(bt?.07:.17)*H,Hc=(bt?.53:.53)*H*D0/f;return[D0,f,hor,Hc]}
 CAM.HQ=[];CAM.MP={};CAM.loot=[];CAM.bm=0;
 /* ===== VÒNG 2: vật lý theo ô. Mỗi con giữ ô đang đứng và ô sắp bước tới; đi từng ô theo đường BFS ===== */
-const VISN=5;/* đàn hiện 6 con, chiêu lan trúng cả 6 */const TAMV=()=>S.cls=='archer'?8:isMage(S.cls)?4:3;
+const VISN=5;/* đàn hiện 6 con, chiêu lan trúng cả 6 */const TAMV=()=>S.cls=='archer'?10:isMage(S.cls)?7:5;
 const bigM=q=>!q.boss&&!MSM.has(q.t[0]);
 const memVis=(q,i)=>i==q.n-1||i<VISN;
 function visIdx(q){const L=[];for(let i=0;i<q.n;i++)if(memVis(q,i))L.push(i);return L}
@@ -2376,14 +2376,14 @@ function fanOut(M,q,dir){const o=slotOf(q,q.n-1),F=bigM(q)?FANB:FANS,used=[o],c=
  for(let i=0;i<Math.min(VISN,q.n-1);i++){let b=null,bs=99;F.forEach(([u,v],n)=>{const t=[o[0]+u*dir,o[1]+v],k=t+'';if(!Z.has(k)||O.has(k)||CHB(t[0],t[1],M.px,M.py)<2||used.some(w=>!gap(w,t))||itemAt(M,t[0],t[1]))return;const p=P[i]&&P[i].c,s=n*.6+(p?Math.abs(p[0]-t[0])+Math.abs(p[1]-t[1]):0);if(s<bs){bs=s;b=t}});if(b){c[i]=b;used.push(b)}}
  q.cell=c;q.ck=o+','+q.n+','+dir}
 const rngM=q=>{const K=MSK[q.t[0]];return!!(K&&MFAR[K[0]])};
-const fightD=q=>q.boss||bigM(q)?(S.cls=='archer'?7:isMage(S.cls)?3:2):S.cls=='archer'?7:isMage(S.cls)?(rngM(q)?4:3):S.cls=='berserk'?1:2;
+const fightD=q=>q.boss||bigM(q)?(S.cls=='archer'?7:isMage(S.cls)?4:2):S.cls=='archer'?7:isMage(S.cls)?(rngM(q)?5:4):S.cls=='berserk'?1:2;
 // chọn chỗ đánh: ưu tiên ngang hàng, đúng tầm, đường ngắn; false nếu không có chỗ hợp lệ
 function placeFight(M,q,kin){const l=q.n-1,c0=memCell(q,l),D0=fightD(q),D=Math.min(D0,Math.max(S.cls=='berserk'&&!q.boss&&!bigM(q)?1:2,CHB(c0[0],c0[1],M.px,M.py))),sd=c0[0]>=M.px?1:-1,ok=canStand(M,q,l,kin?occSet(M,q,l):occSet(M,q),heroSet(M)),Z=flood(M,c0[0],c0[1],14,ok),HZ=flood(M,M.px,M.py,7,(x,y)=>!terr(M,x,y)),mx=D0+1;let b=null,bs=1e9;
  for(let dy=-3;dy<=3;dy++)for(let dx=-mx;dx<=mx;dx++){const x=M.px+dx,y=M.py+dy,R=CHB(x,y,M.px,M.py);if(R<(q.boss?2:1)||R>mx||q.boss&&Math.abs(dx)<2)continue;const z=Z.get(x+','+y);if(z==null||HZ.get(x+','+y)==null)continue;let los=1;if(!dy)for(let v=Math.min(x,M.px)+1;v<Math.max(x,M.px);v++)if(terr(M,v,y))los=0;
   const s=Math.abs(dy)*2.4+(dx?0:4)+Math.abs(Math.abs(dx)-D)*1.6+z*(kin?1.2:.35)+(los?0:3)+(HZ.get(x+','+y)>R+3?4:0)+(terr(M,x,y+1)?1.2:0)+(Math.sign(dx)==sd?0:1.5);if(s<bs){bs=s;b=[x,y]}}
  if(!b)return false;if(!q.live){const P=q.pos||(q.pos={});visIdx(q).forEach(i=>{const c=memCell(q,i);if(!P[i]&&c)P[i]=mkP(c,performance.now())})}q.tx=b[0];q.ty=b[1];q.dir=b[0]>M.px?1:b[0]<M.px?-1:sd;q.live=1;fanOut(M,q,q.dir);return true}
 // quãng đường đi bộ thật từ người chơi tới sát từng con
-function foes(M){const O=occSet(M),Z=flood(M,M.px,M.py,9,(x,y)=>!terr(M,x,y)&&!O.has(x+','+y)),L=[];M.groups.forEach((q,i)=>{if(q.n<=0||q.boss&&!bossUp(M))return;for(const j of visIdx(q)){const c=memCell(q,j);if(!c)continue;const R=CHB(c[0],c[1],M.px,M.py);if(R>(q.boss?Math.max(3,TAMV()):TAMV()))continue;let d=99;for(const f of foot(q,c))for(const[a,b]of N4){const z=Z.get((f[0]+a)+','+(f[1]+b));if(z!=null)d=Math.min(d,z+1)}if(d<=(R>2?R+2:8))L.push({d,i,j,h:Math.hypot(c[0]-M.px,c[1]-M.py)})}});return L.sort((a,b)=>a.d-b.d||a.h-b.h)}
+function foes(M){const O=occSet(M),Z=flood(M,M.px,M.py,15,(x,y)=>!terr(M,x,y)&&!O.has(x+','+y)),L=[];M.groups.forEach((q,i)=>{if(q.n<=0||q.boss&&!bossUp(M))return;for(const j of visIdx(q)){const c=memCell(q,j);if(!c)continue;const R=CHB(c[0],c[1],M.px,M.py);if(R>(q.boss?Math.max(3,TAMV()):TAMV()))continue;let d=99;for(const f of foot(q,c))for(const[a,b]of N4){const z=Z.get((f[0]+a)+','+(f[1]+b));if(z!=null)d=Math.min(d,z+1)}if(d<=(R>2?R+4:8))L.push({d,i,j,h:Math.hypot(c[0]-M.px,c[1]-M.py)})}});return L.sort((a,b)=>a.d-b.d||a.h-b.h)}
 function findFoe(M){const f=foes(M)[0];return f?f.i:-1}
 // đổi con j thành mục tiêu chính, giữ nguyên chỗ đứng của cả hai
 function setMain(q,b){const l=q.n-1;if(b==l||b==null)return;const cb=memCell(q,b),cl=memCell(q,l),P=q.pos||(q.pos={});q.cell=q.cell||{};q.cell[b]=cl;[P[b],P[l]]=[P[l],P[b]];if(!P[b])delete P[b];if(!P[l])delete P[l];q.x=cb[0];q.y=cb[1];q.tx=cb[0];q.ty=cb[1];if(q.w)[q.w[b],q.w[l]]=[q.w[l],q.w[b]]}
@@ -2915,7 +2915,7 @@ function pkFrame(now){if(!PK||PK.st=='menu'||!$('#pkc')){PKR=0;return}requestAni
  Object.assign(CAM,o);P.fx=P.fx.filter(q=>now-q.t<650);P.fx.forEach(q=>{const i=im('fx_'+q.k+'.webp'),t=P[q.on],v=(now-q.t)/650;if(v<0||!okI(i))return;if(q.sky||q.gr){const a=q.sky?Math.min(1,v/.45):1,h=H*(q.sky?.2:.26),w=h*i.naturalWidth/i.naturalHeight,f=q.on=='a'?1:-1;g.save();g.globalAlpha=q.sky?(v<.45?1:Math.max(0,1-(v-.45)/.4)):1-v;g.translate(t.x+(q.sky?(q.j%3-1)*H*.05+f*(1-a)*H*.28:0),q.sky?t.y-H*.16-(1-a*a)*H*.62:t.y-h*.3);if(q.sky)g.rotate(-f*.35);g.drawImage(i,-w/2,-h/2,w,h);g.restore();return}const h=H*.34*(.7+.4*v),w=h*i.naturalWidth/i.naturalHeight;g.save();g.globalAlpha=v<.6?1:(1-v)/.4;g.translate(t.x,t.y-H*.15);if(q.on=='a')g.scale(-1,1);g.drawImage(i,-w/2,-h/2,w,h);g.restore()})}
 
 /* ===== quái chủ động: thấy nhân vật thì gầm lên, lao tới đánh trước; đi xa quá thì bỏ về chỗ cũ ===== */
-const AG={see:5,les:4,leash:7,wait:480,gap:450};
+const AG={see:7,les:5,leash:9,wait:480,gap:450};
 function agPath(M,q,tx,ty,R){const st=q.x+','+q.y,prev={[st]:null},Q=[[q.x,q.y]];const bad=(x,y)=>x<1||y<1||x>=M.W-1||y>=M.H-1||M.g[y][x]||Math.abs(x-q.hx)>R||Math.abs(y-q.hy)>R||(x==M.px&&y==M.py)||M.groups.some(o=>o!==q&&o.n>0&&Math.abs(o.x-x)<2&&Math.abs(o.y-y)<2)||M.items.some(o=>o.x==x&&o.y==y);
  let n=0;while(Q.length&&n++<260){const[x,y]=Q.shift();if(Math.max(Math.abs(x-tx),Math.abs(y-ty))<=(tx==M.px&&ty==M.py?1:0)){let c=x+','+y,p=c;while(prev[c]!=null&&prev[c]!=st){c=prev[c]}return c==st?null:c.split(',').map(Number)}
   for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=y+dy,k=a+','+b;if(k in prev||bad(a,b))continue;prev[k]=x+','+y;Q.push([a,b])}}return null}
@@ -2926,7 +2926,7 @@ setInterval(()=>{if(view!='battle'||!B||!B.map||!S.cls)return;const M=B.map,now=
  if(!ch&&now>M.calm){const c=M.groups.filter(q=>q.n>0&&!q.boss&&!q.cur&&now>(q.cd||0)&&D(q)<=cz).sort((a,b)=>D(a)-D(b));for(const q of c){if(q.hx==null){q.hx=q.x;q.hy=q.y}if(!adj(q)&&!agPath(M,q,M.px,M.py,AG.leash)){q.cd=now+1500;continue}q.al=now;ch=q;snd(150,.18,'sawtooth',.05);snd(110,.25,'sawtooth',.05);log(`❗ ${q.t[1]} ${q.t[0]} phát hiện ngươi!`);break}}
  M.groups.forEach(q=>{if(q.n<=0||q.hx==null||now-(q.m0||0)<AG.gap||!MRDY(q,q.n-1))return;
   if(q===ch){if(now-q.al<AG.wait)return;
-   if(adj(q,S.cls=='archer'?4:Math.max(2,TAMV()-1))){q.al=0;tryEngage();if(B.m){B.m.t0=now-B.m.iv*.8;camText('Quái đánh úp!','#ff8a5a','a',{big:1,d:1100})}renderBattle();return}
+   if(adj(q,S.cls=='archer'?6:isMage(S.cls)?5:3)){q.al=0;tryEngage();if(B.m){B.m.t0=now-B.m.iv*.8;camText('Quái đánh úp!','#ff8a5a','a',{big:1,d:1100})}renderBattle();return}
    const p=D(q)<=cz+3&&agPath(M,q,M.px,M.py,AG.leash);if(!p){q.al=0;q.cd=now+2500;return}[q.tx,q.ty]=p;q.m0=now}
   else if(!q.cur&&(q.x!=q.hx||q.y!=q.hy)&&D(q)>1){const p=agPath(M,q,q.hx,q.hy,AG.leash+2);if(p){[q.tx,q.ty]=p;q.m0=now}}})},60);
 Object.assign(EN,{'Quái đánh úp!':'Ambushed!',' phát hiện ngươi!':' spotted you!'});

@@ -203,9 +203,9 @@ U('<script src="che-khuat.js"></script>','<script src="che-khuat-suoi.js"></scri
 # khung đầu sau khi đổi lớp chưa có tên bộ cũ
 U('(J[K2]._h||130)','(J[K2]?._h||130)')
 # ---- chủ dự án: tầm đánh rộng hơn, quái dày hơn. Sát thương từng con và số con ra đòn mỗi lượt giữ nguyên (trần 2 con ở vùng tập, 3 con ở vùng sau)
-U("const VISN=3;","const VISN=5;/* đàn hiện 6 con, chiêu lan trúng cả 6 */const TAMV=()=>S.cls=='archer'?8:isMage(S.cls)?4:3;")
-U("isMage(S.cls)?(rngM(q)?3:2):S.cls=='berserk'?1:2;","S.cls=='archer'?7:isMage(S.cls)?(rngM(q)?4:3):S.cls=='berserk'?1:2;")
-U("const fightD=q=>q.boss||bigM(q)?2:","const fightD=q=>q.boss||bigM(q)?(S.cls=='archer'?7:isMage(S.cls)?3:2):")
+U("const VISN=3;","const VISN=5;/* đàn hiện 6 con, chiêu lan trúng cả 6 */const TAMV=()=>S.cls=='archer'?10:isMage(S.cls)?7:5;")
+U("isMage(S.cls)?(rngM(q)?3:2):S.cls=='berserk'?1:2;","S.cls=='archer'?7:isMage(S.cls)?(rngM(q)?5:4):S.cls=='berserk'?1:2;")
+U("const fightD=q=>q.boss||bigM(q)?2:","const fightD=q=>q.boss||bigM(q)?(S.cls=='archer'?7:isMage(S.cls)?4:2):")
 U("if(R>(q.boss?3:2))continue;let d=99;","if(R>(q.boss?Math.max(3,TAMV()):TAMV()))continue;let d=99;")
 if not CHINH:U("if(CHB(...c,4,4)>2)return;","if(CHB(...c,4,4)>TAMV())return;")
 # quái đã ở gần thì đứng đánh luôn, không lùi ra cho đủ tầm; quái lao tới vừa vào tầm là vào trận
@@ -221,7 +221,7 @@ U("if(now-p.w>800){p.w=0;","if(now-p.w>(l&&en?350:800)){p.w=0;")
 U("if(l){if(en){if(!placeFight(M,q)){","if(l){if(en){if(!placeFight(M,q,1)){")
 U("if(!t||t[0]==p.c[0]&&t[1]==p.c[1]){p.w=0;break}","if(!t||t[0]==p.c[0]&&t[1]==p.c[1]){p.w=0;if(t&&l&&en&&now>=(p.r||0)&&CHB(p.c[0],p.c[1],M.px,M.py)>fightD(q)+1){p.r=now+800;if(placeFight(M,q,1))continue}break}")
 # chỉ khai chiến từ xa khi đường tới con đó gần thẳng, tránh đánh vòng qua cây, đá
-U("if(d<=8)L.push({d,i,j,","if(d<=(R>2?R+2:8))L.push({d,i,j,")
+U("if(d<=8)L.push({d,i,j,","if(d<=(R>2?R+4:8))L.push({d,i,j,")
 U("gn=zz.per+(z<5?13:26);","gn=Math.round((zz.per+(z<5?13:26))*1.25);")
 U("Math.abs(q.x-free[j][0])<6&&Math.abs(q.y-free[j][1])<4","Math.abs(q.x-free[j][0])<5&&Math.abs(q.y-free[j][1])<4")
 # câu dài tự xuống dòng trong khung, cùng cỡ chữ; khung không chạm bàn phím gợi ý và ô chiêu
@@ -239,7 +239,12 @@ MJ={os.path.basename(f)[2:-5]:json.load(open(f)) for f in glob.glob('xoay-mon/m_
 open('nhan-vat.js','w',encoding='utf-8',newline='\n').write(open('xoay/ken-codex.js',encoding='utf-8').read()+open('xoay/mon2d.js',encoding='utf-8').read().replace('/*TOADO*/{}',json.dumps(MJ,separators=(',',':'))))
 U('<script src="do-khung.js"></script>','<script src="nhan-vat.js"></script><script src="do-khung.js"></script>')
 U("pixelField?1/Math.max(1,Math.round(innerHeight/360))","pixelField?(location.search.includes('net=1')?1:1/Math.max(1,Math.round(innerHeight/360)))")
-U("if(adj(q,Math.max(2,TAMV()-1)))","if(adj(q,S.cls=='archer'?4:Math.max(2,TAMV()-1)))")
+U("if(adj(q,Math.max(2,TAMV()-1)))","if(adj(q,S.cls=='archer'?6:isMage(S.cls)?5:3))")
+# tìm quái xa hơn: loang đường đi đủ dài cho tầm mới; quái cũng thấy người từ xa hơn
+U("Z=flood(M,M.px,M.py,9,(x,y)=>","Z=flood(M,M.px,M.py,15,(x,y)=>")
+U("const AG={see:5,les:4,leash:7,","const AG={see:7,les:5,leash:9,")
+# còn màn tải thì quái chưa được đánh úp
+U("if(DLG||MENU||B.dead||B.ko||B.m||B.ev||document.hidden){M.calm=","if(DLG||MENU||B.dead||B.ko||B.m||B.ev||document.hidden||CAM.ld!=null||CAM.op){M.calm=")
 if CHINH:
     U('<script src="nhan-vat.js"></script><script src="do-khung.js"></script>','<script src="nhan-vat.js"></script>')
     # nhân vật lưu từ trước khi có Cung thủ: thêm chỗ cho lớp mới, giữ nguyên mọi thứ đang có
