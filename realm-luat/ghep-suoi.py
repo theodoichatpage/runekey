@@ -103,6 +103,7 @@ R("nursery[i%3===2&&i!==14?'oak':'tree_maple_2'].clone()","nursery.tree_maple_2.
 MOI('3','(x,z)=>z>17.5&&z<44.5?Math.abs(x-creek(z))-1.1:9','mix(${MT.CA},')
 dau=c[:K];i=dau.index('\n')+1;dau=dau[:i]+'window.RKRelics?.paths(DayAtlas[11]);\n'+dau[i:] # nhánh đường của phe-tich.js, chỉ Núi Tuyết
 dau=dau.replace("window.RKRelics?.paths(DayAtlas[11]);","window.RKRelics?.paths(DayAtlas[11]);\nRKForest.build(DayAtlas[7]);\nRKExpedition.build(DayAtlas);",1)
+import runpy
 s0=s0.replace("return a*(sin(x*.34","return (Z===7?RKForest.rise(x,z):D.hills?RKExpedition.rise(D,x,z):0)+a*(sin(x*.34",1)
 s0=s0.replace("if(t==='tree'||Z2","if(Z===7)RKForest.draw(t,{B,C,O,K,fire,scene,T,motions,x,y,z,height});\n  if(t==='tree'||Z2",1)
 s0=s0.replace('if(!M.g[z][x])return false;', 'if(Z===7||D.expanded)return !!M.g[z][x];\n if(!M.g[z][x])return false;',1)
@@ -146,6 +147,7 @@ exec(open("vung-ve/ghep.py",encoding="utf-8").read())
 dau,s0=ghep(dau,s0)
 exec(open('vung-ve/nhom-d.py',encoding='utf-8').read())
 dau=ghep_nhom_d(dau)
+dau,s0,s=runpy.run_path("vung-ve/ghep_b.py")["noi"](dau,s0,s)
 # Thánh kỵ sĩ mặc đồ thường cũng dùng bộ hình 2D mới; hiệp sĩ 3D cũ chỉ hiện khi trang không có bộ 2D
 _k="const showKnight=S.cls==='paladin'&&";_t=dau+s0+s;assert _t.count(_k)==2;_t=_t.replace(_k,_k+'!(window.MON&&MON.J.paladin)&&')
 open('canh-suoi.js','w',encoding='utf-8',newline='\n').write(_t);s=s0
