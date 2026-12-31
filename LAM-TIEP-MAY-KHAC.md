@@ -90,6 +90,51 @@ Sửa trong `realm-luat/ghep-suoi.py`, tìm "tầm đánh rộng hơn".
 - Ảnh NPC và vật phẩm mới luôn lấy từ `choi/kiem-phim-assets/`, kể cả khi máy chủ chạy với thư mục Realm.
 - FPS sau khi đổi cỡ quái, đang gõ đánh, 1280x720, Vega 8, máy còn chạy chương trình khác: Rừng 56 quái 53,2 (p95 20,7 ms); Núi Tuyết 41 quái 52,8 (p95 19,3 ms). Lượt đo trước lúc máy bận hơn: 52,3 và 48,1.
 
+## Sửa lỗi gõ mà không ra đòn (31/12, Claude máy hai)
+- Lỗi: con đầu đàn bị đồng đội chiếm chỗ, `placeFight` chọn lại đúng ô đó mãi, `RDY()` không bao giờ đúng nên đòn không tung ra (đo được 24 và 29 giây ở vùng 16 và 5). Đàn 6 con nên dễ gặp hơn.
+- Sửa trong `ghep-suoi.py`, tìm "sửa kẹt đòn": khi bị chặn 0,35 giây thì chọn ô trống gần nhất tới được, có tính đồng đội. Sát thương, tầm đánh, luật gõ giữ nguyên.
+- Thử: 18 vùng, 5 lớp, 2 boss, không còn kẹt; các lần chờ trên 1,5 giây còn lại trùng lúc máy đứng hình do chạy nhiều trình duyệt. Hàm thử cũ `LOGIC()` không chạy được trong `ban-suoi.html` (thiếu `ISO_S`), chưa sửa.
+
+## Dựng map giống hình vẽ 100% (31/12, việc đang làm)
+- Chủ dự án yêu cầu: lối đi và công trình nổi bật trong game phải giống hình vẽ. Hình vẽ: `choi/atlas-dawn/00.jpg` đến `17.jpg`, `18.jpg` là Thành Bình Minh.
+- Khuôn đo: `realm-luat/khuon-ve/khuon.json`, có vùng 06, 07 và 18. Tọa độ tính theo % của hình; `duong` là lối đi, `cau` là cầu và bậc thang, `nuoc` là dòng nước, `moc` là [tên, x, y, rộng, cao]. Đổi sang lưới: x*90/100, y*50/100. Các vùng khác phải đo như vậy trước khi dựng.
+- Tình trạng ở bản này: **Bãi San Hô (06) và Thành Bình Minh (18) đã theo hình vẽ**, kiểm bằng cách vẽ lưới đi được đè lên hình. Bãi San Hô còn khối núi tiền cảnh che gần nửa màn hình ở ô 8,15. Các vùng còn lại chưa khớp, tuyến đường vẫn là gõ tay.
+- Thành: khuôn và cảnh ở `DawnQuay` trong `vung-xa.js`; NPC, lối ra ở `THANH` trong `noi-canh.js`. Phần cắt hình bóng (`che-khuat-suoi.js`) tô từng nhóm 256 tam giác, nên công trình nhiều chi tiết không còn làm giật khi đi.
+
+### Phân công 01/01/2027 (mỗi vùng một bên làm, Claude nghiệm thu và ghép)
+| Bên làm | Vùng | Nhánh |
+|---|---|---|
+| Codex Chrome, nhóm A | 07 (xong, chờ đẩy), rồi ghép cầu và nhà phố ở 18 | `art/web-rung-theo-hinh`, `art/web-thanh` |
+| Codex Chrome, nhóm B | 00, 01, 02, 03, 04, 05 | `art/web-nhom-b` |
+| Codex Chrome, nhóm C | 13, 14, 15, 16, 17 | `art/web-nhom-c` |
+| Codex trên máy hai | 08, 09, 10, 11, 12, rồi sửa núi che ở 06 | `art/pc2-nhom-d` |
+| Claude | 18, nghiệm thu, ghép | nhánh chung |
+
+Quy tắc cho mọi bên:
+1. `git fetch`, tách nhánh từ `origin/handoff/bo-suoi-4huong-3112`. Không đẩy vào `main`, không ép đẩy, không sửa vùng của bên khác.
+2. Từng vùng một: đo hình `choi/atlas-dawn/NN.jpg` thành khuôn (đường, cầu, nước, công trình), lưu `realm-luat/khuon-ve/NN.json`, rồi dựng theo cách của vùng 06. Lối đi bám đúng hình, công trình nổi bật đủ, đúng chỗ, đúng cỡ, không bị cây che.
+   **Bắt buộc vẽ ảnh trước, dựng sau.** Không tự nghĩ cảnh trực tiếp trong mã. Hình `NN.jpg` là chuẩn bố cục. Với mỗi công trình nổi bật, vẽ thêm một ảnh pixel ở đúng góc máy quay của game (sau lưng nhân vật), lấy hình dáng và màu từ `NN.jpg`; lưu `realm-luat/khuon-ve/NN-<ten>.png`. Dựng theo ảnh đó, chụp trong game cùng góc, đặt cạnh ảnh vẽ, còn lệch thì sửa tiếp. Nếu công cụ không vẽ được ảnh thì cắt phóng to phần công trình trong `NN.jpg` làm chuẩn và ghi rõ.
+3. Để tránh xung đột: mã mới của vùng đặt trong tệp riêng `realm-luat/vung-ve/NN.js`; ở tệp chung chỉ thêm dòng gọi. Không commit tệp dựng ra (`canh-suoi.js`, `ban-suoi.html`, `nhan-vat.js`, `che-khuat-suoi.js`, `choi/`), Claude dựng lại khi ghép.
+4. Đạt khi: `node check-expedition.cjs` qua, mở vùng không lỗi, từ điểm vào đi được tới boss, không vật nào che nhân vật.
+5. Mỗi vùng xong thì commit và đẩy ngay, kèm `realm-luat/nghiem-thu/NN-loi-di.jpg` (ô đi được thật đè lên hình) và `NN-so-sanh.jpg` (ảnh vẽ bên trái, chụp trong game bên phải, cho từng công trình).
+6. Giữ luật chơi, sát thương, bản lưu, góc máy quay; chỉ pixel art; font XFVN Bynex.
+7. Lối đi đúng hình nhưng phải đủ rộng để di chuyển thoải mái (chủ dự án chê bản đầu của Bãi San Hô quá hẹp). Mẫu: `art/pc2-rung-3112` commit `07198ab` nới đường cát, cầu và đoạn cua từ 713 lên 1.215 ô, bài kiểm `verify-chart.cjs`.
+8. Thành Bình Minh: chủ dự án chọn bản Codex máy hai (`c02e39f`) làm nền, đã ghép vào nhánh chung. Cầu đỏ cong, cầu đá, nhà và phố chợ rõ hơn lấy từ bản Claude ở commit `f853d85` (`vung-xa.js`, `DawnQuay`), Codex Chrome nhóm A đưa sang, giữ nguyên lối đi rộng.
+9. Máy Cloud không có GPU nên không chấm FPS ở đó, đừng cắt chi tiết vì FPS Cloud; Claude đo trên máy thật, cần ít nhất 30.
+10. Công trình nên dựng theo cách của nhóm C: `realm-luat/vung-ve/ve.js` (`khoiVe`) lấy màu và dáng thẳng từ ảnh vẽ nền trong suốt `khuon-ve/NN-<ten>.png` rồi dựng thành khối 3D. Mẫu đạt: 14, 16. Không dùng đá đa giác trơn, thác phẳng. Đã ghép: 13-16 (57-59 FPS khi đi), 08 (59 FPS, còn thô, nhóm D sửa).
+
+- Nút "Bản đồ" trong `thu-vung.html` chỉ hiện hình vẽ, không chứng minh địa hình đã đúng. Muốn nghiệm thu thì vẽ lối đi thật đè lên hình.
+- Người làm tiếp ở máy hoặc tài khoản khác: bắt đầu từ nhánh `handoff/bo-suoi-4huong-3112`, là bản mới nhất. Codex trên máy hai dựng ở nhánh `art/pc2-rung-3112`, xong từng vùng thì đẩy; Claude thử rồi ghép vào nhánh này. Không để hai bên cùng sửa một vùng.
+- Bản này đã ghép Codex đến ca9e511 (18 vùng đường mới, tầm Cung thủ 8 ô). Chỉ giữ một bản sửa kẹt đòn (`placeFight(M,q,kin)`). Trang chọn vùng: `thu-vung.html`.
+- Thử: máy tự đánh ở 18 vùng, 5 lớp xen kẽ, không lỗi, chờ lâu nhất dưới 1 giây. Bãi San Hô bản mới: 28,4 FPS khi đang đánh, p95 81 ms (GT 730, 1280x720), trước đó Codex đo 5,1.
+
+## Game chính (choi/) đã có các thay đổi của bản thử (31/12)
+- Dựng game chính: trong `realm-luat/` chạy `python -X utf8 dong-goi-chinh.py`. Lệnh này lấy đúng mã của bản thử, bỏ công cụ thử, ghi ra `choi/`. Không cần thư mục Realm. Không sửa tay `choi/`.
+- Chơi: trong `choi/` chạy `python -m http.server 8746`, mở `http://127.0.0.1:8746/`. Nhân vật lưu trong trình duyệt của từng máy, không theo Git; muốn mang sang máy khác thì lưu ra file rồi nạp lại.
+- Khác bản thử: đồ thường và ô trống mang dáng theo cấp nhân vật (mốc 6, 16, 28, 45, 60); đồ bộ và huyền thoại giữ dáng riêng. Nhân vật lưu từ trước khi có Cung thủ mở được bình thường.
+- Quy trình: sửa bản thử, chạy thử, dựng `choi/`, đẩy cả hai lên nhánh này. Xong phần nào đẩy phần đó. Luôn `git fetch` và gộp trước khi đẩy.
+- Chưa đẩy vào `main`, nên link chơi công khai vẫn là bản cũ.
+
 ## Câu mở đầu cho Claude ở máy khác
 > Tải https://github.com/theodoichatpage/runekey, chuyển sang nhánh handoff/bo-suoi-4huong-3112, đọc LAM-TIEP-MAY-KHAC.md và MAY-THU-HAI.md rồi làm tiếp. Không đẩy vào main, không ép đẩy.
 

@@ -1,5 +1,5 @@
 """Bản thử Bờ Suối 12 bước: python ghep-suoi.py  (sau ghep-xoay.py) → canh-suoi.js, ban-suoi.html. Không đổi main92/canh.js."""
-import re
+import re,sys
 c=open('main92/canh.js',encoding='utf-8').read();K=c.index('function CANH_F(');L=c.index('function CANH_T(');s=c[K:L]
 def R(a,b):
     global s
@@ -138,9 +138,15 @@ s0=s0.replace("Z===-1&&pos[i+2]>10?DawnQuay.rise(pos[i],pos[i+2]):0","0",1)
 s0=s0.replace("   if(mesh.userData.foreground93.type==='span')continue;","   if(['canyon','crystal','marsh'].includes(mesh.userData.foreground93.type)){mesh.visible=mesh.geometry.boundingBox.min.z<hz+1;if(!mesh.visible)continue}\n   if(mesh.userData.foreground93.type==='span')continue;",1)
 s0=s0.replace("RKExpedition.skyline(Z,{put,slab,log,stone,loop,T})","RKExpedition.skyline(Z,{put,slab,log,stone,loop,T,merge})",1)
 s0=s0.replace("const plaza=(x>4&&x<33&&z>10&&z<21.85+.29*sin(x*2.7))||Math.abs(x-18)<1.86&&z<14||Math.abs(x-10)<1.33&&z<29;","const plaza=dist(x,z)<1.95||Math.hypot(x-52.5,z-19.5)<7;",1)
+assert s0.count('Z2?.015:.019')==1;s0=s0.replace('Z2?.015:.019','Z2?.015:Z===-1?.0105:.019') # Thành: sương mỏng để thấy rõ cung điện
+# Thành: vật sát ngay trước máy quay cũng mờ đi, kể cả khi tia nhìn đi trên nóc
+_a="   const target=.018+.982*T.MathUtils.smoothstep(margin,1.02,2.1);";assert s0.count(_a)==1
+s0=s0.replace(_a,_a.replace('const target','const c4=camera.position,gan=Z===-1&&b.z>hz+1?Math.max(a.x-1-c4.x,c4.x-b.x-1,c4.z-b.z-4.5,c4.y-b.y-2.2):9;\n   const target').replace('(margin,','(Math.min(margin,gan+1.02),'))
+exec(open("vung-ve/ghep.py",encoding="utf-8").read())
+dau,s0=ghep(dau,s0)
 open('canh-suoi.js','w',encoding='utf-8',newline='\n').write(dau+s0+s);s=s0
 # trang chơi thử: vào thẳng Bờ Suối bằng nhân vật giả, không ghi bản lưu nào
-t=open('_xoay.html',encoding='utf-8').read()
+t=open('ban-xoay.html' if '--chinh' in sys.argv else '_xoay.html',encoding='utf-8').read()
 import json,glob,os
 GJ={os.path.basename(f)[:-7]:json.load(open(f)) for f in glob.glob('xoay/*_g[0-9][0-9]2d.json')};assert len(GJ)==30
 # tà áo bay cùng chiều gió của cảnh: chỉ khi đứng hoặc thủ thế, đang ở Bờ Suối, từ bước 8
@@ -155,8 +161,10 @@ Q("h:(MSM.has(tt(c)[0])?.7:1.12)+(c%4)*.03,","h:COQ(tt(c)[0])*(.95+(c%4)*.03),")
 Q("h:q.boss?2.9:(MSM.has(q.t[0])?.8:1.3)*(en&&B.m.el?1.25:1),","h:q.boss?3.6:COQ(q.t[0])*(en&&B.m.el?1.15:1),")
 Q("(wide&&e.t=='mon'&&!e.en?(e.q.boss?.8:.79):1)","1")
 a='<script src="canh.js"></script>';assert t.count(a)==1;t=t.replace(a,'<script src="suoi.js"></script><script src="nui-suoi.js"></script><script src="suoi-12.js"></script><script src="vung-ve/08.js"></script><script src="vung-ve/09.js"></script><script src="vung-ve/10.js"></script><script src="vung-xa.js"></script><script src="moi-truong.js"></script><script src="phe-tich.js"></script><script src="vat-v4.js"></script><script src="vat-moi.js"></script><script src="canh-suoi.js"></script>'+GIO)
+CHINH="--chinh" in sys.argv # --chinh: bản game chính, không có công cụ thử, dùng bản lưu thật
 V="""<script>(async()=>{const q=new URLSearchParams(location.search);if(q.get('tay')==='1')return;for(let i=0;i<150&&!(window.DICHVU&&window.T0);i++)await new Promise(r=>setTimeout(r,100));
 const c=ALLC.includes(q.get('lop'))?q.get('lop'):'paladin',l=Math.max(1,Math.min(60,+q.get('cap')||60));const nr=Math.random;let sd=+q.get('seed')||673;Math.random=()=>{sd=(Math.imul(sd,1664525)+1013904223)>>>0;return sd/4294967296};{const im=RK.image;RK.image=function(){const a=im.apply(this,arguments);if(CANH.key===11&&TUYET.on&&window.RKRelics)a.addEventListener('load',()=>{const c=document.createElement('canvas'),W=c.width=a.naturalWidth,H=c.height=a.naturalHeight,b=c.getContext('2d');b.drawImage(a,0,0);b.scale(W/90,H/50);b.lineCap=b.lineJoin='round';b.strokeStyle='#dfe9f6a0';b.lineWidth=.9;for(const[r,...p]of CANH.D.paths.slice(8)){b.beginPath();for(let i=0;i<p.length;i+=2)b.lineTo(p[i]+.5,p[i+1]+.5);b.stroke()}a.src=c.toDataURL()},{once:true});return a}}const vg=+(q.get('vung')??2);await T0(c,l,vg===18?0:vg>=0&&vg<=17?vg:2,vg===18);Math.random=nr;if(q.get('en')==='1')setUI('en');window.VAOXONG=true})()</script><script src="do-khung.js"></script><script src="hud-moi.js"></script><script src="font-game.js"></script><script src="qa.js"></script>"""
+if CHINH:V='<script>window.CHINH=1</script><script src="do-khung.js"></script><script src="hud-moi.js"></script><script src="font-game.js"></script>'
 i=t.rindex('</body>') if '</body>' in t else len(t);t=t[:i]+V+t[i:]
 # số sát thương gọn: cộng dồn theo từng con, đứng lệch bên, chớp nhẹ hơn. Chỉ hiển thị, chỉ ở Bờ Suối
 def U(a,b):
@@ -171,7 +179,7 @@ U("const k=t<.15?1.5-t*3.3:1,fs=(q.sm?15:q.big?26:20)*rt*(q.crit?1.35:1)*k;","co
 U("g.lineWidth=9*rt;g.strokeStyle='rgba(16,6,4,.62)';g.strokeText(q.s,q.x,q.y-t*(q.r||50)*rt+2*rt);g.lineWidth=5*rt;","g.lineWidth=9*rt*vn;g.strokeStyle='rgba(16,6,4,.62)';g.strokeText(q.s,q.x,q.y-t*(q.r||50)*rt+2*rt);g.lineWidth=5*rt*vn;")
 U("if(CAM.fx.length){g.save();g.globalAlpha=1;g.globalCompositeOperation='source-over';g.imageSmoothing","if(CAM.fx.length){g.save();g.globalAlpha=SV()?.74:1;g.globalCompositeOperation='source-over';g.imageSmoothing")
 U("g.globalAlpha=.85*(1-t)*(1-t);g.fillStyle=q.c||'#fff';","g.globalAlpha=(typeof SV=='function'&&SV()?.34:.85)*(1-t)*(1-t);g.fillStyle=q.c||'#fff';")
-t=t.replace('<head>',"<head><script>/* bản thử: bộ nhớ riêng trong trang, không đụng bản lưu nào */{const m={};const st=new Proxy({},{get:(_,k)=>k==='getItem'?a=>m[a]??null:k==='setItem'?(a,b)=>{m[a]=''+b}:k==='removeItem'?a=>{delete m[a]}:k==='clear'?()=>{for(const a in m)delete m[a]}:m[k],set:(_,k,v)=>(m[k]=''+v,true),deleteProperty:(_,k)=>delete m[k],has:(_,k)=>k in m,ownKeys:()=>Object.keys(m),getOwnPropertyDescriptor:(_,k)=>k in m?{value:m[k],enumerable:true,configurable:true}:undefined});Object.defineProperty(window,'localStorage',{value:st})}</script>",1)
+if not CHINH:t=t.replace('<head>',"<head><script>/* bản thử: bộ nhớ riêng trong trang, không đụng bản lưu nào */{const m={};const st=new Proxy({},{get:(_,k)=>k==='getItem'?a=>m[a]??null:k==='setItem'?(a,b)=>{m[a]=''+b}:k==='removeItem'?a=>{delete m[a]}:k==='clear'?()=>{for(const a in m)delete m[a]}:m[k],set:(_,k,v)=>(m[k]=''+v,true),deleteProperty:(_,k)=>delete m[k],has:(_,k)=>k in m,ownKeys:()=>Object.keys(m),getOwnPropertyDescriptor:(_,k)=>k in m?{value:m[k],enumerable:true,configurable:true}:undefined});Object.defineProperty(window,'localStorage',{value:st})}</script>",1)
 # vật che: mỗi vật giữ một tấm mép mềm riêng, vẽ lại khi góc nhìn đổi. Trước đây 14 vật dùng chung một tấm nên trình duyệt sao chép 14 lần mỗi khung
 _c=open('main92/che-khuat.js',encoding='utf-8').read()
 def K(a,b):
@@ -195,22 +203,33 @@ K(" function eraseSoft(g,src"," const khoa=(x,y,w,h)=>[serial93,x,y,w,h,...gap93
 K("  let dst,X,Y,ww,hh,hit,stamp;","  let dst,X,Y,ww,hh,hit,stamp;if(W!==width93||H!==height93||cam93.elements.some((a,i)=>Math.abs(a-m.elements[i])>1e-7)){width93=W;height93=H;cam93.copy(m);serial93++}")
 K("   if(!(ww>0&&hh>0)){X=Y=0;ww=W;hh=H}\n","   if(!(ww>0&&hh>0)){X=Y=0;ww=W;hh=H}\n   {const e=MEM.get(o);if(e&&e.key===khoa(X,Y,ww,hh)){g.globalAlpha=o.mesh?o.mesh.material.opacity:1;g.filter='none';g.shadowColor='transparent';g.globalCompositeOperation='destination-out';g.drawImage(e.c,0,0,ww,hh,X,Y,ww,hh);g.restore();return}}\n")
 K("xoa(){cache.clear();","xoa(){cache.clear();MEM.clear();")
+# một nét gom hàng nghìn tam giác làm trình duyệt chậm theo bình phương: tô từng nhóm 256
+K("const coords=new Float64Array(6);function ve(g,P,M,W,H){const e=M.elements;","const coords=new Float64Array(6);function ve(g,P,M,W,H){const e=M.elements;let nhom=0;")
+K("g.lineTo(q[4],q[5])}g.closePath()}}","g.lineTo(q[4],q[5])}g.closePath();if(++nhom===256){g.fill();g.beginPath();nhom=0}}}")
 open('che-khuat-suoi.js','w',encoding='utf-8',newline='\n').write(_c)
 U('<script src="che-khuat.js"></script>','<script src="che-khuat-suoi.js"></script>')
 # khung đầu sau khi đổi lớp chưa có tên bộ cũ
 U('(J[K2]._h||130)','(J[K2]?._h||130)')
 # ---- chủ dự án: tầm đánh rộng hơn, quái dày hơn. Sát thương từng con và số con ra đòn mỗi lượt giữ nguyên (trần 2 con ở vùng tập, 3 con ở vùng sau)
-U("const VISN=3;","const VISN=5;/* đàn hiện 6 con, chiêu lan trúng cả 6 */const TAMV=()=>S.cls=='archer'?8:isMage(S.cls)?4:3;")
-U("isMage(S.cls)?(rngM(q)?3:2):S.cls=='berserk'?1:2;","S.cls=='archer'?7:isMage(S.cls)?(rngM(q)?4:3):S.cls=='berserk'?1:2;")
-U("const fightD=q=>q.boss||bigM(q)?2:","const fightD=q=>q.boss||bigM(q)?(S.cls=='archer'?7:isMage(S.cls)?3:2):")
+U("const VISN=3;","const VISN=5;/* đàn hiện 6 con, chiêu lan trúng cả 6 */const TAMV=()=>S.cls=='archer'?10:isMage(S.cls)?7:5;")
+U("isMage(S.cls)?(rngM(q)?3:2):S.cls=='berserk'?1:2;","S.cls=='archer'?7:isMage(S.cls)?(rngM(q)?5:4):S.cls=='berserk'?1:2;")
+U("const fightD=q=>q.boss||bigM(q)?2:","const fightD=q=>q.boss||bigM(q)?(S.cls=='archer'?7:isMage(S.cls)?4:2):")
 U("if(R>(q.boss?3:2))continue;let d=99;","if(R>(q.boss?Math.max(3,TAMV()):TAMV()))continue;let d=99;")
-U("if(CHB(...c,4,4)>2)return;","if(CHB(...c,4,4)>TAMV())return;")
+if not CHINH:U("if(CHB(...c,4,4)>2)return;","if(CHB(...c,4,4)>TAMV())return;")
 # quái đã ở gần thì đứng đánh luôn, không lùi ra cho đủ tầm; quái lao tới vừa vào tầm là vào trận
 U("function placeFight(M,q){const D=fightD(q),l=q.n-1,c0=memCell(q,l),","function placeFight(M,q){const l=q.n-1,c0=memCell(q,l),D0=fightD(q),D=Math.min(D0,Math.max(S.cls=='berserk'&&!q.boss&&!bigM(q)?1:2,CHB(c0[0],c0[1],M.px,M.py))),")
 U("(x,y)=>!terr(M,x,y)),mx=D+1;let b=null","(x,y)=>!terr(M,x,y)),mx=D0+1;let b=null")
 U("if(adj(q)){q.al=0;tryEngage();","if(adj(q,Math.max(2,TAMV()-1))){q.al=0;tryEngage();")
+# sửa kẹt đòn: con đầu đàn bị đồng đội chiếm chỗ thì chọn ô thật sự trống và tới được (kin), không chọn lại đúng ô bị chiếm.
+# đứng yên mà ngoài tầm thì thử tìm chỗ lại mỗi 0,8 giây. Sát thương, tầm đánh, nhịp giữ nguyên
+U("function placeFight(M,q){","function placeFight(M,q,kin){")
+U("ok=canStand(M,q,l,occSet(M,q),heroSet(M)),Z=flood(M,c0[0],c0[1],14,ok)","ok=canStand(M,q,l,kin?occSet(M,q,l):occSet(M,q),heroSet(M)),Z=flood(M,c0[0],c0[1],14,ok)")
+U("+z*.35+(los?0:3)","+z*(kin?1.2:.35)+(los?0:3)")
+U("if(now-p.w>800){p.w=0;","if(now-p.w>(l&&en?350:800)){p.w=0;")
+U("if(l){if(en){if(!placeFight(M,q)){","if(l){if(en){if(!placeFight(M,q,1)){")
+U("if(!t||t[0]==p.c[0]&&t[1]==p.c[1]){p.w=0;break}","if(!t||t[0]==p.c[0]&&t[1]==p.c[1]){p.w=0;if(t&&l&&en&&now>=(p.r||0)&&CHB(p.c[0],p.c[1],M.px,M.py)>fightD(q)+1){p.r=now+800;if(placeFight(M,q,1))continue}break}")
 # chỉ khai chiến từ xa khi đường tới con đó gần thẳng, tránh đánh vòng qua cây, đá
-U("if(d<=8)L.push({d,i,j,","if(d<=(R>2?R+2:8))L.push({d,i,j,")
+U("if(d<=8)L.push({d,i,j,","if(d<=(R>2?R+4:8))L.push({d,i,j,")
 U("gn=zz.per+(z<5?13:26);","gn=Math.round((zz.per+(z<5?13:26))*1.25);")
 U("Math.abs(q.x-free[j][0])<6&&Math.abs(q.y-free[j][1])<4","Math.abs(q.x-free[j][0])<5&&Math.abs(q.y-free[j][1])<4")
 # câu dài tự xuống dòng trong khung, cùng cỡ chữ; khung không chạm bàn phím gợi ý và ô chiêu
@@ -228,8 +247,27 @@ MJ={os.path.basename(f)[2:-5]:json.load(open(f)) for f in glob.glob('xoay-mon/m_
 open('nhan-vat.js','w',encoding='utf-8',newline='\n').write(open('xoay/ken-codex.js',encoding='utf-8').read()+open('xoay/mon2d.js',encoding='utf-8').read().replace('/*TOADO*/{}',json.dumps(MJ,separators=(',',':'))))
 U('<script src="do-khung.js"></script>','<script src="nhan-vat.js"></script><script src="do-khung.js"></script>')
 U("pixelField?1/Math.max(1,Math.round(innerHeight/360))","pixelField?(location.search.includes('net=1')?1:1/Math.max(1,Math.round(innerHeight/360)))")
-U("function placeFight(M,q){const l=","function placeFight(M,q,retry=false){const l=")
-U("ok=canStand(M,q,l,occSet(M,q),heroSet(M)),Z=flood(M,c0","ok=canStand(M,q,l,occSet(M,q,retry?l:null),heroSet(M)),Z=flood(M,c0")
-U("if(en){if(!placeFight(M,q)){q.tx=p.c[0]","if(en){if(!placeFight(M,q,true)){q.tx=p.c[0]")
-U("if(adj(q,Math.max(2,TAMV()-1)))","if(adj(q,S.cls=='archer'?4:Math.max(2,TAMV()-1)))")
-open('ban-suoi.html','w',encoding='utf-8',newline='\n').write(t);print('ban-suoi.html',len(t))
+U("if(adj(q,Math.max(2,TAMV()-1)))","if(adj(q,S.cls=='archer'?6:isMage(S.cls)?5:3))")
+# tìm quái xa hơn: loang đường đi đủ dài cho tầm mới; quái cũng thấy người từ xa hơn
+U("Z=flood(M,M.px,M.py,9,(x,y)=>","Z=flood(M,M.px,M.py,15,(x,y)=>")
+U("const AG={see:5,les:4,leash:7,","const AG={see:7,les:5,leash:9,")
+# không ngắt dòng giữa một từ: gom chữ cái của từng từ vào một khối, từ quá dài vẫn được phép xuống dòng
+U("${dark&&c!=' '?'•':sh(c)}</span>`}).join('')}","${dark&&c!=' '?'•':sh(c)}</span>`}).reduce((o,h,i,a)=>{const w=T.w,c=[...w];if(c.length<2||!w.includes(' '))return o+h;const cach=c[i]==' ',dau=!cach&&(i==0||c[i-1]==' '),het=!cach&&(i==c.length-1||c[i+1]==' ');return o+(dau?'<span class=tu>':'')+h+(het?'</span>':'')},'')}")
+U("#app.vbat2 .bfight #word .cur{background:#ffdb86","#app.vbat2 .bfight #word .tu{display:inline-block;max-width:100%}#app.vbat2 .bfight #word .cur{background:#ffdb86")
+# còn màn tải thì quái chưa được đánh úp
+U("if(DLG||MENU||B.dead||B.ko||B.m||B.ev||document.hidden){M.calm=","if(DLG||MENU||B.dead||B.ko||B.m||B.ev||document.hidden||CAM.ld!=null||CAM.op){M.calm=")
+if CHINH:
+    U('<script src="nhan-vat.js"></script><script src="do-khung.js"></script>','<script src="nhan-vat.js"></script>')
+    # nhân vật lưu từ trước khi có Cung thủ: thêm chỗ cho lớp mới, giữ nguyên mọi thứ đang có
+    U("function fixS(s){","function fixS(s){{const f=fresh().heroes;s.heroes=s.heroes||{};for(const k in f)if(!s.heroes[k])s.heroes[k]=f[k]}")
+    # tấm hình nhân vật đời trước không đóng kèm
+    U("const anh=k=>{if(!J[k])return null;","const anh=k=>{return null;")
+U("Lv.${ADVLV[r]} lên ${rankN","Lv.${ADVLV[r]} ${UI=='en'?'to':'lên'} ${rankN")
+U("CAM.fx.forEach(q=>{const t=(now-q.t)/q.d;","CAM.fx.forEach(q=>{if(q.runeHD)return;const t=(now-q.t)/q.d;")
+U("if(E)CAM.lastE=E;","if(E)CAM.lastE=E;\n if(A)for(const q of CAM.fx){if(!q.runeHD||now<q.t)continue;g.save();try{g.globalAlpha=1;g.globalCompositeOperation='source-over';q.f(g,(now-q.t)/q.d,A,q.fix||E||CAM.lastE||A,q)}finally{g.restore()}}")
+# Thành: vào và hồi sinh ở quảng trường (THANH.VAO); cổng ra lùi về đúng ô vừa đứng dù đi từ hướng nào
+for a,b in((r"V\.px=18;V\.py=20","V.px=52;V.py=25"),(r"let V=\{px:18,py:20","let V={px:52,py:25")):
+    t,n=re.subn(a,b,t);assert n,a
+U("if(c=='G'){vStop();V.py=ny+1;","if(c=='G'){vStop();V.px=nx-dx;V.py=ny-dy;")
+TEN='ban-chinh.html' if CHINH else 'ban-suoi.html'
+open(TEN,'w',encoding='utf-8',newline='\n').write(t);print(TEN,len(t))

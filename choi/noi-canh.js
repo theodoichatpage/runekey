@@ -14,23 +14,87 @@ const CANH=(()=>{let cur=null,key=null,gl=null,D=null;
   bam(x,z){if(view==='village')return THANH.bam(x,z);RK.click(B.map,x,z)},
   get cur(){return cur},get key(){return key},get D(){return D},get tt(){return gl&&gl.info}}})();
 const TOWER={paint(...a){const p=CANH.cur.paint(...a);BIEN.ve();return p},click:(...a)=>CANH.cur.click(...a),shade:(...a)=>CANH.cur.shade(...a),contact:(...a)=>CANH.cur.contact(...a),fieldBlocked:(...a)=>CANH.cur.fieldBlocked(...a),detach(){CANH.cur?.detach()}};
-{const im=RK.image;RK.index=z=>z===3||DayAtlas[z]?0:-1;RK.image=()=>{const a=new Image();a.src='ban-do/'+String(CANH.key+1).padStart(2,'0')+'.webp';return a}}
+{
+// The test atlas and HUD use the same terrain and traversable cells as the game.
+let cached,base;
+function terrain(){
+ const d=CANH.D,k=CANH.key,town=k===-1;
+ if(cached===d&&base)return base;
+ const c=document.createElement('canvas'),b=c.getContext('2d');
+ c.width=town?230:450;c.height=250;
+ const grid=town?THANH.dung():RK.shape(0).grid;
+ const rect=(color,x,y,w,h)=>{b.fillStyle=color;b.fillRect(Math.round(x),Math.round(y),w,h)};
+ const wood=k===6?'#a56832':k===13?'#9b7dcc':'#c09870';
+ for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++){
+  const x=i/5,z=j/5;
+  let v=town?DawnQuay.banks(x,z):d.coast?d.coast.at(x,z):99;
+  if(!town&&!d.coast)for(const w of d.water||[]){
+   if(w.type==='creek'){
+    if(z>=w.zMin&&z<=w.zMax)v=Math.min(v,Math.abs(x-14.5-.30*(z-22.5)-.56*Math.sin((z-22.5)*.87))-w.halfWidth);
+   }else if(Array.isArray(w)){
+    const [t,a,h,r]=w;
+    v=Math.min(v,t==='sea'?z-a-.55*Math.sin(.68*x):t==='river'?Math.abs(x-a-1.05*Math.sin(.33*z))-h:Math.hypot(x-a,z-h)-r)
+   }
+  }
+  const road=town?grid[z|0][x|0]!=='T':!grid[z|0][x|0];
+  const sea=k===13?'#462674':k===14?'#d44d1e':k===6?'#077e92':'#28627d';
+  const land=k===6?'#f6d69d':'#'+(d.ground||'6a7948');
+  const path=k===6?'#fff1c1':'#'+(d.trail||'e4cd9e');
+  rect(v<0?road?(j%5===0? '#654531':wood):v>-.3?'#b9f5dc':v>-1.4&&k===6?'#1abab2':sea:road?path:land,i,j,1,1);
+  const seed=(i*71+j*23+i*j*13)%97;
+  if(seed<7)rect(seed<4?'#ffffff35':'#23152b30',i,j,1,1)
+ }
+ function arch(x,z,w){
+  rect('#463646',x-w/2,z-5,w,6);rect('#e1cfac',x-w/2,z-9,w,4);
+  for(let s of [-1,1])rect('#998578',x+s*(w/2-3)-3,z-6,6,9)
+ }
+ function roof(x,z,col){
+  rect('#613729',x-8,z-10,16,12);rect('#ffe59b',x-6,z-8,12,8);rect('#58302d',x-2,z-5,4,6);
+  for(let j=0;j<8;j++)rect(col,x-j-2,z-16+j,4+2*j,1)
+ }
+ for(const o of d.objects||[]){
+  const x=o.x*5,z=o.z*5;
+  if(o.type==='house'||o.type==='chapel')roof(x,z,o.type==='house'?'#bf5235':'#22488e');
+  else if(['palm','tree','bloom'].includes(o.type)){
+   rect('#59412a',x-1,z-7,2,8);
+   for(let j=0;j<6;j++)rect(o.type==='bloom'?j<3?'#b74e73':'#ffb1ce':j<3?'#175434':'#8ab942',x-3+4*Math.cos(j),z-9+4*Math.sin(j),6,5)
+  }else if(o.type==='fountain'){
+   b.fillStyle='#33cde5';b.beginPath();b.arc(x,z,10,0,7);b.fill();b.strokeStyle='#ffe7af';b.lineWidth=3;b.stroke()
+  }else if(o.radius>.6&&o.type!=='span')rect('#372e4266',x-o.radius*3,z-o.radius*3,6*o.radius,6*o.radius)
+ }
+ if(k===6){
+  arch(91,18,78);arch(62,188,35);rect('#1bcbd8',55,188,14,3);
+  for(const [x,z]of coralHuts)roof(x*5,z*5,'#e5ae5e')
+ }
+ if(town)for(let i=-2;i<=2;i++)roof(92+i*16,18+Math.abs(i)*3,'#2851a3');
+ cached=d;base=c;return c
+}
+RK.index=z=>z===3||DayAtlas[z]?0:-1;
+RK.image=()=>{const img=new Image();if(CANH.key===6){img.src='atlas-dawn/06.jpg';return img}img.src=terrain().toDataURL();return img};
+window.RKMapPreview=()=>({zone:CANH.key===-1?18:CANH.key,terrain})
+}
 // ô đường bị vật đè (chỉ Tháp canh có) thì chặn hẳn, cả người lẫn quái
 {const sh=RK.shape;RK.shape=function(id){const r=sh.call(this,id);if(CANH.key!==3)return r;const g=r.grid,D=CANH.D,[sx,sy]=D.spawn;
  const giu=(x,y)=>[D.spawn,D.boss].some(p=>Math.abs(p[0]-x)<2&&Math.abs(p[1]-y)<2);
- for(const [x,y] of r.route)if(!giu(x,y)&&D.objects.some(o=>Math.hypot(x+.5-o.x,y+.5-o.z)<o.radius+.1))g[y][x]=1;
+ for(const [x,y] of r.route)if(!giu(x,y)&&D.objects.some(o=>Math.hypot(x+.5-o.x,y+.5-o.z)<o.radius+.2))g[y][x]=1;
  const q=[[sx,sy]],s=new Set([sy*90+sx]);for(let i=0;i<q.length;i++)for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=q[i][0]+a,y=q[i][1]+b;if(!g[y][x]&&!s.has(y*90+x)){s.add(y*90+x);q.push([x,y])}}
  for(const [x,y] of r.route)if(!s.has(y*90+x))g[y][x]=1;return{grid:g,route:r.route.filter(([x,y])=>!g[y][x])}}}
 /* ===== Thành: người và dịch vụ của làng cũ, đứng trên lưới đi của cảnh mới ===== */
-const THANH=(()=>{const D=DayAtlas[-1],W=90,H=50,VAO=[18,20];
- // A trưởng lão, E học giả, S cửa hàng, B thợ rèn, I quán trọ, W giếng, o cáo thị, P cổng dịch chuyển, G ra ngoài
- // đứng trước đúng nhà theo biển hiệu, chừa giếng (15.5,17.9) và quầy (22.9,17.8) ra khỏi tầm nhìn
- const CHO={A:[[19,15]],E:[[8,15]],B:[[10,15]],S:[[12,15]],I:[[26,15]],W:[[15,18]],o:[[21,14]],P:[[17,13]],G:[[18,5]]};
- function dung(){const cu=RKRoutes[0];RKRoutes[0]=D;const g=RK.shape(0).grid;RKRoutes[0]=cu;
-  const m=g.map((r,y)=>r.map((c,x)=>c||y<5||D.objects.some(o=>Math.hypot(x+.5-o.x,y+.5-o.z)<o.radius+.23)?'T':'.'));
-  for(const k in CHO)for(const [x,y] of CHO[k])m[y][x]=k;
-  m[5][17]=m[5][19]='T';for(let y=0;y<H;y++)for(let x=46;x<W;x++)m[y][x]='T';// ngoài thành là đồng trống, không có gì để làm
-  return m.map(r=>r.join(''))}
- function bam(x,z){const X=Math.floor(x),Y=Math.floor(z);let b=null,bd=1.7;for(const k in CHO)for(const [a,c] of CHO[k]){const d=Math.hypot(a+.5-x,c+.5-z);if(d<bd){bd=d;b=[a,c]}}
-  if(b&&(bd<1||vBlocked(X,Y)))return vGo(...b);if(vBlocked(X,Y))return;RK.target=[X,Y,performance.now()];vGo(X,Y)}
+const THANH=(()=>{const D=DayAtlas[-1],VAO=D.spawn;
+ const CHO={A:[[47,21]],E:[[14,13]],B:[[24,20]],S:[[21,19]],I:[[35,26]],W:[[35,30]],o:[[57,24]],P:[DawnQuay.pool],G:[[18,8]]};
+ function dung(){
+  const cu=RKRoutes[0];RKRoutes[0]=D;const g=RK.shape(0).grid;RKRoutes[0]=cu;
+  const m=g.map((r,y)=>r.map((c,x)=>{
+   if(c||DawnQuay.rim(x,y))return 'T'
+   return D.objects.some(o=>o.radius>0&&Math.hypot(x+.5-o.x,y+.5-o.z)<o.radius+.12)?'T':'.'
+  }))
+  for(const k in CHO)for(const [x,y]of CHO[k])m[y][x]=k
+  return m.map(r=>r.join(''))
+ }
+ function bam(x,z){
+  const X=Math.floor(x),Y=Math.floor(z)
+  if(DawnQuay.rim(X,Y))return vGo(...DawnQuay.pool)
+  let b=null,bd=1.7;for(const k in CHO)for(const [a,c] of CHO[k]){const d=Math.hypot(a+.5-x,c+.5-z);if(d<bd){bd=d;b=[a,c]}}
+  if(b&&(bd<1||vBlocked(X,Y)))return vGo(...b);if(vBlocked(X,Y))return;RK.target=[X,Y,performance.now()];vGo(X,Y)
+ }
  return{D,VAO,CHO,dung,bam}})();
