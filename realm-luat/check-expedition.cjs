@@ -1,3 +1,4 @@
+require('./vung-ve/09.js')
 require('./vung-ve/08.js')
 // Run from realm-luat with node check-expedition.cjs. Exercise the actual route and spawn code.
 const assert=require('node:assert/strict')
