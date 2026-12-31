@@ -1,37 +1,49 @@
-// Khuôn được chèn khi ghép cảnh. Các mặt tranh quay về phía máy.
-function sanTap(d,chart){
- const paths=chartLines(chart,1.32)
+(atlas,c)=>{
  const props=[
-  ['leu',25,41,11.6,7.3],['dinh',80,7,9,8.2],['bia',58,9,15,7.2],
-  ['cau',11.25,19.7,8.1,3.6],
-  ...[[34,24],[39,22],[45,26],[52,22],[57,25],[51,30],[40,30]].map(([x,z])=>['moc-nhan',x,z,1.65,2.62]),
-  ...[[25,17],[28,30],[41,36],[59,29],[67,16],[73,9],[79,21],[39,13]].map(([x,z])=>['co',x,z,1.9,5.23])
+  ['leu',25,39,11],['dinh',80,6,9],['bia',58,8,15],
+  ...[[34,24],[39,22],[45,26],[52,22],[57,25],[51,30],[40,30]].map(([x,z])=>['moc-nhan',x,z,1.65]),
+  ...[[25,17],[28,30],[41,36],[63,30],[67,16],[70,8],[79,21],[39,13]].map(([x,z])=>['co',x,z,1.9])
  ]
- const objects=d.objects.filter(o=>o.type==='tree'&&clearance(paths,o.x,o.z)>4&&
-  props.every(([,x,z,w])=>Math.abs(o.x-x)>w/2+3||Math.abs(o.z-z)>8))
- Object.assign(d,{paths,objects,spawn:[48,47],boss:[45,24],ground:'82933b',trail:'e8bf82',
-  hills:[],expanded:true,occluders:[],water:[['river',10.5,2.8]]})
- d.paint=({scene,T,height,foreground93,put,slab,merge})=>{
-  const maps={}
-  for(const [name,x,z,w,h] of props){
-   const map=maps[name]??=new T.TextureLoader().load('data:image/png;base64,'+chart.png[name])
-   map.colorSpace=T.SRGBColorSpace
-   map.magFilter=T.NearestFilter
-   const geometry=new T.PlaneGeometry(w,h)
-   geometry.translate(x,height(x,z)+h/2-(name==='cau'?1.25:.06),z)
-   geometry.computeBoundingBox()
-   const mesh=new T.Mesh(geometry,new T.MeshBasicMaterial({map,alphaTest:.45,side:T.DoubleSide}))
-   mesh.userData.foreground93={type:name}
-   scene.add(mesh)
-   foreground93.push(mesh)
-  }
-  for(const line of chart.cau.slice(1)){
-   const points=deckLine(line)
-   for(let i=0;i<points.length-1;i+=2){
-    const [x,z]=points[i],[u,v]=points[i+1]
-    put(slab,i%4?0xc7ac89:0xead2aa,x,height(x,z)+.025,z,2.65,.075,.61,0,Math.atan2(u-x,v-z))
+ dungVungB(atlas[0],c,props,(t,{B,C,O,w})=>{
+  const oak=0x743b20,gold=0xfab959,red=0xc62222
+  if(t==='moc-nhan'){
+   C(0x736050,0,.13,0,1.28,.43,1.28)
+   C(0xb1612b,0,1.47,0,.58,2.65,.58)
+   C(oak,0,1.98,0,.31,1.9,.31,1.57)
+   C(oak,0,1.36,.41,.29,.8,.29,0,0,1.57)
+   for(const h of [.48,2.27,2.73])C(gold,0,h,0,.62,.09,.62)
+  }else if(t==='co'){
+   C(oak,-.56,2.65,0,.19,5.55,.19);C(oak,0,5,0,.17,2,.17,1.57)
+   B(red,.22,3.46,0,1.23,3,.09)
+   for(const a of [-1,1]){
+    B(gold,.22+a*.53,3.46,.06,.055,3,.06)
+    B(gold,.22+a*.17,3.53,.07,.18,.86,.08,a*.43)
+   }
+   O(gold,-.56,5.5,0,.34,.38,.34)
+  }else{
+   const tent=t==='leu',range=t==='bia',h=range?4.5:tent?4:4.8
+   for(const i of tent?[-1,1]:[0]){
+    const x=i*2.74,l=tent?5.5:w,z=i*.65
+    maiB(B,x,h,z,l,4.6,i===-1?0xf2d299:range?0x795231:0xb7251a,range?1.2:2,.15)
+    for(const a of [-1,1])for(const b of [-1,1]){
+     B(oak,x+a*(l/2-.54),h/2,z+b*1.68,.36,h+.28,.36)
+     B(0x86765b,x+a*(l/2-.54),.27,z+b*1.68,.73,.74,.73)
+    }
+    B(oak,x,h-.28,z+1.71,l,.37,.32)
+    if(tent)for(let j=-1;j<=1;j++){
+     B(0x9d5227,x+j*1.38,.61,z+1,1.29,1.26,1.29)
+     for(const a of [.21,1.12])B(gold,x+j*1.38,a,z+1.66,1.32,.085,.07)
+     O(i===1?red:gold,x+j*1.38,1.49,z+1,.83,.59,.81)
+    }
+   }
+   if(range)for(let j=-2;j<=2;j++){
+    B(oak,j*2.62,2,0,.24,4,.33)
+    for(let k=0;k<5;k++)C(k%2?red:0xffebbd,j*2.62,2,.23+k*.06,2.1-k*.42,.14,2.1-k*.42,0,0,1.57)
+   }
+   if(t==='dinh'){
+    for(let j=0;j<3;j++)B(0xad6837,0,.09+j*.18,0,8-j*.23,.22,6-j*.84)
+    for(const a of [-1,1])for(let j=0;j<3;j++)B(oak,3.36*a,.8+j*.38,0,.21,.2,3.6)
    }
   }
-  merge()
- }
+ })
 }

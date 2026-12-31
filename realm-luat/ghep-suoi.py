@@ -137,7 +137,8 @@ s0=s0.replace("const colorsOfFall=[0,.43,.93]","const colorsOfFall=[0,.43,.93,2]
 s0=s0.replace("     `).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>","     ${v===2?'diffuseColor.rgb=mix(vec3(.43,.028,.125),vec3(1.55,.72,.88),clamp(diffuseColor.r*2.4,0.,1.));':''}\n     `).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>",1)
 s0=s0.replace("leaf.material=colorsOfFall[[0,1,0,2,1][i%5]];","const blossom=Z===-1&&D.objects.some(o=>o.type==='bloom'&&o.x===tr.position.x&&o.z===tr.position.z);\n    leaf.material=colorsOfFall[blossom?3:[0,1,0,2,1][i%5]];",1)
 s0=s0.replace("singleProp?0:Z===7?","singleProp?0:(Z===7||Z===6)?",1)
-s0=s0.replace(" border(Z,waterAt);"," D.paint?.({scene,T,height,foreground93,put,slab,merge});\n border(Z,waterAt);",1)
+s0=s0.replace('for(const [r,...ps] of path){b.beginPath()', 'for(const [r,...ps] of path){if(D.paint)b.lineWidth=w+2*(r-1.3);b.beginPath()',1).replace('if(D.expanded)RKExpedition.bridges','if(D.expanded&&!D.paint)RKExpedition.bridges',1)
+s0=s0.replace(" border(Z,waterAt);"," D.paint?.({scene,T,height,foreground93,put,slab,merge,log,stone,loop});\n border(Z,waterAt);",1)
 s0=s0.replace("   if(mesh.userData.foreground93.type==='span')continue;","   if(Z===6&&['palm','coral'].includes(mesh.userData.foreground93.type)){\n    const o=mesh.userData.foreground93;\n    const distance=Math.hypot(o.x-hx,o.z-hz);\n    mesh.visible=distance<(o.type==='palm'?40:27)&&o.z<hz+9;\n    mesh.castShadow=distance<17;\n    if(!mesh.visible)continue\n   }\n   if(mesh.userData.foreground93.type==='span')continue;",1)
 open('canh-suoi.js','w',encoding='utf-8',newline='\n').write(dau+s0+s);s=s0
 # trang chơi thử: vào thẳng Bờ Suối bằng nhân vật giả, không ghi bản lưu nào

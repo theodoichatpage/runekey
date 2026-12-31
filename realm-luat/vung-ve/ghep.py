@@ -1,6 +1,10 @@
 from pathlib import Path
-import base64,json
-yard=json.loads(Path("khuon-ve/00.json").read_text())
-yard["png"]={p.stem[3:]:base64.b64encode(p.read_bytes()).decode() for p in Path("khuon-ve").glob("00-*.png")}
+
 def ghep(dau):
-    return dau.replace("RKExpedition.build(DayAtlas);","RKExpedition.build(DayAtlas);\n"+Path("vung-ve/00.js").read_text()+"\nsanTap(DayAtlas[0],"+json.dumps(yard)+");")
+    src = Path('vung-ve/chung.js').read_text()
+    for file in sorted(Path('vung-ve').glob('0[0-5].js')):
+        n = file.stem
+        chart = Path(f'khuon-ve/{n}.json').read_text()
+        src += f'\n;({file.read_text()})(DayAtlas,{chart});\n'
+    call = 'RKExpedition.build(DayAtlas);'
+    return dau.replace(call, call+'\n'+src)
