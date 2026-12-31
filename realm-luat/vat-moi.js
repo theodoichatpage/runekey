@@ -28,12 +28,16 @@ function lam(ten,file,z,o={}){
   }}
  // cắt lề trống dưới đáy: đáy hình chạm đúng điểm đứng trên đất
  const E=g.getImageData(0,0,W,H).data;let day=H;do{day--;let n=0;for(let x=0;x<W;x++)if(E[(day*W+x)*4+3]>110)n++;if(n>W*.06)break}while(day>H*.6);
- // Đồng bộ chiều cao người lớn với mức 1.5 trong làng, giữ đáy tại điểm đứng.
- const pad=o.nguoi?Math.max(0,Math.round(h*(ten==='buon'?1.85:1.8)/1.5)-day-1):0;
+ // người: bỏ lề trên, để chiều cao vẽ đúng bằng chiều cao người như trong làng
+ const pad=o.nguoi?-le:0;
  const f=document.createElement('canvas');f.width=W;f.height=day+1+pad;f.getContext('2d').drawImage(c,0,pad);
- f.naturalWidth=W;f.naturalHeight=day+1;f.complete=true;f.src='vat:'+k;return M[k]=f}
+ f.naturalWidth=W;f.naturalHeight=f.height;f.complete=true;f.src='vat:'+k;return M[k]=f}
 return{
  on:!/[?&]vat=0/.test(location.search),
+ // cao vẽ, tính bằng ô; người 1,93 = 0,95 lần hero, dùng chung cho làng, vùng đánh và trang soát tỷ lệ
+ NGUOI:1.93,CAO:{chest:.78,loot:.68,spring:1.86,merchant:1.93,fairy:1.93},
+ // rương mở rộng bằng rương đóng
+ caoMo(z){const a=this.hinh('chest',z),b=this.mo(z);return a.width&&b.width?.78*(a.width/a.height)*(b.height/b.width):.78},
  hinh(t,z){return t=='chest'?lam('bau','c_chest.png',z):t=='loot'?lam('go','c_crate.png',z):t=='spring'?lam('gieng',lopGieng(z),z):t=='merchant'?lam('buon','npc_thuong_nhan.png',z,{nguoi:1}):lam('tien','npc_tien.png',z,{nguoi:1})},
  // Biến thể rương mở dành cho giao diện đã có trạng thái mở.
  mo(z){return lam('bau-mo','c_chestopen.png',z)},

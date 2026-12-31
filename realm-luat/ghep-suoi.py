@@ -179,10 +179,12 @@ U("gn=zz.per+(z<5?13:26);","gn=Math.round((zz.per+(z<5?13:26))*1.25);")
 U("Math.abs(q.x-free[j][0])<6&&Math.abs(q.y-free[j][1])<4","Math.abs(q.x-free[j][0])<5&&Math.abs(q.y-free[j][1])<4")
 # câu dài tự xuống dòng trong khung, cùng cỡ chữ; khung không chạm bàn phím gợi ý và ô chiêu
 U("#app.vbat2 .bfight #word .cur{background:#ffdb86","#app.vbat2 .bfight .bword{max-width:100%;box-sizing:border-box}#app.vbat2 .bfight #word{text-wrap:balance}\n@media(min-width:1001px){#app.vbat2 .bfight{max-width:min(760px,calc(100vw - 616px))!important}}\n#app.vbat2 .bfight #word .cur{background:#ffdb86")
+# người trong làng cao 0,95 lần hero
+U("+'.png',h:1.5,x:x+.5,y:y+.5,t:'npc'","+'.png',h:VAT.on?VAT.NGUOI:1.5,x:x+.5,y:y+.5,t:'npc'")
 # bóng tiếp xúc nhỏ sát đáy vật phẩm
 U("  if(e.t=='item'&&e.glint&&al>.3){","  if(e.t=='item'&&VAT.on&&!e.portal&&img){softShade(g,X,Y-s*.01,w*.46,Math.max(3,s*.055),0,al*.62)}\n  if(e.t=='item'&&e.glint&&al>.3){")
 # rương nẹp sắt, giếng, NPC pixel theo vùng
-U("L.push({i:im(o[0]),x:i.x+.5,y:i.y+.5,h:o[1],t:'item'","const vm=VAT.on&&o[0]!='c_crystal.webp';L.push({get i(){return vm?VAT.hinh(i.t,z):im(o[0])},x:i.x+.5,y:i.y+.5,h:vm?{chest:.78,loot:.68,spring:1.86,merchant:1.85,fairy:1.8}[i.t]:o[1],t:'item'")
+U("L.push({i:im(o[0]),x:i.x+.5,y:i.y+.5,h:o[1],t:'item'","const vm=VAT.on&&o[0]!='c_crystal.webp';L.push({get i(){return vm?VAT.hinh(i.t,z):im(o[0])},x:i.x+.5,y:i.y+.5,h:vm?VAT.CAO[i.t]:o[1],t:'item'")
 U("(e.t=='mon'||e.t=='npc'&&!e.still||","(e.t=='mon'||e.t=='item'&&VAT.on||e.t=='npc'&&!e.still||")
 # nhân vật ghép từng món, 4 hướng: nhan-vat.js nạp ngay sau phần nhân vật cũ
 U("return{on,J,A,anh,hat,mat,nguoi,","return{on,J,A,anh,hat,mat,nguoi,phu,")
