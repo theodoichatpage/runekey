@@ -2925,7 +2925,7 @@ setInterval(()=>{if(view!='battle'||!B||!B.map||!S.cls)return;const M=B.map,now=
  if(!ch&&now>M.calm){const c=M.groups.filter(q=>q.n>0&&!q.boss&&!q.cur&&now>(q.cd||0)&&D(q)<=cz).sort((a,b)=>D(a)-D(b));for(const q of c){if(q.hx==null){q.hx=q.x;q.hy=q.y}if(!adj(q)&&!agPath(M,q,M.px,M.py,AG.leash)){q.cd=now+1500;continue}q.al=now;ch=q;snd(150,.18,'sawtooth',.05);snd(110,.25,'sawtooth',.05);log(`❗ ${q.t[1]} ${q.t[0]} phát hiện ngươi!`);break}}
  M.groups.forEach(q=>{if(q.n<=0||q.hx==null||now-(q.m0||0)<AG.gap||!MRDY(q,q.n-1))return;
   if(q===ch){if(now-q.al<AG.wait)return;
-   if(adj(q,Math.max(2,TAMV()-1))){q.al=0;tryEngage();if(B.m){B.m.t0=now-B.m.iv*.8;camText('Quái đánh úp!','#ff8a5a','a',{big:1,d:1100})}renderBattle();return}
+   if(adj(q,S.cls=='archer'?4:Math.max(2,TAMV()-1))){q.al=0;tryEngage();if(B.m){B.m.t0=now-B.m.iv*.8;camText('Quái đánh úp!','#ff8a5a','a',{big:1,d:1100})}renderBattle();return}
    const p=D(q)<=cz+3&&agPath(M,q,M.px,M.py,AG.leash);if(!p){q.al=0;q.cd=now+2500;return}[q.tx,q.ty]=p;q.m0=now}
   else if(!q.cur&&(q.x!=q.hx||q.y!=q.hy)&&D(q)>1){const p=agPath(M,q,q.hx,q.hy,AG.leash+2);if(p){[q.tx,q.ty]=p;q.m0=now}}})},60);
 Object.assign(EN,{'Quái đánh úp!':'Ambushed!',' phát hiện ngươi!':' spotted you!'});

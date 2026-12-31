@@ -204,4 +204,5 @@ U("pixelField?1/Math.max(1,Math.round(innerHeight/360))","pixelField?(location.s
 U("function placeFight(M,q){const l=","function placeFight(M,q,retry=false){const l=")
 U("ok=canStand(M,q,l,occSet(M,q),heroSet(M)),Z=flood(M,c0","ok=canStand(M,q,l,occSet(M,q,retry?l:null),heroSet(M)),Z=flood(M,c0")
 U("if(en){if(!placeFight(M,q)){q.tx=p.c[0]","if(en){if(!placeFight(M,q,true)){q.tx=p.c[0]")
+U("if(adj(q,Math.max(2,TAMV()-1)))","if(adj(q,S.cls=='archer'?4:Math.max(2,TAMV()-1)))")
 open('ban-suoi.html','w',encoding='utf-8',newline='\n').write(t);print('ban-suoi.html',len(t))

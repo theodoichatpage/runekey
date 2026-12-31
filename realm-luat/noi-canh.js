@@ -15,10 +15,15 @@ const CANH=(()=>{let cur=null,key=null,gl=null,D=null;
   get cur(){return cur},get key(){return key},get D(){return D},get tt(){return gl&&gl.info}}})();
 const TOWER={paint(...a){const p=CANH.cur.paint(...a);BIEN.ve();return p},click:(...a)=>CANH.cur.click(...a),shade:(...a)=>CANH.cur.shade(...a),contact:(...a)=>CANH.cur.contact(...a),fieldBlocked:(...a)=>CANH.cur.fieldBlocked(...a),detach(){CANH.cur?.detach()}};
 {const im=RK.image;RK.index=z=>z===3||DayAtlas[z]?0:-1;RK.image=()=>{const a=new Image();
- if(CANH.key===7||CANH.D?.expanded){
+ if(CANH.key===3||CANH.key===7||CANH.D?.expanded){
   const c=document.createElement('canvas'),b=c.getContext('2d'),d=CANH.D;
-  c.width=450;c.height=250;b.scale(5,5);b.fillStyle='#'+d.ground;b.fillRect(0,0,90,50);
-  b.fillStyle='#397d88';for(const [t,x,y,r]of d.water){
+  c.width=450;c.height=250;b.scale(5,5);b.fillStyle='#'+(d.ground||'786038');b.fillRect(0,0,90,50);
+  b.fillStyle='#397d88';for(const water of d.water||[]){
+   if(water.type==='creek'){
+    for(let z=water.zMin;z<water.zMax;z+=.25)b.fillRect(14.5+.30*(z-22.5)+.56*Math.sin((z-22.5)*.87)-water.halfWidth,z,2*water.halfWidth,.35);
+    continue
+   }
+   const [t,x,y,r]=water;
    if(t==='river')for(let z=0;z<50;z+=.25)b.fillRect(x-y+1.05*Math.sin(z*.33),z,y*2,.35);
    else if(t==='sea')b.fillRect(0,0,90,x);
    else{b.beginPath();b.arc(x,y,r,0,7);b.fill()}
