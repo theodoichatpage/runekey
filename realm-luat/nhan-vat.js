@@ -134,17 +134,17 @@ window.RKVeil={paint,lift,duration:1860,swap:.55};
    }
   }
   g.lineJoin='bevel';g.lineCap='square';
-  g.globalAlpha=.78*opacity;g.strokeStyle='#211735';g.lineWidth=1.65;g.stroke();
+  g.globalAlpha=.94*opacity;g.strokeStyle='#211735';g.lineWidth=1.65;g.stroke();
   g.globalAlpha=opacity;g.strokeStyle=def.color;g.lineWidth=1.15;g.stroke();
-  g.strokeStyle='#fff8da';g.lineWidth=.48;g.stroke();g.restore();
+  g.strokeStyle='#fff8da';g.lineWidth=.52;g.stroke();g.restore();
  }
  function rune(g,t,a,e,q){
   const ms=t*q.d,wind=Math.min(1,ms/q.delay),after=Math.max(0,(ms-q.delay)/390);
   const target=q.def.self?a:e,dir=target.x<a.x?-1:1;
   const size=Math.max(44,Math.min(98,a.h*.59));
   const r=Math.max(0,(wind-.72)/.28),v=r*r*(3-2*r);
-  const x0=a.x+dir*a.h*.45,y0=a.y-a.h*.35;
-  const x=x0+(target.x-x0)*v,y=y0+(target.y-target.h*.08-y0)*v-Math.sin(v*Math.PI)*size*.48;
+  const x0=a.x+dir*Math.max(size*.84,a.h*.68),y0=a.y-a.h*.24;
+  const x=x0+(target.x-x0)*v,y=y0+(target.y-target.h*(q.def.self?-.22:.24)-y0)*v-Math.sin(v*Math.PI)*size*.48;
   const opacity=Math.min(1,(1-after)*1.4);
   if(!q.def.self&&v>0&&v<1){
    g.fillStyle=q.def.color;g.globalAlpha=.74;
@@ -162,7 +162,7 @@ window.RKVeil={paint,lift,duration:1860,swap:.55};
  const original=skillFx;
  skillFx=function(id,n,delay,rank){
   const result=original.apply(this,arguments),def=defs.get(id);
-  if(def&&delay>0)CAM.fx.push({t:n,d:delay+390,delay,def,f:rune,fix:!def.self&&CAM.E?{...CAM.E}:null});
+  if(def&&delay>0)CAM.fx.push({t:n,d:delay+390,delay,def,runeHD:true,f:rune,fix:!def.self&&CAM.E?{...CAM.E}:null});
   return result;
  };
  // Render once per pose, never read back the canvas during combat.
@@ -191,7 +191,7 @@ window.RKVeil={paint,lift,duration:1860,swap:.55};
   if(!frames)return stock.apply(this,arguments);
   const now=performance.now(),t=now-(at??-1e9);
   if(t>=0&&t<470)return frames[t<135?5:t<295?6:7];
-  return frames[Math.floor(now/(f==='doi_ma'?98:184)+(phase||0)*5)%4];
+  return frames[Math.abs(Math.floor(now/(f==='doi_ma'?98:184)+(phase||0)*5))%4];
  };
  const attack=monAtk;
  monAtk=function(m,mi,mt,now,G){

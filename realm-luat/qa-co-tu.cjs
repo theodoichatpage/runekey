@@ -32,7 +32,7 @@ for(const [id] of Object.values(SK).flat()){
   assert.equal(env.skillFx(id,125,delay,1),before+1);
   assert.equal(CAM.fx.length,1);
   const q=CAM.fx.pop();
-  assert.equal(q.t,125);
+  assert.equal(q.t,125);assert.equal(q.runeHD,true);
   assert.equal(q.delay,delay);
   distinct.add(JSON.stringify(q.def.strokes));
   for(let i=0;i<=60;i++)q.f(ctx,i/60,{x:120,y:200,h:112},CAM.E,q);
