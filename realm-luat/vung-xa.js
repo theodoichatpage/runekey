@@ -536,6 +536,8 @@ function loadCoral(d){
  d.chart=CoralChart
  const {shore}=CoralChart,paths=chartLines(CoralChart),spawn=[8,42],boss=[78,7]
  const objects=CoralChart.objects.filter(o=>clearance(paths,o.x,o.z)>o.radius+.21)
+ // The palm behind the grotto already fades in WebGL. Avoid a second canvas mask over the cave.
+ const occluders=objects.flatMap((o,i)=>o.type==='palm'&&o.x===9.63&&o.z===32.05?[]:[i])
  const decks=CoralChart.cau.map((p,i)=>[i===3?'stair':'timber',deckLine(p)])
  CoralChart.decks=decks
  const land=shore.split('')
@@ -544,7 +546,7 @@ function loadCoral(d){
   if(clearance(paths,x,z)<.52)land[k]='1'
   if(decks.some(([t,p])=>t!=='stair'&&p.slice(3,-3).some(([a,b])=>Math.hypot(a-x,b-z)<CHART_BRIDGE+.22)))land[k]='0'
  }
- Object.assign(d,{paths,spawn,boss,objects,expanded:true,hills:[],water:[['coast']],occluders:objects.map((_,i)=>i)})
+ Object.assign(d,{paths,spawn,boss,objects,expanded:true,hills:[],water:[['coast']],occluders})
  const data=new Uint8Array(4500)
  for(let k=0;k<data.length;k++){
   let s=4
