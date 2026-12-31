@@ -201,4 +201,7 @@ MJ={os.path.basename(f)[2:-5]:json.load(open(f)) for f in glob.glob('xoay-mon/m_
 open('nhan-vat.js','w',encoding='utf-8',newline='\n').write(open('xoay/ken-codex.js',encoding='utf-8').read()+open('xoay/mon2d.js',encoding='utf-8').read().replace('/*TOADO*/{}',json.dumps(MJ,separators=(',',':'))))
 U('<script src="do-khung.js"></script>','<script src="nhan-vat.js"></script><script src="do-khung.js"></script>')
 U("pixelField?1/Math.max(1,Math.round(innerHeight/360))","pixelField?(location.search.includes('net=1')?1:1/Math.max(1,Math.round(innerHeight/360)))")
+U("function placeFight(M,q){const l=","function placeFight(M,q,retry=false){const l=")
+U("ok=canStand(M,q,l,occSet(M,q),heroSet(M)),Z=flood(M,c0","ok=canStand(M,q,l,occSet(M,q,retry?l:null),heroSet(M)),Z=flood(M,c0")
+U("if(en){if(!placeFight(M,q)){q.tx=p.c[0]","if(en){if(!placeFight(M,q,true)){q.tx=p.c[0]")
 open('ban-suoi.html','w',encoding='utf-8',newline='\n').write(t);print('ban-suoi.html',len(t))
