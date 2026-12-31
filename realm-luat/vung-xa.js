@@ -668,6 +668,7 @@ const DawnQuay=(()=>{
  const banks=(x,z)=>clearance(water,x,z)
  const pool=[52,19],rim=(x,z)=>hypot(x-pool[0],z-pool[1])<=2.25
  function build(d){
+  d.ve=ctx=>render(d,ctx)
   d.spawn=[52,25];d.water=[['canal']];d.objects=[];d.occluders=[]
   const add=(type,x,z,radius,height,v=0)=>d.objects.push({type,x,z,radius,height,v})
   d.paths=chartLines(chart)
@@ -724,61 +725,44 @@ const DawnQuay=(()=>{
   const stairs=2.45*max(0,min(1,(14-z)/5))*max(0,min(1,(20-abs(x-50))/7))
   return max(stairs,deckRise(x,z))
  }
- // Nhà gỗ và sạp theo f853d85, giữ nguyên ô chiếm chỗ của phố hiện tại.
- function market(type,{B,C,O,x,z,item}){
-  const ivory=0xf6e7c4,edge=0xc6a673,gold=0xe5a63c,oak=0x5d3823,rock=0xb9a88c,rock2=0xa39378,leafA=0x4d7f34,leafB=0x74a344;
-  const hoa=(a,b,d,n=0)=>{O(n%2?leafA:leafB,a,b,d,.62,.5,.5);for(let k=0;k<3;k++)O([0xff86ae,0xffdc74,0xf7e6ff,0xe96a62][(k+n)%4],a+.2*cos(k*2.1+n),b+.2,d+.14*sin(k*2.1)+.12,.18,.18,.18)};
-  const cua=(a,b,d,w=.62,h=1.1)=>{B(edge,a,b,d,w+.2,h+.2,.1);B(0x355a86,a,b,d+.05,w,h,.08);B(0xffd985,a,b-.1*h,d+.08,w*.7,h*.6,.05);B(edge,a,b,d+.1,.07,h,.05)};
-  if(type==='house'){
-   const w=4.28,l=3.56,v=item.v%2,h=2.9,doc=v%2,tile=doc?[0xf18a43,0xde652d]:[0xee7632,0xcb5423],f=l/2;
-   B(rock,0,.35,0,w+.1,.7,l+.1);B(0xf0d9aa,0,h/2+.2,0,w,h-.2,l);
-   for(const a of [-w/2,-w*.17,w*.17,w/2])B(oak,a,h/2+.2,f,.15,h-.1,.14);for(const b of [.72,1.75,h])B(oak,0,b,f+.02,w+.12,.14,.14);
-   for(const s of [-1,1]){B(oak,s*w/2,h/2+.2,-f,.15,h,.15);B(oak,s*w*.34,1.25,f+.02,.1,1.15,.1,s*.55);cua(s*w*.33,2.32,f+.03,.52,.74);B(oak,s*w*.33,1.84,f+.18,.8,.14,.26);hoa(s*w*.33,2.02,f+.22,v+s+1)}
-   if(doc){const n=9,m=w/2+.35;for(let j=0;j<n;j++){B(0xf0d9aa,0,h+j*.23,f-.05,w-j*w/n,.25,.14);for(const s of [-1,1])B(tile[j%2],s*(m-j*m/n),h+.02+j*.25,0,m/n+.22,.17,l+.7,-s*.62)}
-    for(const s of [-1,1])B(oak,s*m*.5,h+1.1,f+.33,m*1.28,.15,.12,-s*.79);B(oak,0,h+.95,f+.05,.13,1.7,.1);cua(0,h+.75,f+.06,.5,.7)}
-   else{const n=8,m=l/2+.4;for(let j=0;j<n;j++)for(const s of [-1,1])B(tile[j%2],0,h+.02+j*.25,s*(m-j*m/n),w+.6,.17,m/n+.24,0,0,s*.72);
-    for(const s of [-1,1])for(let j=0;j<7;j++)B(0xf0d9aa,s*w/2,h+j*.25,0,.14,.27,l-j*l/7.6);
-    B(0xf0d9aa,0,h+.75,f-.2,1.2,1.1,1);cua(0,h+.72,f+.32,.56,.68);for(const s of [-1,1])B(tile[0],s*.42,h+1.5,f-.1,.98,.15,1.4,-s*.7)}
-   B(rock2,w*.3,h+1.75,-.35,.6,1.7,.6);B(rock,w*.3,h+2.6,-.35,.76,.18,.76);
-   B(oak,0,1,f+.06,.95,1.75,.14);B(0x8a5a34,0,.98,f+.13,.74,1.55,.08);O(gold,.24,.98,f+.2,.1,.1,.08);
-   if(x>25||(floor(x*3)%2)){const c=[0xc8413a,0x3f73b5,0xb86fae,0x4b9b72][floor(x)%4];for(let i=0;i<7;i++)B(i%2?ivory:c,(i-3)*w*.13,1.86,f+.62,w*.13,.1,1.2,0,0,.34);for(const s of [-1,1]){B(oak,s*w*.42,.85,f+1.1,.09,1.7,.09);B(0x9a6a3c,s*w*.31,.42,f+.75,.9,.5,.55);for(let k=0;k<3;k++)O([0xe8512f,0xf4b53d,0x84ab3d][k],s*w*.31+(k-1)*.26,.74,f+.75,.25,.25,.25)}}
-   if(floor(x*5+z)%2)for(let i=0;i<9;i++)O([0xa979d8,0xc49af0,0x8f62c4][i%3],-w/2+.1+.16*sin(i*2),2.8-i*.23,f+.18+.1*cos(i),.44,.4,.36);
-   B(tile[0],0,h+2.08,0,doc ? .32:w+.68,.24,doc?l+.8:.32);
-   return true
-  }
-  if(type==='stall'){
-   const cloth=[0xcc4330,0x45816d,0xc55975,0x4776ad][floor(x+z)%4];
-   B(oak,0,.53,0,2.62,.97,1.18);
-   for(let i=-3;i<=3;i++){
-    const c=i%2?ivory:cloth;
-    B(c,i*.41,2.28,0,.42,.13,2.12,0,0,.25);
-    B(c,i*.41,1.92,1.02,.42,.26,.12);
-    B(i%2?0xa97143:0x8b542e,i*.35,.52,.61,.33,.88,.08);
-    for(let j=0;j<3;j++)O([0xe8512f,0xf4b53d,0x84ab3d][floor((i+3)/3)],i*.34,1.13,.32-j*.29,.31,.32,.31);
+ function render(d,{T,scene,height}){
+  const {place,update}=cumAnh(T,scene,'18')
+  d.capNhat=update
+  const cottage=(x,y)=>[-.04,y>.6?.65-.32*(y-.6):y<.16?.62:.54]
+  const towers=(x,y)=>[0,(x<.26||x>.74)?.24*min(1,(1-y)*6):.13]
+  const canopy=(x,y)=>[0,y<.31?.11:.06+.42*Math.sqrt(max(0,1-(2*x-1)**2-((y-.65)/.38)**2))]
+  for(const {type,x,z,v} of d.objects){
+   const y=height(x,z)-.06
+   if(type==='house')place(v%2?'pho':'nha',x,y,z,5.8,5.9,cottage,{front:1.5})
+   if(type==='stall')place('sap',x,y,z,3.15,2.85,(u,h)=>[0,h>.67?.54:h<.38?.46:.17])
+   if(type==='chapel')place('nha-tho',x,y,z,10.5,10.6,towers)
+   if(type==='southGate'||type==='northGate'){
+    const w=type==='southGate'?14:10
+    place('cong',x,y,z,w,w*.78,towers)
    }
-   for(const side of [-1,1])C(oak,side*1.22,1.23,0,.12,2.51,.12);
-   return true
   }
+  // Xen các cụm cây dọc bờ, chừa cả đường đi lẫn nền công trình.
+  for(let i=0;i<180;i++){
+   const x=2+5*(i%18)+sin(i),z=2+5*floor(i/18)+cos(i)
+   if(banks(x,z)<1.5||clearance(d.paths,x,z)<1.8||d.objects.some(o=>hypot(x-o.x,z-o.z)<o.radius+3))continue
+   place(i%4?'cay':'dao',x,height(x,z)-.1,z,7,7+sin(i),canopy,{resolution:42,front:2,range:34})
+  }
+  spans.forEach(({deck,left,right},k)=>{
+   const w=right-left
+   // Mỗi cột ảnh bám theo trục gấp khúc của sàn cầu.
+   const rail=(u,h)=>{
+    const bend=k?3.5*abs(u-.5)-1.75+.5*(u-.5):.5*(u-.5)
+    return [bend/w,(h<.4?.36:.21)/w]
+   }
+   for(const side of [-1,1]){
+    const z=(deck[0][1]+deck[deck.length-1][1])/2+side*2.94
+    place(k?'da':'do',(left+right)/2,k?-.93:-.79,z,w,k?3.85:3.23,rail,{always:true})
+   }
+  })
  }
  function prop(type,{B,C,O,P,K,x,y,z,T,scene,motions,loop,item}){
-  if(type==='house'||type==='stall')return market(type,{B,C,O,x,z,item});
-  const marble=0xf1daa0,edge=0xb49160,gold=0xe9a736,azure=0x24489c;
-  if(type==='southGate'||type==='northGate'){
-   const w=type==='southGate'?4.2:3,h=type==='southGate'?7:4.5
-   for(const s of [-1,1]){
-    C(marble,s*w,h/2,0,3.6,h,3.6)
-    for(let i=0;i<5;i++)C(i===4?gold:edge,s*w,h*i/4,0,3.87,.22,3.87)
-    K(azure,s*w,h+1.34,0,4.38,2.8,4.38)
-    C(gold,s*w,h+2.8,0,.16,1.48,.16)
-    B(azure,s*w,h*.64,1.83,1.28,2.88,.12)
-    B(gold,s*w,h*.64,1.96,.64,.64,.13,.785)
-    B(gold,s*w,h*.64,1.96,.13,2.28,.14)
-   }
-   for(let j=0;j<21;j++){
-    const a=PI*j/20
-    B(j===10?gold:marble,(w-1.32)*cos(a),3+(w-1.32)*sin(a),0,1.15,.57,1.87,a)
-   }
-  }
+  if(['house','stall','northGate','southGate','chapel'].includes(type))return true
+  const marble=0xf1daa0,edge=0xb49160,gold=0xe9a736;
   if(type==='fallTown'){
    for(let j=0;j<2;j++){
     const h=2.3-j*2.3
@@ -820,37 +804,6 @@ const DawnQuay=(()=>{
     drops.setMatrixAt(i,m.makeTranslation(r*cos(a),1.54+f*1.46-f*f*2.58,r*sin(a)))
    }drops.instanceMatrix.needsUpdate=true})
   }
-  if(type==='chapel'){
-   B(marble,0,2.4,0,6.9,5.1,6.9);
-   for(let j=0;j<11;j++)B(j%3?azure:0x3652a7,0,5+j*.29,0,7.52-j*.65,.33,7.42);
-   for(const s of [-1,1]){
-    C(marble,3*s,3,2.8,2,6.4,2);C(gold,s*3,6.1,2.8,2.23,.24,2.23);K(azure,s*3,7.6,2.8,2.7,3.2,2.7);
-    C(gold,s*3,9.26,2.8,.1,1.35,.1);
-    B(azure,s*1.75,3.46,3.57,.76,2.34,.15);B(gold,s*1.75,3.46,3.69,.08,2.27,.12)
-   }
-   B(0x493330,0,1.37,3.51,2.14,2.94,.34);B(gold,0,1.38,3.71,.08,2.8,.12);
-   for(const s of [-1,1]){
-    B(gold,1.84*s,6.67,3.81,4.97,.17,.18,-s*.71);
-    B(marble,1.84*s,6.43,3.8,4.84,.25,.22,-s*.71);
-    for(let i=0;i<3;i++)B(gold,1.75*s,2.6+.68*i,3.78,.74,.075,.12);
-    for(let j=0;j<6;j++){
-     let X=s*(1.64+j*.46);
-     B(0xead2ac,X,.24,4.08,.49,.49,.7);
-     O(0x3f722b,X,.69,4.08,.85,.71,.81);
-     for(let k=0;k<5;k++)O([0xff97c4,0xffdd76,0xf5dcfc][(j+k)%3],X+.3*cos(k*3),.86+.17*sin(k),4.28+.19*sin(k*3),.26,.25,.27)
-    }
-    for(let j=0;j<3;j++)C(gold,3*s,1.4+j*2.24,2.8,2.07,.12,2.07);
-    B(gold,s*.82,1.45,3.74,.09,2.84,.15)
-   }
-   for(let i=0;i<12;i++){
-    const a=i*PI/6;
-    B(gold,.53*sin(a),4.08+.53*cos(a),4.02,.062,1.05,.1,-a);
-    O(i%2?0xffeb8a:0x3878cf,.77*sin(a),4.08+.77*cos(a),4.06,.29,.29,.13)
-   }
-   O(gold,0,4.08,4.19,.57,.57,.19);
-   B(gold,0,7.92,3.81,.13,1.57,.17);B(gold,0,8.15,3.81,.96,.12,.17);
-   P(loop,gold,0,4.08,3.9,2.25,2.25,2.25);O(0x83d8ec,0,4.08,3.73,1.86,1.86,.32)
-  }
  }
  function draw({put,slab,log,stone,height,merge}){
   const block=(c,x,y,z,w,h,d,a=0)=>put(slab,c,x,y,z,w,h,d,0,a)
@@ -867,31 +820,14 @@ const DawnQuay=(()=>{
     block(i%3?ivory:i%2?blue:gold,x,height(x,z)+.05,z,r*.054,.058,r===4?.76:.24,a)
    }
   }
-  const cream=0xf1dfb8,rock=0xb9a88c,rock2=0xa39378;
-  spans.forEach(({deck,left,right},k)=>{
+  spans.forEach(({deck},k)=>{
    const red=k===0;
    deck.forEach(([x,z],i)=>{
     const [a,b]=deck[max(0,i-1)],[c,d]=deck[min(deck.length-1,i+1)];
-    const yaw=atan2(b-d,c-a),slope=Math.atan2(height(c,d)-height(a,b),c-a);
-    const h=height(x,z),u=(x-left)/(right-left);
+    const slope=Math.atan2(height(c,d)-height(a,b),c-a);
+    const h=height(x,z);
     const tile=red?(i%2?0xa8683a:0x935731):(i%2?ivory:0xdcc79c);
     put(slab,tile,x,h-.05,z,.44,.21,5.98,slope);
-    for(const q of [-1,1]){
-     const Z=z+q*2.94;
-     if(red){
-      if(i%3===0)put(slab,0xb93f2c,x,h+.45,Z,.16,.95,.16,0,yaw);
-      put(slab,0xcf4d33,x,h+.85,Z,.46,.13,.18,slope,yaw);
-      put(slab,0xb93f2c,x,h+.5,Z,.46,.08,.1,slope,yaw);
-     }else{
-      put(slab,i%2?cream:0xe2cfa6,x,h+.32,Z,.48,.62,.3,slope,yaw);
-      put(slab,ivory,x,h+.68,Z,.5,.12,.42,slope,yaw);
-      // Ba nhịp đá, chân trụ xuống tận lòng kênh.
-      const offset=abs((u*3)%1-.5)*2;
-      const low=(1-offset*offset)*max(0,h-.39)-.08;
-      put(slab,offset>.72?rock2:rock,x,(low+h)/2,Z,.49,max(.12,h-low),.4,0,yaw);
-      if(i%4===0)put(slab,cream,x,h+.47,Z,.32,1,.41,0,yaw);
-     }
-    }
    });
   });
   // Giữ cầu mái xanh phía đông.
