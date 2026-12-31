@@ -136,6 +136,8 @@ s0=s0.replace("     `).replace('#include <emissivemap_fragment>',`#include <emis
 s0=s0.replace("leaf.material=colorsOfFall[[0,1,0,2,1][i%5]];","const blossom=Z===-1&&D.objects.some(o=>o.type==='bloom'&&o.x===tr.position.x&&o.z===tr.position.z);\n    leaf.material=colorsOfFall[blossom?3:[0,1,0,2,1][i%5]];",1)
 s0=s0.replace("singleProp?0:Z===7?","singleProp?0:(Z===7||Z===6)?",1)
 s0=s0.replace("   if(mesh.userData.foreground93.type==='span')continue;","   if(Z===6&&['palm','coral'].includes(mesh.userData.foreground93.type)){\n    const o=mesh.userData.foreground93;\n    const distance=Math.hypot(o.x-hx,o.z-hz);\n    mesh.visible=distance<(o.type==='palm'?40:27)&&o.z<hz+9;\n    mesh.castShadow=distance<17;\n    if(!mesh.visible)continue\n   }\n   if(mesh.userData.foreground93.type==='span')continue;",1)
+exec(open("vung-ve/ghep.py",encoding="utf-8").read())
+dau,s0=ghep(dau,s0)
 open('canh-suoi.js','w',encoding='utf-8',newline='\n').write(dau+s0+s);s=s0
 # trang chơi thử: vào thẳng Bờ Suối bằng nhân vật giả, không ghi bản lưu nào
 t=open('ban-xoay.html' if '--chinh' in sys.argv else '_xoay.html',encoding='utf-8').read()
