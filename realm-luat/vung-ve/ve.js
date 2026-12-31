@@ -39,7 +39,7 @@ function datVung(d,p,chart,images){
    mesh.position.set(x,height(x,z)-.08,z)
    scene.add(mesh)
    const image=new Image()
-   image.onload=()=>mesh.add(khoiVe(T,image,width,p.khoi[name]))
+   image.onload=()=>mesh.add(p.model?.(T,name,width)||khoiVe(T,image,width,p.khoi[name]))
    image.src=images[name]
    return {mesh,x,z,width}
   })
