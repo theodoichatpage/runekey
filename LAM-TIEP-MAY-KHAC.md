@@ -121,6 +121,7 @@ Quy tắc cho mọi bên:
 7. Lối đi đúng hình nhưng phải đủ rộng để di chuyển thoải mái (chủ dự án chê bản đầu của Bãi San Hô quá hẹp). Mẫu: `art/pc2-rung-3112` commit `07198ab` nới đường cát, cầu và đoạn cua từ 713 lên 1.215 ô, bài kiểm `verify-chart.cjs`.
 8. Thành Bình Minh: chủ dự án chọn bản Codex máy hai (`c02e39f`) làm nền, đã ghép vào nhánh chung. Cầu đỏ cong, cầu đá, nhà và phố chợ rõ hơn lấy từ bản Claude ở commit `f853d85` (`vung-xa.js`, `DawnQuay`), Codex Chrome nhóm A đưa sang, giữ nguyên lối đi rộng.
 9. Máy Cloud không có GPU nên không chấm FPS ở đó, đừng cắt chi tiết vì FPS Cloud; Claude đo trên máy thật, cần ít nhất 30.
+10. Công trình nên dựng theo cách của nhóm C: `realm-luat/vung-ve/ve.js` (`khoiVe`) lấy màu và dáng thẳng từ ảnh vẽ nền trong suốt `khuon-ve/NN-<ten>.png` rồi dựng thành khối 3D. Mẫu đạt: 14, 16. Không dùng đá đa giác trơn, thác phẳng. Đã ghép: 13-16 (57-59 FPS khi đi), 08 (59 FPS, còn thô, nhóm D sửa).
 
 - Nút "Bản đồ" trong `thu-vung.html` chỉ hiện hình vẽ, không chứng minh địa hình đã đúng. Muốn nghiệm thu thì vẽ lối đi thật đè lên hình.
 - Người làm tiếp ở máy hoặc tài khoản khác: bắt đầu từ nhánh `handoff/bo-suoi-4huong-3112`, là bản mới nhất. Codex trên máy hai dựng ở nhánh `art/pc2-rung-3112`, xong từng vùng thì đẩy; Claude thử rồi ghép vào nhánh này. Không để hai bên cùng sửa một vùng.
