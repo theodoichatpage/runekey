@@ -513,15 +513,16 @@ function RKIslandField(d){
  }};
 }
 function loadCoral(d){
- const {shore}=CoralChart,paths=chartLines(CoralChart,1.6),spawn=[8,42],boss=[78,7]
+ d.chart=CoralChart
+ const {shore}=CoralChart,paths=chartLines(CoralChart),spawn=[8,42],boss=[78,7]
  const objects=CoralChart.objects.filter(o=>clearance(paths,o.x,o.z)>o.radius+.21)
  const decks=CoralChart.cau.map((p,i)=>[i===3?'stair':'timber',deckLine(p)])
  CoralChart.decks=decks
  const land=shore.split('')
  for(let k=0;k<4500;k++){
   const x=k%90+.5,z=(k/90|0)+.5
-  if(clearance(paths,x,z)<.1)land[k]='1'
-  if(decks.some(([t,p])=>t!=='stair'&&p.slice(3,-3).some(([a,b])=>Math.hypot(a-x,b-z)<1.65)))land[k]='0'
+  if(clearance(paths,x,z)<.52)land[k]='1'
+  if(decks.some(([t,p])=>t!=='stair'&&p.slice(3,-3).some(([a,b])=>Math.hypot(a-x,b-z)<CHART_BRIDGE+.22)))land[k]='0'
  }
  Object.assign(d,{paths,spawn,boss,objects,expanded:true,hills:[],water:[['coast']],occluders:objects.map((_,i)=>i)})
  const data=new Uint8Array(4500)
@@ -599,7 +600,7 @@ function coralCoast({put,T,stone,slab,log,merge,height,scene,motions}){
  }
  merge(true,{type:'arch'})
  for(const [type,deck]of CoralChart.decks){
-  const arch=type==='arch',pier=type==='pier',half=arch?1.87:pier?2:1.5
+  const arch=type==='arch',pier=type==='pier',half=CHART_BRIDGE+.52
   for(let j=1;j<deck.length;j++){
    const [x0,z0]=deck[j-1],[x1,z1]=deck[j],x=(x0+x1)/2,z=(z0+z1)/2
    const yaw=Math.atan2(z0-z1,x1-x0),len=Math.hypot(x1-x0,z1-z0),h=height(x,z)
@@ -770,8 +771,10 @@ const DawnQuay=(()=>{
 })();
 
 // Coordinates in the signed-off drawings refer to the whole frame, including the margins.
-function chartLines(c,width=1.55){
- return [...c.duong,...c.cau].map((p,j)=>[j<c.duong.length?width:1.36,...p.map((v,i)=>v*(i%2?.5:.9)-.5)])
+// World-cell radii. Keep room for sidestepping mobs even on curved decks.
+const CHART_ROAD=2.7,CHART_BRIDGE=2.45
+function chartLines(c,width=CHART_ROAD){
+ return [...c.duong,...c.cau].map((p,j)=>[j<c.duong.length?width:Math.min(width,CHART_BRIDGE),...p.map((v,i)=>v*(i%2?.5:.9)-.5)])
 }
 function deckLine(p){
  const deck=[]

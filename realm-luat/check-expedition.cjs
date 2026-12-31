@@ -5,12 +5,29 @@ const s=read('../choi/meadow/terrain.js')
 const atlas=JSON.parse(read('canh-suoi.js').split('const DayAtlas=')[1].split(';')[0]);let d;
 const RKRoutes=[],reveal=()=>{}
 let RK=eval('({W:90,H:50,'+s.slice(s.indexOf('shape(id)'),s.indexOf('load(i){'))+'})')
+// Fail on narrow centerline samples even if a one-cell path still connects both ends.
+function verifyWidth(grid,chart){
+ for(const [lines,minRadius] of [[chart.duong,2.4],[chart.cau,2.25]])for(const line of lines){
+  for(let j=2;j<line.length;j+=2){
+   const a=line[j-2]*.9,b=line[j-1]*.5,dx=line[j]*.9-a,dz=line[j+1]*.5-b
+   const steps=Math.ceil(Math.hypot(dx,dz)*4)
+   for(let n=0;n<=steps;n++){
+    const x=a+dx*n/steps,y=b+dz*n/steps
+    for(let i=Math.floor(x-3);i<=x+3;i++)for(let k=Math.floor(y-3);k<=y+3;k++){
+     if(i<1||i>=89||k<1||k>=49||Math.hypot(i+.5-x,k+.5-y)>minRadius)continue
+     assert.equal(grid[k][i],0,'Narrow passage near '+i+','+k+' on '+chart.hinh)
+    }
+   }
+  }
+ }
+}
 function test(){
  let m=RK.map(0,{groups:Array.from({length:32},()=>({})),items:Array.from({length:16},()=>({}))})
  const q=[[m.px,m.py,0]],found=new Set([m.py*90+m.px])
  for(const [x,y,n] of q)for(let [a,b]of [[1,0],[0,1],[-1,0],[0,-1]]){
  let i=x+a,j=y+b,k=j*90+i;if(!m.g[j][i]&&!found.has(k)){found.add(k);q.push([i,j,n+1])}}
  assert.equal(q.length,m.road.length)
+ if(d.chart)verifyWidth(m.g,d.chart)
  if(d.zone===6)for(const [x,y] of [[8,42],[13,39],[44,34],[78,7]])assert(found.has(y*90+x))
  const boss=q.find(([x,y])=>x===d.boss[0]&&y===d.boss[1])
  assert(boss)
