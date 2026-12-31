@@ -211,6 +211,7 @@ const RKExpedition=(()=>{
  }));
  snow.occluders=snow.objects.flatMap((o,i)=>oldOcclusion.has(o)?[i]:[]);
  snow.expanded=true;
+ globalThis.RKDrawn?.[11]?.build(snow,chartLines,clearance);
  DawnQuay.build(atlas[-1]);loadCoral(atlas[6]);
  for(const [key,roads] of Object.entries(plans)){
   const z=+key,d=atlas[z],end=roads[0].slice(-2);
