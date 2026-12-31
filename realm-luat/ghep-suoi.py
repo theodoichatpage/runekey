@@ -79,6 +79,8 @@ def MOI(z,nuoc,ca):
 MOI('Z','waterAt',"mix('+MT.CA+',")
 R("i<(Z===11?120:25)","i<(Z===11?MT.on?0:120:25)")
 # Tháp canh dùng bộ dựng cảnh riêng: cùng chân trời, cây và sương
+R(" for(let [a,d,u,v] of segments)for(let i=0;i<105;i++){"," if(Z===11&&TUYET.on)TUYET.duong(b,path,rand);\n for(let [a,d,u,v] of segments)for(let i=0;i<105;i++){")
+R("if(ice&&TUYET.ve(t,h,{T,P,x,z,Z}))return;","if(Z===11&&TUYET.on&&window.RKRelics?.draw(t,{...q,B:(c,a,b,d,w,h,...r)=>q.B(c,a,b,d,w,h>.3?h+.06:h,...r)}))return;if(ice&&TUYET.ve(t,h,{T,P,x,z,Z}))return;")
 # Núi Tuyết: mặt tuyết pixel, sỏi, bụi quả đỏ, nắng xiên ấm, bóng xanh tím, nền trời xanh nhạt
 R("    float z=field.z-22.5;\n         float dx=field.x;","    ${Z===11&&TUYET.on?TUYET.DAT:''}\n    float z=field.z-22.5;\n         float dx=field.x;")
 R("MT.init(Z,{T,scene,height,nuoc:waterAt,xaDuong:dist});dressing();","MT.init(Z,{T,scene,height,nuoc:waterAt,xaDuong:dist});dressing();if(Z===11&&TUYET.on)TUYET.vun({T,scene,height,D,xa:dist,nuoc:waterAt});")
@@ -99,16 +101,26 @@ R("(guard?'-pixel-clear93':'-pixel-day')","(guard?'-pixel-clear93':'-pixel-day')
 # cây hình trụ thô ở nửa đông bản đồ: thay bằng cùng loại cây lá như nửa tây, gốc giữ nguyên
 R("nursery[i%3===2&&i!==14?'oak':'tree_maple_2'].clone()","nursery.tree_maple_2.clone()");R("if(i%3===2&&i!==14)tr.scale.set(h*.56,h*.76,h*.56);\n  else if(","if(")
 MOI('3','(x,z)=>z>17.5&&z<44.5?Math.abs(x-creek(z))-1.1:9','mix(${MT.CA},')
-open('canh-suoi.js','w',encoding='utf-8',newline='\n').write(c[:K]+s0+s);s=s0
+dau=c[:K];i=dau.index('\n')+1;dau=dau[:i]+'window.RKRelics?.paths(DayAtlas[11]);\n'+dau[i:] # nhánh đường của phe-tich.js, chỉ Núi Tuyết
+open('canh-suoi.js','w',encoding='utf-8',newline='\n').write(dau+s0+s);s=s0
 # trang chơi thử: vào thẳng Bờ Suối bằng nhân vật giả, không ghi bản lưu nào
 t=open('_xoay.html',encoding='utf-8').read()
 import json,glob,os
 GJ={os.path.basename(f)[:-7]:json.load(open(f)) for f in glob.glob('xoay/*_g[0-9][0-9]2d.json')};assert len(GJ)==30
 # tà áo bay cùng chiều gió của cảnh: chỉ khi đứng hoặc thủ thế, đang ở Bờ Suối, từ bước 8
 GIO='''<script>window.GIO=(()=>{const J=%s,A={};return(K,t,now,trai)=>{if(BS.n<8||CANH.key!==2||view!='battle')return null;const d=/^(dung|thu)/.exec(t);if(!d)return null;const k=K.replace('_d','_g');if(!J[k])return null;let a=A[k];if(!a){a=A[k]=new Image();a.src='xoay/'+k+'2d.webp'}if(!a.complete||!a.naturalWidth)return null;const n=d[1]+(trai?'n':'p')+(now/(d[1]=='dung'?280:215)|0)%%4;return{t:n,q:J[k][n],A:a}}})()</script>'''%json.dumps(GJ,separators=(',',':'))
-a='<script src="canh.js"></script>';assert t.count(a)==1;t=t.replace(a,'<script src="suoi.js"></script><script src="nui-suoi.js"></script><script src="suoi-12.js"></script><script src="vung-xa.js"></script><script src="moi-truong.js"></script><script src="vat-v4.js"></script><script src="vat-moi.js"></script><script src="canh-suoi.js"></script>'+GIO)
+# cỡ quái theo loài, tính bằng số lần chiều cao người (người cao khoảng 2 ô); chỉ đổi hình vẽ, không đụng máu, sát thương, ô đứng
+def Q(a,b):
+    global t
+    assert t.count(a)==1,(t.count(a),a[:90]);t=t.replace(a,b)
+Q("const monSm=m=>","""const CO={'Slime':.55,'Hình Nộm Rơm':1,'Hình Nộm Bao Bố':.95,'Quỷ Lùn Sừng':.75,'Ếch Độc':.6,'Cua Đỏ':.52,'Dơi Ma':.75,'Goblin':.78,'Nấm Quỷ':.85,'Goblin Cung Thủ':.82,'Sói Ma':.72,'Orc Trinh Sát':1.05,'Sứa Điện':.85,'Người Cá Gai':.95,'Bạch Tuộc':.8,'Cá Mập Quỷ':1.15,'Ong Bắp Cày':.65,'Nhện':.6,'Cú Ma':.75,'Treant Hắc Ám':1.35,'Bọ Cạp':.8,'Rắn Cát':.9,'Xác Ướp':1,'Quỷ Cát':1.15,'Ma Đầm Lầy':1,'Thây Ma Đầm':1,'Cá Sấu':1.05,'Phù Thủy Đầm':.95,'Dơi Hang':.75,'Quỷ Lửa':1.05,'Orc':1.15,'Người Đá':1.35,'Sói Tuyết':.75,'Người Tuyết':1.2,'Yeti':1.3,'Phượng Băng':.85,'Bộ Xương':1,'Ác Quỷ Đỏ':.95,'Rồng Con':1,'Hiệp Sĩ Ma':1.1,'Ma Trơi':.7,'Bóng Chữ':.95,'Mắt Hư Không':.85,'Thiên Thạch':1.3,'Long Nhân':1.15,'Phi Long':1.2,'Kỳ Nhông Dung Nham':.75,'Hiệp Sĩ Băng':1.1,'Tinh Linh Băng':1,'Golem Băng':1.35,'Thiên Binh Sa Ngã':1.1,'Sư Thứu':1.15,'Tượng Thần Canh':1.35,'Golem Phù Văn':1.4,'Sách Ma':.65,'Pháp Sư Hắc Ám':.95},COQ=n=>2*(CO[n]||1);
+const monSm=m=>""")
+Q("h:(MSM.has(tt(c)[0])?.7:1.12)+(c%4)*.03,","h:COQ(tt(c)[0])*(.95+(c%4)*.03),")
+Q("h:q.boss?2.9:(MSM.has(q.t[0])?.8:1.3)*(en&&B.m.el?1.25:1),","h:q.boss?3.6:COQ(q.t[0])*(en&&B.m.el?1.15:1),")
+Q("(wide&&e.t=='mon'&&!e.en?(e.q.boss?.8:.79):1)","1")
+a='<script src="canh.js"></script>';assert t.count(a)==1;t=t.replace(a,'<script src="suoi.js"></script><script src="nui-suoi.js"></script><script src="suoi-12.js"></script><script src="vung-xa.js"></script><script src="moi-truong.js"></script><script src="phe-tich.js"></script><script src="vat-v4.js"></script><script src="vat-moi.js"></script><script src="canh-suoi.js"></script>'+GIO)
 V="""<script>(async()=>{const q=new URLSearchParams(location.search);if(q.get('tay')==='1')return;for(let i=0;i<150&&!(window.DICHVU&&window.T0);i++)await new Promise(r=>setTimeout(r,100));
-const c=ALLC.includes(q.get('lop'))?q.get('lop'):'paladin',l=Math.max(1,Math.min(60,+q.get('cap')||60));const nr=Math.random;let sd=+q.get('seed')||673;Math.random=()=>{sd=(Math.imul(sd,1664525)+1013904223)>>>0;return sd/4294967296};await T0(c,l,2);Math.random=nr;if(q.get('en')==='1')setUI('en');window.VAOXONG=true})()</script><script src="do-khung.js"></script><script src="hud-moi.js"></script><script src="font-game.js"></script>"""
+const c=ALLC.includes(q.get('lop'))?q.get('lop'):'paladin',l=Math.max(1,Math.min(60,+q.get('cap')||60));const nr=Math.random;let sd=+q.get('seed')||673;Math.random=()=>{sd=(Math.imul(sd,1664525)+1013904223)>>>0;return sd/4294967296};{const im=RK.image;RK.image=function(){const a=im.apply(this,arguments);if(CANH.key===11&&TUYET.on&&window.RKRelics)a.addEventListener('load',()=>{const c=document.createElement('canvas'),W=c.width=a.naturalWidth,H=c.height=a.naturalHeight,b=c.getContext('2d');b.drawImage(a,0,0);b.scale(W/90,H/50);b.lineCap=b.lineJoin='round';b.strokeStyle='#dfe9f6a0';b.lineWidth=.9;for(const[r,...p]of CANH.D.paths.slice(8)){b.beginPath();for(let i=0;i<p.length;i+=2)b.lineTo(p[i]+.5,p[i+1]+.5);b.stroke()}a.src=c.toDataURL()},{once:true});return a}}const vg=+(q.get('vung')??2);await T0(c,l,vg>=0&&vg<=17?vg:2);Math.random=nr;if(q.get('en')==='1')setUI('en');window.VAOXONG=true})()</script><script src="do-khung.js"></script><script src="hud-moi.js"></script><script src="font-game.js"></script>"""
 i=t.rindex('</body>') if '</body>' in t else len(t);t=t[:i]+V+t[i:]
 # số sát thương gọn: cộng dồn theo từng con, đứng lệch bên, chớp nhẹ hơn. Chỉ hiển thị, chỉ ở Bờ Suối
 def U(a,b):
@@ -136,6 +148,8 @@ K("  if(feather.width<w)feather.width=Math.ceil(w/64)*64;\n  if(feather.height<h
   const feather=e.c,fg=e.g;if(feather.width<w)feather.width=Math.ceil(w/64)*64;
   if(feather.height<h)feather.height=Math.ceil(h/64)*64;
 """)
+# vật cao che cả quái đứng xa phía sau, tính theo tia nhìn từ máy quay
+K("E.some(e=>e.y<o.y&&o.y-e.y<6&&Math.abs(e.x-o.x)<o.r+1.3)","E.some(e=>e.y<o.y&&o.y-e.y<30&&Math.abs(e.x+(c.position.x-e.x)*(o.y-e.y)/Math.max(1,c.position.z-e.y)-o.x)<Math.max(o.r,(bounds(o).max.x-o.box.min.x)*.5)+(o.y-e.y<6?1.3:.9))")
 K("eraseSoft(g,dst,X,Y,ww,hh);","eraseSoft(g,dst,X,Y,ww,hh,o);")
 K("if(cx+1.55*rx<x||cx-1.55*rx>x+w||cy+1.55*ry<y||cy-1.55*ry>y+h){g","const xa=cx+1.55*rx<x||cx-1.55*rx>x+w||cy+1.55*ry<y||cy-1.55*ry>y+h;if(xa&&src!==scratch95){g")
 K("  fg.save();fg.translate(cx-x,cy-y);","  if(!xa){fg.save();fg.translate(cx-x,cy-y);")

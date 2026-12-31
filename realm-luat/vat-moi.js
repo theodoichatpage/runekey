@@ -95,6 +95,14 @@ const DAT=`{
  diffuseColor.rgb*=mix(vec3(.82,.88,1.09),vec3(1.30,1.25,1.18),smoothstep(.12,.72,v));
  if(h>.978)diffuseColor.rgb*=1.+.20*xa;else if(h<.022)diffuseColor.rgb*=mix(vec3(1.),vec3(.76,.82,1.),xa);
 }`;
+/* đường mòn: tuyết bị giẫm xẹp, hai vệt lún, lộ đất và sỏi, mép tuyết vun */
+function duong(b,path,r){
+ const ve=(w,c,dx=0,dy=0)=>{b.strokeStyle=c;b.lineWidth=w;for(const[k,...p]of path){b.beginPath();for(let i=0;i<p.length;i+=2)b.lineTo(p[i]+.5+dx,p[i+1]+.5+dy);b.stroke()}};
+ ve(2.5,'#c3cfe2');ve(1.9,'#a9b3c6');
+ for(const[k,...p]of path)for(let i=2;i<p.length;i+=2){const[a,c,x,y]=p.slice(i-2,i+2),L=Math.hypot(x-a,y-c),nx=-(y-c)/L,ny=(x-a)/L,o=(t,d)=>[a+.5+(x-a)*t+nx*d,c+.5+(y-c)*t+ny*d];
+  for(let j=0;j<L*26;j++){const t=r(),g=r(),d=g<.45?(r()-.5)*1.5:(r()<.5?-1:1)*(.95+r()*.5),[X,Y]=o(t,d),w=.12+r()*.34,h=.1+r()*.2;b.fillStyle=g<.45?['#8f8c98','#9d9aa3','#8493b0','#b7c0d0'][j%4]:['#f4f9ff','#dfe9f7','#bbd6eb','#eaf2fc'][j%4];b.fillRect(X-w/2,Y-h/2,w,h)}
+  for(let j=0;j<L*7;j++){const t=(j+r()*.6)/(L*7),[X,Y]=o(t,(j%2?.42:-.42)+(r()-.5)*.12);b.fillStyle='#6c6d84';b.fillRect(X-.1,Y-.06,.2,.13)}}
+}
 /* cụm sỏi và bụi quả đỏ ven chân đá: một lưới, một lần vẽ, không có va chạm */
 function vun({T,scene,height,D,xa,nuoc}){
  const G=lo(),V=[],C=[],col=new T.Color();let sd=4177;const r=()=>(sd=(Math.imul(sd,1664525)+1013904223)>>>0)/4294967296;
@@ -114,5 +122,5 @@ function vun({T,scene,height,D,xa,nuoc}){
  G.ra(T,(g,c)=>{const p=g.attributes.position.array;col.setHex(c);for(let i=0;i<p.length;i+=3){V.push(p[i],p[i+1],p[i+2]);C.push(col.r,col.g,col.b)}g.dispose()});
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(V,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.computeVertexNormals();
  const m=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));m.name='SoiBuiTuyet';m.castShadow=m.receiveShadow=true;scene.add(m);return V.length/9}
-return{on,giu:!/[?&]giu=0/.test(location.search),DAT,vun,ve(t,h,q){const f=(q.Z===11&&!/[?&]alpine=0/.test(location.search)&&window.RKAlpine?.[t])||{pine:thong,cliff:vach,gem:bang}[t];if(!on||!f)return false;const G=lo();f(h,xuc(q.x,q.z),G);G.ra(q.T,q.P);return true}}
+return{on,giu:!/[?&]giu=0/.test(location.search),DAT,duong,vun,ve(t,h,q){const f=(q.Z===11&&!/[?&]alpine=0/.test(location.search)&&window.RKAlpine?.[t])||{pine:thong,cliff:vach,gem:bang}[t];if(!on||!f)return false;const G=lo();f(h,xuc(q.x,q.z),G);G.ra(q.T,q.P);return true}}
 })();

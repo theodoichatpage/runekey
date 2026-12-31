@@ -38,7 +38,7 @@ const OCC=(()=>{let L=null,of=null;const BO=new Set(['tree']);
   const r=H*c.projectionMatrix.elements[5]*.5/Math.max(1,c.position.z-actor.y);
   gap93=[W*(1+p.x)*.5,H*(1-p.y)*.5,1.02*r,1.52*r]
  }
- if(!L||of!==CANH.cur)build();const R=L.filter(o=>(!o.mesh||o.mesh.material.opacity>.021)&&E.some(e=>e.y<o.y&&o.y-e.y<6&&Math.abs(e.x-o.x)<o.r+1.3));
+ if(!L||of!==CANH.cur)build();const R=L.filter(o=>(!o.mesh||o.mesh.material.opacity>.021)&&E.some(e=>e.y<o.y&&o.y-e.y<30&&Math.abs(e.x+(c.position.x-e.x)*(o.y-e.y)/Math.max(1,c.position.z-e.y)-o.x)<Math.max(o.r,(bounds(o).max.x-o.box.min.x)*.5)+(o.y-e.y<6?1.3:.9)));
   if(Azure.root.visible&&Azure.root.parent){const h=Azure.root.position;if(E.some(e=>e.t!='hero'&&e.y<=h.z&&h.z-e.y<4&&Math.abs(e.x-h.x)<2.2)){A.x=h.x;A.y=h.z;R.push(A)}}return R}
  const m=new THREE.Matrix4(),w=new THREE.Matrix4();
  const coords=new Float64Array(6);function ve(g,P,M,W,H){const e=M.elements;for(let i=0;i<P.length;i+=9){const q=coords;let ok=1;for(let j=0;j<9;j+=3){const x=P[i+j],y=P[i+j+1],z=P[i+j+2],d=e[3]*x+e[7]*y+e[11]*z+e[15];if(d<.2){ok=0;break}q[j/3*2]=((e[0]*x+e[4]*y+e[8]*z+e[12])/d+1)*W/2;q[j/3*2+1]=(1-(e[1]*x+e[5]*y+e[9]*z+e[13])/d)*H/2}
