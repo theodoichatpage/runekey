@@ -13,7 +13,8 @@ for(const cls of ['paladin','berserk','mage','sage','archer']){
 const SKD=vm.runInNewContext('('+html.split('const SKD=')[1].split('};')[0]+'})');
 const CAM={fx:[],E:{x:385,y:190,h:96}};
 let calls=0,draws=0;
-const ctx=new Proxy({},{get:()=> (...args)=>{
+const ctx=new Proxy({},{get:(_,name)=> (...args)=>{
+ if(name==="getImageData"||name==="createImageData")return {data:new Uint8ClampedArray(200*144*4)};
  for(const arg of args)if(typeof arg==='number')assert.ok(Number.isFinite(arg));
  draws++;
 }});
@@ -46,7 +47,13 @@ for(const id of ['slime','ech_doc','cua_do','nam_quy','doi_ma','thuy_quy']){
  for(const t of [0,180,320,550])frames.add(env.monAnim(id,0,1000-t).src);
 }
 assert.equal(frames.size,24);
+const all=new Set();
+for(const id of ['slime','ech_doc','cua_do','nam_quy','doi_ma','thuy_quy']){
+ for(let n=0;n<8;n++)all.add(env.monAnim(id,n/5,0).src);
+ for(const t of [0,180,320,395])all.add(env.monAnim(id,0,1000-t).src);
+}
+assert.equal(all.size,72);
 assert.equal(env.monAnim('goblin'),null);
 assert.equal(env.monAtk({name:'Ếch Độc'}),'x');
 assert.equal(CAM.fx[0].fix.tip[0],12);
-console.log('PASS 60 glyphs / 180 casts / 24 poses / stock fallback / runeart=0');
+console.log('PASS 60 glyphs / 180 casts / 72 poses / stock fallback / runeart=0');

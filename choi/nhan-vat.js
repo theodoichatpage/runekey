@@ -133,29 +133,37 @@ window.RKVeil={paint,lift,duration:1860,swap:.55};
     g.lineTo(p[k]+(p[k+2]-p[k])*t,p[k+1]+(p[k+3]-p[k+1])*t);
    }
   }
-  g.lineJoin='bevel';g.lineCap='square';
-  g.globalAlpha=.94*opacity;g.strokeStyle='#211735';g.lineWidth=1.65;g.stroke();
-  g.globalAlpha=opacity;g.strokeStyle=def.color;g.lineWidth=1.15;g.stroke();
-  g.strokeStyle='#fff8da';g.lineWidth=.52;g.stroke();g.restore();
+  g.lineJoin='miter';g.miterLimit=1.6;g.lineCap='butt';
+  g.globalAlpha=.94*opacity;g.strokeStyle='#211735';g.lineWidth=1.29;g.stroke();
+  g.globalAlpha=opacity;g.strokeStyle=def.color;g.lineWidth=.83;g.stroke();
+  g.translate(-.07,-.075);g.strokeStyle='#fff8da';g.lineWidth=.32;g.stroke();
+  if(progress>.84){
+   g.fillStyle='#fff4bc';g.globalAlpha=opacity*(progress-.84)*6;
+   for(const x of [-4.45,4.45]){
+    g.beginPath();g.moveTo(x,-.6);g.lineTo(x+.32,0);g.lineTo(x,.6);g.lineTo(x-.32,0);g.closePath();g.fill();
+   }
+  }
+  g.restore();
  }
  function rune(g,t,a,e,q){
   const ms=t*q.d,wind=Math.min(1,ms/q.delay),after=Math.max(0,(ms-q.delay)/390);
   const target=q.def.self?a:e,dir=target.x<a.x?-1:1;
-  const size=Math.max(44,Math.min(98,a.h*.59));
+  const size=.75*Math.max(44,Math.min(98,a.h*.59));
   const r=Math.max(0,(wind-.72)/.28),v=r*r*(3-2*r);
   const x0=a.x+dir*Math.max(size*.84,a.h*.68),y0=a.y-a.h*.24;
-  const x=x0+(target.x-x0)*v,y=y0+(target.y-target.h*(q.def.self?-.22:.24)-y0)*v-Math.sin(v*Math.PI)*size*.48;
+  const impactX=target.x+(q.def.self?0:dir*size*.64);
+  const x=x0+(impactX-x0)*v,y=y0+(target.y+target.h*(q.def.self?.27:.12)-y0)*v-Math.sin(v*Math.PI)*size*.48;
   const opacity=Math.min(1,(1-after)*1.4);
   if(!q.def.self&&v>0&&v<1){
    g.fillStyle=q.def.color;g.globalAlpha=.74;
-   for(let j=1;j<5;j++)g.fillRect(x+(x0-x)*j*.09,y+(y0-y)*j*.09,6-j,6-j);
+   for(let j=1;j<5;j++)g.fillRect(x+(x0-x)*j*.09,y+(y0-y)*j*.09,(6-j)*.75,(6-j)*.75);
   }
   carve(g,x,y,size*(.84+.16*wind+.28*after),q.def,Math.min(1,wind*1.7),opacity);
   if(after>0){
    g.fillStyle=q.def.color;g.globalAlpha=opacity;
    for(let j=0;j<8;j++){
     const angle=j*Math.PI/4,d=size*(.48+.54*after);
-    g.fillRect(x+Math.cos(angle)*d-2,y+Math.sin(angle)*d-2,5,5);
+    g.fillRect(x+Math.cos(angle)*d-1.5,y+Math.sin(angle)*d-1.5,3,3);
    }
   }
  }
@@ -168,30 +176,88 @@ window.RKVeil={paint,lift,duration:1860,swap:.55};
  // Render once per pose, never read back the canvas during combat.
  const ids=['slime','ech_doc','cua_do','nam_quy','doi_ma','thuy_quy'];
  const boxes=[[28,24,406,427],[509,31,457,420],[1016,95,500,359],[16,518,418,452],[442,551,528,411],[985,506,539,475]];
+ // Joint poses are baked once. The combat loop only selects an existing frame.
  const poses=new Map(),sheet=im('rune_pets.png'),stock=monAnim;
+ const beat=[135,160,128,225,82,172];
+ const clamp=x=>Math.max(0,Math.min(1,x));
+ function pose(src,i,j){
+  const c=document.createElement('canvas'),W=c.width=src.width,H=c.height=src.height;
+  const g=c.getContext('2d'),s=Math.sin(j*Math.PI/4),b=(1-Math.cos(j*Math.PI/4))/2;
+  const hit=j>=8,u=hit?[-.64,1,.65,-.18][j-8]:0;
+  const dst=g.createImageData?.(W,H),pixels=src.pix;
+  if(!pixels||!dst?.data)g.drawImage(src,0,0);
+  else{
+   const out=new Uint32Array(dst.data.buffer);
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const X=x/W-.5,Y=y/H,side=X<0?-1:1,flank=clamp((Math.abs(X)-.21)*5);
+    const high=clamp((.92-Y)*1.18);
+    let dx=0,dy=0;
+    switch(i){
+     case 0:{ // Slime: elastic landing, sprout lags behind the body.
+      const bounce=hit?u*.10:b*.034;
+      dy=-high*bounce;dx=-X*bounce*.72+clamp((.38-Y)*4)*(.049*s+.06*u);break;
+     }
+     case 1:{ // Frog: paired expanding vocal sacs; legs coil before the hop.
+      const cx=X+.08-side*.22,cy=Y-.43;
+      const air=clamp(1-19*(cx*cx+cy*cy))*(hit?.28*(1-u):.34*b);
+      dx=cx*air-.038*u*high;dy=cy*air-high*(.009*s+.067*u);break;
+     }
+     case 2:{ // Crab: lift opposing pincers; close both on the snap.
+      const claw=clamp((.67-Y)*4)*clamp((Math.abs(X)-.12)*6);
+      dx=-side*claw*(.018*b+.058*u);dy=-claw*(side*s*.05+.032*u);
+      dy-=clamp((Y-.62)*4)*flank*Math.max(0,s*side)*.026;break;
+     }
+     case 3:{ // Mushroom: sleepy nod, cap tilts around its stalk.
+      const brim=clamp((.76-Y)*5);
+      dx=brim*(.023*s-.055*u);dy=brim*(X*(.095*s-.19*u)+.021*b-.028*u);break;
+     }
+     case 4:{ // Bat: wing tips lead, torso follows the downstroke.
+      const wing=clamp((Math.abs(X)-.19)*3.7)*clamp((Y-.16)*6);
+      dx=-X*wing*(.09*b+.05*u);dy=wing*(.16*s-.09*u)-.027*s-.046*u;break;
+     }
+     case 5:{ // Water spirit: tail sweep and a delayed fan of the gills.
+      const tail=clamp((X-.2)*4)*clamp((Y-.35)*4),fin=flank*clamp((.54-Y)*6);
+      dx=-tail*(.034*b+.033*u)+fin*side*.018*s;
+      dy=tail*(.092*s-.075*u)+fin*(.032*Math.cos(j*Math.PI/4)-.037*u)-high*.016*b;break;
+     }
+    }
+    const xx=Math.round(x-dx*W),yy=Math.round(y-dy*H);
+    if(xx>=0&&yy>=0&&xx<W&&yy<H)out[y*W+x]=pixels[yy*W+xx];
+   }
+   g.putImageData(dst,0,0);
+  }
+  return Object.assign(c,{naturalWidth:W,naturalHeight:H,complete:true,src:'rune-pet-'+i+'-'+j+'-'});
+ }
  function build(){
   if(poses.size||sheet.naturalWidth!==1536||sheet.naturalHeight!==1024)return;
-  boxes.forEach(([x,y,w,h],i)=>{
-   const frames=[];
-   for(let j=0;j<8;j++){
-    const c=document.createElement('canvas'),W=c.width=Math.round(144*w/h),H=c.height=144;
-    const g=c.getContext('2d'),k=[0,.014,.027,.014,0,.12,-.04,.055][j];
-    g.imageSmoothingQuality='high';
-    const dw=W*(.92+.5*k),dh=H*(.95-k);
-    g.drawImage(sheet,x,y,w,h,(W-dw)/2,H-dh,dw,dh);
-    Object.assign(c,{naturalWidth:W,naturalHeight:H,complete:true,src:'rune-pet-'+i+'-'+j+'-'});
-    frames.push(c);
-   }
-   poses.set(ids[i],frames);
+  const bases=boxes.map(([x,y,w,h],i)=>{
+   const c=document.createElement('canvas'),W=c.width=Math.round(144*w/h),H=c.height=144;
+   const g=c.getContext('2d',{willReadFrequently:true});
+   g.imageSmoothingQuality='high';
+   g.drawImage(sheet,x,y,w,h,W*.045,H*.098,W*.91,H*.895);
+   try{const d=g.getImageData(0,0,W,H);if(d?.data)c.pix=new Uint32Array(d.data.buffer)}catch{}
+   poses.set(ids[i],{i,frames:[Object.assign(c,{naturalWidth:W,naturalHeight:H,complete:true,src:'rune-pet-'+i+'-0-'})]});return c;
   });
+  let n=0;
+  function bake(){
+   const i=n%6,j=1+Math.floor(n/6);
+   poses.get(ids[i]).frames[j]=pose(bases[i],i,j);
+   if(++n<66)schedule();else bases.forEach(c=>delete c.pix);
+  }
+  function schedule(){
+   if(typeof requestIdleCallback==='function')requestIdleCallback(bake,{timeout:80});
+   else if(typeof requestAnimationFrame==='function')requestAnimationFrame(bake);
+   else bake();
+  }
+  schedule();
  }
  if(okI(sheet))build();else sheet.addEventListener('load',build,{once:true});
  monAnim=function(f,phase,at){
-  const frames=poses.get(f);
-  if(!frames)return stock.apply(this,arguments);
+  const item=poses.get(f);
+  if(!item)return stock.apply(this,arguments);
   const now=performance.now(),t=now-(at??-1e9);
-  if(t>=0&&t<470)return frames[t<135?5:t<295?6:7];
-  return frames[Math.abs(Math.floor(now/(f==='doi_ma'?98:184)+(phase||0)*5))%4];
+  const j=t>=0&&t<470?(t<125?8:t<245?9:t<345?10:11):Math.abs(Math.floor(now/beat[item.i]+(phase||0)*5))%8;
+  return item.frames[j]||item.frames[0];
  };
  const attack=monAtk;
  monAtk=function(m,mi,mt,now,G){
@@ -239,13 +305,15 @@ window.MON=(()=>{const J={"archer":{"_h":215,"_m":[9,42,88],"_s":{"n":{"dung0":[
   // khe hở nhỏ giữa hai món khác cấp: lấy màu áo cùng hàng
   const l2=L[a2],A2=K[a2];for(let y=0;y<h;y++){let tr=-1;for(let x=0;x<w;x++){const j=y*w+x;if(l2[j]==2){tr=x;continue}if(!l2[j]||d[j*4+3])continue;let p=x+1;while(p<w&&l2[y*w+p]!=2&&p-x<22)p++;const s=tr>=0&&x-tr<22?(p<w&&l2[y*w+p]==2&&p-x<x-tr?p:tr):-1;if(s<0||p>=w||l2[y*w+p]!=2)continue;const f=(y*w+s)*4,e=j*4;d[e]=A2[f];d[e+1]=A2[f+1];d[e+2]=A2[f+2];d[e+3]=255}}
   const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').putImageData(D,0,0);
+  // bản ở bộ nhớ thường cho bước thu hạt: đọc cv trên card làm khựng một khung hình
+  const cs=document.createElement('canvas');cs.width=w;cs.height=h;cs.getContext('2d',{willReadFrequently:true}).putImageData(D,0,0);
   let vk=q.slice(6);if(tam=='b'||tam=='r'){vk=[];if(gn&&V5.length){gx/=gn;gy/=gn;let m=-1,tx=0,ty=0;for(let j=0;j<V5.length;j+=2){const e=(V5[j]-gx)**2+(V5[j+1]-gy)**2;if(e>m){m=e;tx=V5[j];ty=V5[j+1]}}vk=[gx,gy,tx,ty]}}
-  R={cv,w,h,ax:q[4],ay:q[5],vk,id,P:[...new Set(b)]};if(GH.size>170)GH.delete(GH.keys().next().value);GH.set(id,R);return R}
+  R={cv,cs,w,h,ax:q[4],ay:q[5],vk,id,P:[...new Set(b)]};if(GH.size>170)GH.delete(GH.keys().next().value);GH.set(id,R);return R}
  // thu về đúng cỡ hạt của quái rồi ép vào bảng màu của các cấp đang mặc
  const HT=new Map(),ht=document.createElement('canvas'),hx=ht.getContext('2d',{willReadFrequently:true}),BM=new Map();
  function bang(c,P){const k=c+P;let r=BM.get(k);if(!r){const s=new Set();P.forEach(i=>{const p=J[c]._p[i];for(let j=0;j<p.length;j+=3)s.add(p[j]<<16|p[j+1]<<8|p[j+2])});r=Uint8Array.from([...s].flatMap(v=>[v>>16,v>>8&255,v&255]));BM.set(k,r)}return r}
  function hat(c,R,s,fx=1){const k=R.id+'|'+s+'|'+fx;let o=HT.get(k);if(o)return o;const w=Math.max(1,Math.round(R.w*s*fx)),h=Math.max(1,Math.round(R.h*s)),P=bang(c,R.P);
-  if(ht.width<w||ht.height<h){ht.width=Math.max(ht.width,w);ht.height=Math.max(ht.height,h)}hx.clearRect(0,0,w,h);hx.imageSmoothingEnabled=true;hx.imageSmoothingQuality='high';hx.drawImage(R.cv,0,0,w,h);const D=hx.getImageData(0,0,w,h),d=D.data,nho=new Map();
+  if(ht.width<w||ht.height<h){ht.width=Math.max(ht.width,w);ht.height=Math.max(ht.height,h)}hx.clearRect(0,0,w,h);hx.imageSmoothingEnabled=true;hx.imageSmoothingQuality='high';hx.drawImage(R.cs,0,0,w,h);const D=hx.getImageData(0,0,w,h),d=D.data,nho=new Map();
   for(let i=0;i<d.length;i+=4){if(d[i+3]<=62){d[i+3]=0;continue}d[i+3]=255;const v=(d[i]>>2)<<12|(d[i+1]>>2)<<6|d[i+2]>>2;let b=nho.get(v);if(b==null){let m=1e9;for(let p=0;p<P.length;p+=3){const e=d[i]-P[p],f=d[i+1]-P[p+1],l=d[i+2]-P[p+2],t=e*e*.9+f*f*1.6+l*l*.7;if(t<m){m=t;b=p}}nho.set(v,b)}d[i]=P[b];d[i+1]=P[b+1];d[i+2]=P[b+2]}
   o=document.createElement('canvas');o.width=w;o.height=h;o.getContext('2d').putImageData(D,0,0);if(HT.size>700)HT.delete(HT.keys().next().value);HT.set(k,o);return o}
  // ---- hướng và bước chân
@@ -291,7 +359,10 @@ window.MON=(()=>{const J={"archer":{"_h":215,"_m":[9,42,88],"_s":{"n":{"dung0":[
  // kén vẽ ở lưới 1:1 của Codex rồi phóng nguyên hạt, không để lộ khe giữa các hàng
  const cho={};/* đợi hình tải lần đầu, không chớp hình cũ */const vc=document.createElement('canvas');vc.width=320;vc.height=280;const vg=vc.getContext('2d');
  function veil(g,c,x,y,t,tr){vg.clearRect(0,0,320,280);RKVeil.paint(vg,c,160,182,96,t,tr);const k=350/96;g.save();g.imageSmoothingEnabled=false;g.drawImage(vc,x-160*k,y-182*k,320*k,280*k);g.restore()}
- X2D.draw=(g,img,now)=>{if(!on(S.cls)){if(window.CHINH&&J[S.cls]&&now-(cho[S.cls]=cho[S.cls]||now)<4000)return true;return cu.draw.call(X2D,g,img,now)}const c=S.cls,q=chon(now),m=g.getTransform(),sc=Math.hypot(m.a,m.b)||1,n=window.PXN||(sc*300<165?1:Math.max(2,Math.round(sc*300/135))),s=Math.round(sc*q.z/n*96)/96,X=img.width/2,y=img.height-8-q.up,o=hat(c,q.R,s);
+ // dựng sẵn dáng chiến đấu lúc rảnh, mỗi lượt một dáng, để đòn đầu tiên không khựng
+ let sanK='',ron=0;const RANH=f=>typeof requestIdleCallback=='function'?requestIdleCallback(f,{timeout:400}):setTimeout(f,60);
+ function dungSan(c,b,s){const k=c+b.join('')+'|'+s;if(k==sanK)return;sanK=k;const L=Object.keys(J[c]._s.n).filter(t=>/^(thu|vung|chem|phep|hoi|dau|nhay)/.test(t)),id=++ron,B0=[...b];const lam=()=>{if(id!=ron||S.cls!=c||!L.length)return;const t=L.shift();try{hat(c,ghep(c,'n',t,B0),s)}catch(e){return}RANH(lam)};RANH(lam)}
+ X2D.draw=(g,img,now)=>{if(!on(S.cls)){if(window.CHINH&&J[S.cls]&&now-(cho[S.cls]=cho[S.cls]||now)<4000)return true;return cu.draw.call(X2D,g,img,now)}const c=S.cls,q=chon(now),m=g.getTransform(),sc=Math.hypot(m.a,m.b)||1,n=window.PXN||(sc*300<165?1:Math.max(2,Math.round(sc*300/135))),s=Math.round(sc*q.z/n*96)/96,X=img.width/2,y=img.height-8-q.up,o=hat(c,q.R,s);if(view=='battle'&&q.t[0]!='b')dungSan(c,mac(c,'n')||q.b,s);
   X2D.px=s*130;X2D.n=n;X2D.ten=q.t;X2D.k=c+q.b.join('');MON.caoman=J[c]._h*s*n;MON.vt=[m.a*X+m.c*y+m.e,m.b*X+m.d*y+m.f];
   bui(g,X,img.height-8,now);if(q.kn>=0)veil(g,c,X,y,q.kn,false);sang(g,img,now,q,false);g.save();g.setTransform(q.lat?-1:1,0,0,1,Math.round(m.a*X+m.c*y+m.e),Math.round(m.b*X+m.d*y+m.f));g.imageSmoothingEnabled=false;
   const C=canh(q,now,gap());if(C){const cs=Math.round(s*C.k*96)/96,cc=hat(c,C.R,cs,C.fx);g.drawImage(cc,Math.round(C.X*s-C.lx*cs*C.fx)*n,Math.round(C.Y*s-C.ly*cs)*n,cc.width*n,cc.height*n)}
