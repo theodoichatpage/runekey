@@ -22,6 +22,14 @@ for(let i=0;i<18;i++){context.B.z=i;bossWide();let q=cam.fx.at(-1);for(let t of 
 for(let id of Object.keys(w.RKArt.forms)){skillFx(id,0,300);let q=cam.fx.at(-1);for(let t of [.1,.5,.9])q.f(g,t,cam.A,cam.E,q)}
 for(let t=0;t<690;t+=5){let a=w.RKArt;a.clear();a.reserve(t,cam.A,cam.E,{t:0,delay:300,def:{}});let [l,r,u,b]=a.boxes[0],y=a.lift((l+r)/2,(u+b)/2,60,25);if(y+10>=u)throw Error('overlap')}
 if(w.RKArt.actors.size!==68||count!==544||new Set(Object.values(w.RKArt.forms)).size!==61)throw Error('invalid coverage');
-return '68 monsters / 544 frames / 61 forms / 18 warnings / 138 text frames'
+w.RKArt.clear();w.RKArt.reserve(260,cam.A,cam.E,{t:0,delay:300,def:{}});
+g.measureText=()=>({width:44});
+for(let j=0;j<18;j++)w.RKArt.place(g,{s:'233!',x:370,num:true},340,16,1,1280,720);
+const rects=w.RKArt.boxes.concat(w.RKArt.labels);
+for(let i=0;i<rects.length;i++){
+ const [l,r,t,b]=rects[i];
+ if(t<0||rects.slice(i+1).some(([x,y,u,v])=>r>x&&l<y&&t<v&&b>u))throw Error('label collision');
+}
+return '18 simultaneous labels / 68 monsters / 544 frames / 61 forms / 18 warnings / 138 text frames'
 }
 console.log(test(JSON.parse(read('atlas.json')),read('art.js'),read('effects.js')));

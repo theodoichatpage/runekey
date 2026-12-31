@@ -2231,7 +2231,7 @@ function camDraw0(sc,now,dt,bt){const [W,H,rt]=fitCam(),g=G2,[D0,f,hor,Hc]=camP(
  if(A)for(const q of CAM.fx){if(!q.runeHD||now<q.t)continue;g.save();try{g.globalAlpha=1;g.globalCompositeOperation='source-over';window.RKArt?.reserve(now,A,q.fix||E||CAM.lastE||A,q);q.f(g,(now-q.t)/q.d,A,q.fix||E||CAM.lastE||A,q)}finally{g.restore()}}
  // số sát thương: chữ không rung theo màn hình
  g.setTransform(1,0,0,1,0,0);
- CAM.txt=CAM.txt.filter(q=>now-q.t<q.d);CAM.txt.forEach(q=>{const t=(now-q.t)/q.d;if(t<0)return;const o=q.on=='e'?(E||CAM.lastE||A):A;if(!o)return;if(q.x==null&&q.num){const v=A&&o.x<A.x?-1:1;q.rt=rt;q.x=o.x+v*o.s*.42;q.y=o.y+o.h*.06;q.r=20;SO(q,CAM.txt)}if(q.x==null){q.x=o.x+(q.on=='e'?(Math.random()-.3)*o.s*.7:0);if(q.on=='e'){q.x=o.x+(q.ln-1)*Math.max(o.s*.46,o.h*.5);q.y=o.y+o.h*.2-q.ln*8*rt;q.r=Math.min(50,o.h*.42/rt)}else q.y=o.y-o.h*.62-(q.ln||0)*30*rt}const nho=SV()&&(q.num||q.pi!=null),k=t<.15?(nho?1.2-t*1.33:1.5-t*3.3):1,fs=nho?(q.pi!=null?11:q.crit?19:14)*rt*k:(q.sm?15:q.big?26:20)*rt*(q.crit?1.35:1)*k,vn=nho?.6:1;if(nho&&q.pi!=null&&!q.rt){q.rt=rt;q.r=18;SO(q,CAM.txt)}g.globalAlpha=t>.7?(1-t)/.3:1;g.font=`${fs}px PixelBold,PixelFont,monospace`;g.lineJoin='round';g.lineWidth=9*rt*vn;g.strokeStyle='rgba(16,6,4,.62)';g.save();if(window.RKArt?.boxes.length){const py=q.y-t*(q.r||50)*rt;g.translate(0,RKArt.lift(q.x,py,g.measureText(q.s).width/2+7*rt,fs+8*rt)-py)}g.strokeText(q.s,q.x,q.y-t*(q.r||50)*rt+2*rt);g.lineWidth=5*rt*vn;g.strokeStyle='#2a0f08';g.strokeText(q.s,q.x,q.y-t*(q.r||50)*rt);g.fillStyle=q.c;g.fillText(q.s,q.x,q.y-t*(q.r||50)*rt);g.restore()});g.globalAlpha=1;labDraw();
+ CAM.txt=CAM.txt.filter(q=>now-q.t<q.d);CAM.txt.forEach(q=>{const t=(now-q.t)/q.d;if(t<0)return;const o=q.on=='e'?(E||CAM.lastE||A):A;if(!o)return;if(q.x==null&&q.num){const v=A&&o.x<A.x?-1:1;q.rt=rt;q.x=o.x+v*o.s*.42;q.y=o.y+o.h*.06;q.r=20;SO(q,CAM.txt)}if(q.x==null){q.x=o.x+(q.on=='e'?(Math.random()-.3)*o.s*.7:0);if(q.on=='e'){q.x=o.x+(q.ln-1)*Math.max(o.s*.46,o.h*.5);q.y=o.y+o.h*.2-q.ln*8*rt;q.r=Math.min(50,o.h*.42/rt)}else q.y=o.y-o.h*.62-(q.ln||0)*30*rt}const nho=SV()&&(q.num||q.pi!=null),k=t<.15?(nho?1.2-t*1.33:1.5-t*3.3):1,fs=nho?(q.pi!=null?11:q.crit?19:14)*rt*k:(q.sm?15:q.big?26:20)*rt*(q.crit?1.35:1)*k,vn=nho?.6:1;if(nho&&q.pi!=null&&!q.rt){q.rt=rt;q.r=18;SO(q,CAM.txt)}g.globalAlpha=t>.7?(1-t)/.3:1;g.font=`${fs}px PixelBold,PixelFont,monospace`;g.lineJoin='round';g.lineWidth=9*rt*vn;g.strokeStyle='rgba(16,6,4,.62)';g.save();window.RKArt?.place(g,q,q.y-t*(q.r||50)*rt,fs,rt,W,H);g.strokeText(q.s,q.x,q.y-t*(q.r||50)*rt+2*rt);g.lineWidth=5*rt*vn;g.strokeStyle='#2a0f08';g.strokeText(q.s,q.x,q.y-t*(q.r||50)*rt);g.fillStyle=q.c;g.fillText(q.s,q.x,q.y-t*(q.r||50)*rt);g.restore()});g.globalAlpha=1;labDraw();
  if(bt)skTick(now)}
 let A0=null;
 function tr_(s){if(UI!='en'||typeof EN=='undefined')return s;return tr(s)}
@@ -3219,7 +3219,28 @@ const data=[[["hinh_nom",[42,25,278,309],0.08,0.51,"straw","ffc256",""],
 ["phap_su_ma",[388,348,179,141],0.13,0.29,"nova","c68bff",""],
 ["vua_im_lang",[583,346,177,147],0.38,0.55,"hush","e5beff","B"]]]
 , actors=new Map(), boxes=[], pi=Math.PI;
-const api=window.RKArt={actors,boxes,clear(){boxes.length=0},
+const api=window.RKArt={actors,boxes,labels:[],clear(){boxes.length=0;this.labels.length=0},
+ place(g,q,y,fs,rt,W,H){
+  if(!(q.num||q.pi!=null||this.boxes.length||this.labels.length||/^[+−-]?\d/.test(q.s)))return;
+  const w=g.measureText(q.s).width*.5+6*rt,top=fs+6*rt,bot=fs*.36+5*rt;
+  const clamp=x=>Math.max(w,Math.min(W-w,x));
+  let X=clamp(q.x),Y=y,score=Infinity;
+  for(let lane of [0,1,-1,2,-2]){
+   const x=clamp(q.x+lane*(w*2+4*rt));
+   let v=Math.min(y,H-bot);
+   for(let pass=0;pass<=this.labels.length+this.boxes.length;pass++){
+    const prev=v;
+    for(const list of [this.boxes,this.labels])for(const b of list)
+     if(x+w>b[0]&&x-w<b[1]&&v+bot>b[2]&&v-top<b[3])v=b[2]-bot-1;
+    if(v===prev)break;
+   }
+   const cost=Math.abs(x-q.x)*.85+Math.abs(v-y)+(v<top?H:0);
+   if(cost<score){X=x;Y=v;score=cost}
+   if(cost<1)break;
+  }
+  this.labels.push([X-w,X+w,Y-top,Y+bot]);
+  g.translate(X-q.x,Y-y);
+ },
  reserve(now,a,target,q){
   if(q.def.self)target=a;
   const wind=Math.min(1,(now-q.t)/q.delay), dir=target.x<a.x?-1:1;
@@ -3433,6 +3454,20 @@ function warning(g,t,a,e,q){
  const [c,n,m]=zones[q.zone],s=e.s,r=s*1.18;
  g.save();g.translate(e.x,e.y+e.h*.4);
  const v=Math.max(0,(t-.39)/.61),p=Math.sin(v*Math.PI);
+ if(m==='lava'){
+  // The centre stays clear, even if the hero walks across an outer plume.
+  g.save();
+  g.beginPath();g.rect(-s*3,-s*3,s*6,s*6);
+  g.rect(a.x-e.x-a.h*.38,a.y-e.y-e.h*.4-a.h*.61,a.h*.76,a.h*1.03);
+  g.clip('evenodd');
+  ring(g,0,0,r,r*.32,fire,3);
+  ring(g,0,0,r*.94,r*.29,sun,2,-1.57,tau*Math.min(1,t/.39));
+  for(let side of [-1,1]){
+   paint(g,7,side*r*.84,-s*(.1+.36*p),s*(.44+.56*p),.48+.52*p,side*.09,.7+.52*p);
+   for(let i=0;i<4;i++)dot(g,side*r*(.72+i*.12),-s*((t*2+i*.3)%1)*.83,2,i%2?sun:fire);
+  }
+  g.restore();g.restore();return;
+ }
  if(v>0)paint(g,[2,16,17,6,5,8,17,16,13,16,6,11,8,9,7,11,3,9][q.zone],0,-s*.46,s*(1.62+.8*p),p*.85);
  g.globalAlpha=v?1-v*v:.75;
  ring(g,0,0,r,r*.35,c,3);ring(g,0,0,r*.9,r*.315,white,2,-1.57,tau*Math.min(1,t/.39));
@@ -3514,6 +3549,7 @@ function flare(g,m,t,s,x,y){
  default:paint(g,i,0,0,b,life*.88,i===9||i===8?spin*.65:0);
  }
 }
+const soft=new Set(['lotus','earth','flames','eruption','frost','column','cyclone','funnel']);
 const stars={triad:3,pentad:5,heptad:7,three:3,five:5,seven:7};
 function draw(g,t,a,e,q){
  if(q.self)e=a;
@@ -3522,7 +3558,7 @@ function draw(g,t,a,e,q){
  const x=(a.x-e.x)*d,y=a.y-e.y;
  g.save();g.translate(e.x,e.y);g.scale(d,1);g.globalAlpha=Math.min(1,6*t,4*(1-t));
  flare(g,m,t,s,x,y);
- if(okI(art))g.globalAlpha*=.59;
+ if(okI(art))g.globalAlpha*=soft.has(m)?.22:.59;
  const ray=(v,len,w,col,ox=0,oy=0)=>path(g,col,w,ox,oy,ox+Math.cos(v)*len,oy+Math.sin(v)*len);
  const arrow=(z,h,b,col,l=s*.62)=>{
   g.save();g.translate(z,h);g.rotate(b);path(g,col,4,-l,0,0,0);path(g,white,1.5,-l,0,0,0);shard(g,0,0,s*.21,col,1.57,.55);path(g,col,2,-l,-5,-l+9,0,-l,5);g.restore();

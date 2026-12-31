@@ -3,7 +3,28 @@
 'use strict';
 if(new URLSearchParams(location.search).get('quaiart')==='0')return;
 const data=/*DATA*/[], actors=new Map(), boxes=[], pi=Math.PI;
-const api=window.RKArt={actors,boxes,clear(){boxes.length=0},
+const api=window.RKArt={actors,boxes,labels:[],clear(){boxes.length=0;this.labels.length=0},
+ place(g,q,y,fs,rt,W,H){
+  if(!(q.num||q.pi!=null||this.boxes.length||this.labels.length||/^[+−-]?\d/.test(q.s)))return;
+  const w=g.measureText(q.s).width*.5+6*rt,top=fs+6*rt,bot=fs*.36+5*rt;
+  const clamp=x=>Math.max(w,Math.min(W-w,x));
+  let X=clamp(q.x),Y=y,score=Infinity;
+  for(let lane of [0,1,-1,2,-2]){
+   const x=clamp(q.x+lane*(w*2+4*rt));
+   let v=Math.min(y,H-bot);
+   for(let pass=0;pass<=this.labels.length+this.boxes.length;pass++){
+    const prev=v;
+    for(const list of [this.boxes,this.labels])for(const b of list)
+     if(x+w>b[0]&&x-w<b[1]&&v+bot>b[2]&&v-top<b[3])v=b[2]-bot-1;
+    if(v===prev)break;
+   }
+   const cost=Math.abs(x-q.x)*.85+Math.abs(v-y)+(v<top?H:0);
+   if(cost<score){X=x;Y=v;score=cost}
+   if(cost<1)break;
+  }
+  this.labels.push([X-w,X+w,Y-top,Y+bot]);
+  g.translate(X-q.x,Y-y);
+ },
  reserve(now,a,target,q){
   if(q.def.self)target=a;
   const wind=Math.min(1,(now-q.t)/q.delay), dir=target.x<a.x?-1:1;

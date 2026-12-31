@@ -32,7 +32,7 @@ def install_art():
  ],
  [
   "g.strokeStyle='rgba(16,6,4,.62)';g.strokeText(q.s,",
-  "g.strokeStyle='rgba(16,6,4,.62)';g.save();if(window.RKArt?.boxes.length){const py=q.y-t*(q.r||50)*rt;g.translate(0,RKArt.lift(q.x,py,g.measureText(q.s).width/2+7*rt,fs+8*rt)-py)}g.strokeText(q.s,"
+  "g.strokeStyle='rgba(16,6,4,.62)';g.save();window.RKArt?.place(g,q,q.y-t*(q.r||50)*rt,fs,rt,W,H);g.strokeText(q.s,"
  ],
  [
   "g.fillText(q.s,q.x,q.y-t*(q.r||50)*rt)});",

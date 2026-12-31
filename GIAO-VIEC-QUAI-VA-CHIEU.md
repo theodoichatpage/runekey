@@ -61,7 +61,6 @@ Tham khảo nhịp và độ mạnh của các video chủ dự án gửi (`C:\U
 
 - Lô 5 tại 2e3db9b914ead4a97e6d4b9180236b87e2f52e66. Đã bổ sung nét chiêu, mắt dõi theo, báo chiêu 18 vùng, 60 hình lớp và star7 có sẵn. Giữ các sao của Cuồng chiến, thêm đồ họa 3/5/7 điểm cho judg/hamr/arch. Thử mô phỏng bộ chọn 544 tư thế, 61 hiệu ứng, 18 báo chiêu, 138 khung chữ đạt. Chưa đo chênh lệch FPS với bản hiệu ứng, chưa duyệt toàn bộ ảnh thật. Dùng ?quaiart=0 để đo đối chứng.
 
-- Kiểm tra tranh pixel tại 7e057cf. Claude dựng thành công và chạy qa.cjs đạt. Cùng cảnh có 14 quái, 6 đang đánh, 8 chiêu và 8 ấn mỗi lượt 25 giây. Bật đạt 52,9 FPS, p95 22,6 ms. Tắt đạt 53,5 FPS, p95 19,3 ms. Chênh 0,6 FPS, cả hai có ba khung trên 50 ms. Chưa đạt 60 FPS. Đây là một cặp thử, chưa đại diện cho cả 18 vùng. Ảnh Pháp sư ở Cung Điện Băng cho thấy ấn tách khỏi chữ. Cần kiểm tra thêm Thánh kỵ sĩ mặc đồ thường đang hiện mô hình dự phòng và thời điểm báo đòn boss so với trừ máu. Không đổi thời điểm tính sát thương.
 - Bản 8a9f6f6 bổ sung hiệu ứng, c62902e sửa khớp cánh và vũ khí. Đã kiểm tra ảnh năm lô ở RK31QA/QuaiMoi, đủ bảng, cảnh game và ảnh đánh. Claude đã ghép 68 mẫu trên nhánh chung tại 2037f83. Nét hình học của chiêu còn mảnh nên thêm tranh pixel trong suốt cho cả năm lớp và đòn vùng. Chạy `node realm-luat/quai-chieu/qa.cjs` để kiểm tra đường gọi. Claude kiểm tra hình ảnh và FPS bản có tranh khi ghép.
 
 - Claude nghiệm thu bản tranh 7e057cf: ĐẠT, đã ghép nhánh chung và đóng gói `choi/`. Đủ 68 con, 544 tư thế, khớp cánh và vũ khí liền nét; `qa.cjs` và `qa-co-tu.cjs` đạt; 18 vùng vào được, không đàn nào kẹt, 0 lỗi.
@@ -69,3 +68,7 @@ Tham khảo nhịp và độ mạnh của các video chủ dự án gửi (`C:\U
   - Ảnh ở RK31QA/QuaiMoi: `lo1..5-bang.png` (bản c62902e), `lo1..5-game.jpg` và `lo1..5-don.jpg` (chụp trước bản hiệu ứng), `chieu-60.png`, `chieu-nhan-vat.jpg` (Pháp sư, vùng 15), `chieu-boss.jpg` (báo chiêu vùng 14).
   - Claude đã sửa: Thánh kỵ sĩ mặc đồ thường trong game chính còn hiện hiệp sĩ 3D cũ, nay dùng bộ hình 2D mới.
 - Việc Codex làm tiếp: (1) lớp nét hình học đè lên tranh còn thô ở lotus, earth, flames, fury, frost, column, cyclone, funnel: làm mờ còn khoảng 25% hoặc bỏ, để tranh pixel là chính; (2) báo chiêu boss vùng 14 là các vạch đỏ bán trong suốt che kín nhân vật, chuyển sang tranh pixel và để hở thân người; (3) kiểm tra lại số sát thương chồng nhau khi trúng nhiều con.
+
+- Sau 78c7c2b, hạ lớp nét của 8 chiêu xuống 22%, thay dãy vạch đỏ ở vùng 14 bằng hai cụm lửa pixel có khoảng trống theo nhân vật, tách số đa mục tiêu theo cả hai trục. Thử mô phỏng 18 số cùng tọa độ với ấn, không giao nhau. Cần ghép và chụp lại bằng game.
+
+- Claude nghiệm thu 7e4c923: ĐẠT cả ba điểm, đã ghép nhánh chung và đóng gói `choi/`. `qa.cjs` đạt (18 nhãn không chồng); 18 vùng không đàn nào kẹt, 0 lỗi. Boss vùng 14 thật (Hỏa Long Vương) báo chiêu để hở nhân vật; vùng 07 đo 6 số sát thương cùng lúc, 0 cặp đè nhau. Vùng 05, 14 quái, 6 con đánh, 25 giây, 1280×720, Vega 8: 55,5 FPS vẽ thật, p95 18,1 ms, chậm nhất 40 ms, 0 khung quá 50 ms. Ảnh: `chieu-moi.png`, `boss14-moi.jpg`, `so-dong.jpg` ở RK31QA/QuaiMoi. Phần quái và chiêu coi như xong; chưa đăng `main`, chờ chủ dự án.
