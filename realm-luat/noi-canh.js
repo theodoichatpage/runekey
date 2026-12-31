@@ -14,7 +14,14 @@ const CANH=(()=>{let cur=null,key=null,gl=null,D=null;
   bam(x,z){if(view==='village')return THANH.bam(x,z);RK.click(B.map,x,z)},
   get cur(){return cur},get key(){return key},get D(){return D},get tt(){return gl&&gl.info}}})();
 const TOWER={paint(...a){const p=CANH.cur.paint(...a);BIEN.ve();return p},click:(...a)=>CANH.cur.click(...a),shade:(...a)=>CANH.cur.shade(...a),contact:(...a)=>CANH.cur.contact(...a),fieldBlocked:(...a)=>CANH.cur.fieldBlocked(...a),detach(){CANH.cur?.detach()}};
-{const im=RK.image;RK.index=z=>z===3||DayAtlas[z]?0:-1;RK.image=()=>{const a=new Image();a.src='dawn/ref/M'+String(CANH.key+1).padStart(2,'0')+'.png';return a}}
+{const im=RK.image;RK.index=z=>z===3||DayAtlas[z]?0:-1;RK.image=()=>{const a=new Image();
+ if(CANH.key===7){
+  const c=document.createElement('canvas'),b=c.getContext('2d'),d=CANH.D;
+  c.width=450;c.height=250;b.scale(5,5);b.fillStyle='#264839';b.fillRect(0,0,90,50);
+  b.fillStyle='#397d88';for(let z=0;z<50;z+=.25)b.fillRect(48.8+1.05*Math.sin(z*.33),z,4.4,.35);
+  for(const o of d.objects){b.fillStyle=o.type==='tree'?'#152f28':'#627350';b.beginPath();b.arc(o.x,o.z,o.radius,0,7);b.fill()}
+  a.src=c.toDataURL();return a
+ }a.src='dawn/ref/M'+String(CANH.key+1).padStart(2,'0')+'.png';return a}}
 // ô đường bị vật đè (chỉ Tháp canh có) thì chặn hẳn, cả người lẫn quái
 {const sh=RK.shape;RK.shape=function(id){const r=sh.call(this,id);if(CANH.key!==3)return r;const g=r.grid,D=CANH.D,[sx,sy]=D.spawn;
  const giu=(x,y)=>[D.spawn,D.boss].some(p=>Math.abs(p[0]-x)<2&&Math.abs(p[1]-y)<2);
