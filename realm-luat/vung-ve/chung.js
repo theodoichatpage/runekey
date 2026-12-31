@@ -53,3 +53,35 @@ function maiB(B,x,y,z,w,d,col,rise,up=0){
  B(0x67301c,x,y+rise,z,w*.81,.32,.34)
  B(0xffba68,x,y+rise+.16,z,w*.81,.08,.24)
 }
+function hangB({O,B},leaf=0x91b832,rock=0x76695b){
+ O(0x1d1721,0,1,-1.5,6,6,2.8)
+ for(let j=0;j<=12;j++){
+  const a=j*Math.PI/12,x=3.6*Math.cos(a),y=4.5*Math.sin(a)
+  O(j%2?rock:0x544e50,x,y,.12,2.55,3,4,a)
+  for(let k=0;k<4;k++)O(k%2?leaf:0x4c782e,x+.4*k-.6,y+1.1-.08*k,1+.26*k,1.14,.91,.93)
+ }
+ B(0x90431c,0,.56,1.6,1.84,1.21,1.04)
+ for(const x of [-.69,.69])B(0xa49780,x,.59,1.6,.16,1.26,1.13)
+ B(0xfbc04d,0,.61,2.14,.39,.34,.12)
+}
+function nhaB({B,O},roof=0xb6531e,open=false){
+ for(const a of [-1,1])for(const b of [-1,1]){
+  B(0x69361f,a*2.7,2,b*1.8,.36,4.3,.36)
+  B(0x928172,a*2.7,.23,b*1.8,.62,.65,.62)
+ }
+ if(roof)maiB(B,0,4,0,6.8,4.8,roof,1.95)
+ else for(let j=-3;j<=3;j++)B(0x9e542a,j,4,0,.25,.26,4.8)
+ for(const a of [-1,1])B(0x7b411d,0,3.81,a*1.8,6.43,.27,.3)
+ if(!open){
+  B(0xefcea1,0,1.91,0,5.4,3.85,3.6)
+  B(0x5b3327,-.58,1.17,1.86,1.34,2.45,.16)
+  for(const x of [-2,1.67]){
+   B(0x543023,x,2,1.86,1.05,1.57,.13)
+   for(const a of [-1,1])B(0xffc064,x+a*.2,2,1.94,.32,1.11,.06)
+  }
+ }else for(let j=-1;j<=1;j++){
+  B(0x9e542a,j*1.65,.61,.54,1.5,1.28,1.42)
+  for(const a of [.21,1.17])B(0xdb9246,j*1.65,a,1.27,1.52,.11,.12)
+  for(let i=0;i<5;i++)O(j?0xffaa32:0xcd2815,j*1.65+.46*Math.sin(i*3),1.47,.54+.42*Math.cos(i*3),.53,.52,.58)
+ }
+}
