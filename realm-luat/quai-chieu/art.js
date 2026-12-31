@@ -35,36 +35,38 @@ function bake(img,[id,rect,X,Y,kind,color,flags],n){
   const swing=[0,.025,0,-.025,-.32,.41,.13,-.19][j];
   const stride=[0,0,0,0,.03,-.062,-.025,.05][j];
   const squash=[1,1.024,1,.98,.91,1.01,.96,.91][j];
-  g.translate(w/2+stride*W,h);g.rotate(swing*-.105);g.scale(1,squash);g.translate(-W/2,-H);
-  // Bind adjacent pieces to the torso. The overlap at the joint hides seams.
-  function part(x,y,r,b,px,py,ang,dy=0){
-   g.save();g.translate(px*W,py*H+dy*H);g.rotate(ang);g.translate(-px*W,-py*H);
-   g.drawImage(src,x*W,y*H,(r-x)*W,(b-y)*H,x*W,y*H,(r-x)*W,(b-y)*H);
-   if((j===5||kind==='gaze')&&X>=x&&X<=r&&Y>=y&&Y<=b){
-    const m=g.getTransform(),u=X*W,v=Y*H;
-    socket=[(w/2-m.a*u-m.c*v-m.e)/h,(m.b*u+m.d*v+m.f)/h-.54];
-   }
-   g.restore();
-  }
-  const wing=flags.includes('W')||flags.includes('R'),left=flags.includes('W')?.24:.19;
+  // Continuous joint weights. Map each source column to integer strips once;
+  // adjacent parts share both edges, including the wing roots and weapon grip.
+  const both=flags.includes('W'),wing=both||flags.includes('R');
   const neck=['breath','gale','eclipse','inferno','magma'].includes(kind);
-  const flap=.31*(beat||swing*2)+step*.06;
-  if(!neck&&kind!=='tail')part(0,0,left+.018,.805,left,.52,flags.includes('W')?-flap:swing*.54+step*.045);
-  part(.78,0,1,.805,.78,.5,wing?flap:-swing*.25+beat*.05);
-  if(!neck&&kind!=='tail')part(left,0,.796,.805,.5,.8,0);
-  if(neck||kind==='tail'){
-   const split=kind==='tail'?.52:.6;
-   part(split-.018,0,.796,.805,.5,.8,0);
-   part(0,.53,split,.805,.5,.8,0);
-   part(0,0,split,.56,split,.55,-swing*(kind==='tail'?.52:.16),-.025*swing);
+  const flap=[0,-.105,0,.18,-.055,.12,.055,.08][j];
+  const stretch=neck?.19:kind==='sting'?.14:.085;
+  const smooth=x=>x<0?0:x>1?1:x*x*(3-2*x);
+  function edge(u){
+   const reach=smooth((.58-u)*2);
+   const travel=(stride-stretch*swing*reach)*W;
+   return Math.round(w*.5+(u-.5)*W+travel);
   }
-  for(let side=0;side<2;side++){
-   const s=side?1:-1;
-   part(side?.49:0,.78,side?1:.51,1,side?.69:.31,.78,s*step*.075,-Math.max(0,s*step)*.035);
+  let left=edge(0);
+  for(let col=0;col<W;col++){
+   const u=(col+.5)/W,right=edge((col+1)/W);
+   const tip=smooth((.48-u)*2.65),back=smooth((u-.62)*2.8);
+   const active=kind==='tail'?smooth((.85-u)*2):tip;
+   const lift=(both?tip:0)+(wing?back:0);
+   const arm=kind==='sting'?-.26*swing:kind==='tail'?.35*swing:neck?.16*swing:.22*swing;
+   const foot=smooth((u-.5)*step*5)*.058;
+   const top=Math.max(0,Math.round(h-H*squash+H*(flap*lift+arm*active-.045*step*back)));
+   const bottom=Math.round(h-H*foot);
+   if(right>left)g.drawImage(src,col,0,1,H,left,top,right-left,bottom-top);
+   if(col===Math.floor(X*W)){
+    const point=[(w*.5-(left+right)*.5)/h,(top+Y*(bottom-top))/h-.535];
+    if(j===5)socket=point;
+    if(kind==='gaze')c.eye=[-point[0]*h/w,point[1]-.45];
+   }
+   left=right;
   }
   if(j===7){g.resetTransform();g.globalCompositeOperation='source-atop';g.fillStyle='#fff1d97a';g.fillRect(0,0,w,h)}
   c.rkPose=true;
-  if(kind==='gaze')c.eye=[-socket[0]*h/w,socket[1]-.445];
   frames.push(c);
  }
  actors.set(id,{frames,socket,kind,color:'#'+color,flags,beat:106+n%6*13});
