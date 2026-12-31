@@ -71,3 +71,6 @@ Sửa trong `realm-luat/ghep-suoi.py`, tìm "tầm đánh rộng hơn".
 - Đứng yên không đánh: vẽ 52,6 đến 52,9 khung mỗi giây trên 53,1 đến 53,9 rAF.
 - Mốc chặn 30 ms trong `camFrame` không áp dụng: `region` của cả 18 vùng là 0, nên dùng mốc 12 ms. Không cần sửa.
 - Va chạm 18 vùng: 0 quái kẹt, 0 quái ngoài tầm tới. Lưới va chạm vùng 9 đến 17 giống hệt khi tắt cảnh mới.
+
+## Font chữ (chủ dự án chốt, không đổi)
+- Toàn game dùng XFVN Bynex Regular và Bold, nhúng sẵn trong trang (`PixelFont`, `PixelBold`). `realm-luat/font-game.js` tự đổi mọi kiểu chữ khác về font này, kể cả HUD ghép sau. Không thêm Segoe UI hay Consolas.

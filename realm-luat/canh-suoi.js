@@ -92,7 +92,7 @@ function scenery({T,scene,height,put,merge,slab,log,stone,loop,glow}){
   O(brass,.38,.99,2.59,.14,.14,.12);
   for(let i=-4;i<=4;i++){let col=i%2?ivory:c;B(col,i*.48,2.39,2.89,.49,.12,1.46,0,0,.27);B(col,i*.48,2.09,3.57,.49,.32,.08)}
   for(let k of [-1,1])C(oak,k*2.07,1.01,3.37,.113,2.34,.113);
-  let sign=document.createElement('canvas');sign.width=128;sign.height=34;let ctx=sign.getContext('2d');ctx.fillStyle='#412421';ctx.fillRect(0,0,128,34);ctx.strokeStyle='#f4bb54';ctx.lineWidth=2;ctx.strokeRect(2,2,124,30);ctx.fillStyle='#ffe6a2';ctx.textAlign='center';ctx.font='bold 19px serif';let map=new T.CanvasTexture(sign);CANH.bien(ctx,map,v);map.colorSpace=T.SRGBColorSpace;map.magFilter=T.NearestFilter;
+  let sign=document.createElement('canvas');sign.width=128;sign.height=34;let ctx=sign.getContext('2d');ctx.fillStyle='#412421';ctx.fillRect(0,0,128,34);ctx.strokeStyle='#f4bb54';ctx.lineWidth=2;ctx.strokeRect(2,2,124,30);ctx.fillStyle='#ffe6a2';ctx.textAlign='center';ctx.font='19px PixelBold,PixelFont,monospace';let map=new T.CanvasTexture(sign);CANH.bien(ctx,map,v);map.colorSpace=T.SRGBColorSpace;map.magFilter=T.NearestFilter;
   let plate=new T.Mesh(new T.PlaneGeometry(2.67,.72),new T.MeshBasicMaterial({map}));plate.position.set(x,y+3.22,z+3.62);scene.add(plate)
  }
  function pillar(a,d,h,c){
