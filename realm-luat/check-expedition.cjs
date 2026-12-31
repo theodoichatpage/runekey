@@ -26,8 +26,8 @@ process.stdout.write('3 ');test()
 
 CANH.key=-1
 let src=read('noi-canh.js');const town=eval('const DayAtlas=atlas;'+src.slice(src.indexOf('const THANH='))+';THANH')
-let grid=town.dung(),open=[[18,20]],seen=new Set(['18,20'])
+let grid=town.dung(),open=[town.VAO.slice()],seen=new Set([town.VAO+''])
 for(let [x,z]of open)for(let [i,j] of [[1,0],[-1,0],[0,1],[0,-1]]){
  let a=x+i,b=z+j;if(!seen.has(a+','+b)&&grid[b]?.[a]==='.'){seen.add(a+','+b);open.push([a,b])}}
-console.log('town',open.length,grid[20][18])
+console.log('town',open.length,grid[town.VAO[1]][town.VAO[0]])
 for(const [name,[[x,z]]] of Object.entries(town.CHO))assert(open.some(([a,b])=>Math.abs(x-a)+Math.abs(z-b)===1),name)

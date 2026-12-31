@@ -1607,17 +1607,17 @@ function useGate(){const z=B.z,nx=z+1<ZONES.length&&z+1<S.unlocked?z+1:-1;openGa
 // thua trận: gục xuống, tối màn hình, bảng kết quả, về làng hồi đầy máu
 function koStart(m){stopWalk();const lost=Math.floor(S.gold*.2),me=B;B.dead=true;B.ko=performance.now();B.lost=lost;CAM.txt=[];CAM.shake=performance.now()+350;const x=$('#emo');if(x)x.remove();upd();const w=$('.bwrap');if(w)w.classList.add('koed');[300,220,150,90].forEach((f,i)=>setTimeout(()=>snd(f,.28,'triangle',.08),i*170));
  setTimeout(()=>{if(B!==me)return;const d=document.createElement('div');d.id='koui';d.innerHTML=`<div class="panel kobox"><img class=kopic src="${ASSET}emo_${S.cls}_ko.webp" alt=""><h1>Thua trận</h1><p>${m.name} cấp ${m.lv||''} đã hạ gục ngươi.</p><p>Mất <b>${lost}</b> xu. Dân làng sẽ khiêng ngươi về và chữa lành vết thương.</p><button onclick="koEnd()">Về làng (Enter)</button></div>`;document.body.appendChild(d)},1300)}
-function koEnd(){const d=$('#koui');if(!d)return;d.remove();S.gold-=B&&B.lost||0;ORDER.forEach(k=>S.heroes[k].hp=hs(k).maxhp);V.px=18;V.py=20;flee()}
+function koEnd(){const d=$('#koui');if(!d)return;d.remove();S.gold-=B&&B.lost||0;ORDER.forEach(k=>S.heroes[k].hp=hs(k).maxhp);V.px=52;V.py=25;flee()}
 addEventListener('keydown',e=>{if(!(B&&B.ko))return;e.preventDefault();e.stopImmediatePropagation();if(e.key=='Enter'||e.key==' ')koEnd()},true);
 
 /* ===== Walkable village ===== */
 const VNPC={A:[ELDER,'talkElder()'],E:[TEACH,'talkTeacher()'],S:[SHOPK,"openTab('shop')"],B:[SMITH,"openTab('smith')"],I:[INN,'rest()']};
-let V={px:18,py:20,dir:'u',mv:0,walk:null};
+let V={px:52,py:25,dir:'u',mv:0,walk:null};
 function vAt(x,y){return(VMAP[y]||'')[x]||'T'}
 function vBlocked(x,y){const c=vAt(x,y);return c!='.'&&c!='G'&&c!='p'}
 let SHEET=0;function openTab(t){tab=t;if(S.name){SHEET=1;view='village'}else view='town';render()}
 function closeSheet(){SP=null;SHEET=0;render()}
-function goVillage(){SHEET=0;if(S.cls){const h=S.heroes[S.cls];h.hp=Math.min(h.hp,hs(S.cls).maxhp)}stopWalk();B=null;view='village';closeWarp();if(vBlocked(V.px,V.py)){V.px=18;V.py=20}save();render()}
+function goVillage(){SHEET=0;if(S.cls){const h=S.heroes[S.cls];h.hp=Math.min(h.hp,hs(S.cls).maxhp)}stopWalk();B=null;view='village';closeWarp();if(vBlocked(V.px,V.py)){V.px=52;V.py=25}save();render()}
 function vStep(dx,dy){if(DLG||SP)return false;V.dir=dx<0?'l':dx>0?'r':dy<0?'u':'d';V.mv++;const nx=V.px+dx,ny=V.py+dy,c=vAt(nx,ny);
  if(VNPC[c]){vStop();renderVillage();eval(VNPC[c][1]);return false}
  if(c=='W'){vStop();renderVillage();healAll(1);save();renderVillage();say([['⛲','Giếng làng',EN2('Nước giếng mát lạnh. Máu của ngươi đã hồi đầy!','The well water is cool. Your health is fully restored!')]]);return false}
@@ -1625,7 +1625,7 @@ function vStep(dx,dy){if(DLG||SP)return false;V.dir=dx<0?'l':dx>0?'r':dy<0?'u':'
  if(c=='P'){vStop();renderVillage();openWarp();return false}
  if(vBlocked(nx,ny)){renderVillage();return false}
  V.px=nx;V.py=ny;snd(300,.02,'triangle',.02);
- if(c=='G'){vStop();V.py=ny+1;gateMenu();return false}
+ if(c=='G'){vStop();V.px=nx-dx;V.py=ny-dy;gateMenu();return false}
  renderVillage();return true}
 function vStop(){if(V.walk){clearInterval(V.walk);V.walk=null}}
 function vGo(tx,ty){if(DLG)return;vStop();const goal=new Set(),tgt=vAt(tx,ty),adjT=VNPC[tgt]||tgt=='W'||tgt=='o'||tgt=='P';
@@ -3035,7 +3035,7 @@ window.VUNG=async L=>{const R=[];for(const z of L){try{const t=performance.now()
 window.DICHVU=async(ds,en)=>{const R=[];const o=T0;await T0('mage',5,0,1);if(en){setUI('en');await W(300)}
  const CH=()=>{const r={};for(const q of CAM.rects.filter(q=>q.e.cell&&q.e.f)){const c=document.createElement('canvas');c.width=CV.width;c.height=CV.height;const g=c.getContext('2d');g.fillRect(q.x,q.y,q.w,q.h);const n=()=>{const d=g.getImageData(0,0,c.width,c.height).data;let s=0;for(let i=3;i<d.length;i+=4)s+=d[i]>99;return s},a=n();OCC.list([q.e]).filter(o=>!o.ks).forEach(o=>OCC.cut(g,o));r[VMAP[q.e.cell[1]][q.e.cell[0]]]=a?Math.round(100-n()/a*100):null}return r};
  await W(900);const che=CH();
- for(const k of ds){B=null;view='village';SHEET=0;closeWarp();while(DLG)dlgNext();V.px=18;V.py=20;CAM.hx=CAM.x=18.5;CAM.hy=CAM.y=20.5;S.heroes.mage.hp=5;render();await W(500);const [x,y]=THANH.CHO[k][0];
+ for(const k of ds){B=null;view='village';SHEET=0;closeWarp();while(DLG)dlgNext();V.px=52;V.py=25;CAM.hx=CAM.x=18.5;CAM.hy=CAM.y=20.5;S.heroes.mage.hp=5;render();await W(500);const [x,y]=THANH.CHO[k][0];
   const q=CAM.rects.find(q=>q.e.cell&&q.e.cell[0]==x&&q.e.cell[1]==y);let kieu='bam';const b=CV.getBoundingClientRect();
   if(q){const X=b.left+(q.x+q.w/2)*b.width/CV.width,Y=b.top+(q.y+q.h/2)*b.height/CV.height;const o={clientX:X,clientY:Y,bubbles:true};for(const t of['pointerdown','mousedown','pointerup','mouseup','click'])CV.dispatchEvent(new (t[0]=='p'?PointerEvent:MouseEvent)(t,o))}
   await W(120);if(!V.walk&&!DLG&&!SHEET&&!WARP&&view=='village'){kieu='ham';vGo(x,y)}

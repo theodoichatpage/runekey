@@ -119,7 +119,7 @@ function scenery({T,scene,height,put,merge,slab,log,stone,loop,glow}){
    merge();previous93=item;singleProp=true;childStart=scene.children.length
   }
   x=item.x;z=item.z;y=height(x,z);let {type:t,height:h,v}=item;
-  if(Z===-1)DawnQuay.prop(t,{B,C,O,P,K,x,y,z,T,scene,motions,loop});
+  if(Z===-1)DawnQuay.prop(t,{B,C,O,P,K,x,y,z,T,scene,motions,loop,item});
   if(Z===7)RKForest.draw(t,{B,C,O,K,fire,scene,T,motions,x,y,z,height});
   if(t==='tree'||Z2&&(t==='reed'||N<1))continue;detail(t,h,v);
   if(t==='rock'||t==='bush'){for(let i=0;i<4;i++)O(t==='rock'?[rock,0x716966,0x9f896c,0x696454][i]:[leaf,0x345131,0x719839,0x395f26][i],.38*Math.sin(i*4),h*.32,.36*Math.cos(i*4),h*.98,h*(1-i*.12),h*.91,i);continue}
@@ -388,12 +388,12 @@ const TOWER=(()=>{
 const T=THREE,pi=Math.PI,{sin,cos,exp}=Math;
 let seed=917,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 function height(x,z){let a=D.style==='town'?.018:D.style==='wind'?.36:D.style==='sand'?.44:.142;return (Z===-1?DawnQuay.rise(x,z):0)+(Z===6?coralRise(x,z):0)+(Z===7?RKForest.rise(x,z):D.hills?RKExpedition.rise(D,x,z):0)+a*(sin(x*.34+z*.07)+cos(z*.54+x*.12)+.46*sin(x*.64-z*.4))}
-function waterAt(x,z){if(Z===-1)return Math.abs(x-DawnQuay.canal(z))-2.6;if(D.coast)return D.coast.at(x,z);let m=500;for(const [type,a,b,c] of D.water)m=Math.min(m,type==='sea'?z-a-.55*sin(.68*x):type==='river'?Math.abs(x-a-1.05*sin(z*.33))-b:Math.hypot(x-a,z-b)-c);return m}
+function waterAt(x,z){if(D.coast)return D.coast.at(x,z);let m=500;for(const [type,a,b,c] of D.water)m=Math.min(m,type==='sea'?z-a-.55*sin(.68*x):type==='river'?Math.abs(x-a-1.05*sin(z*.33))-b:Math.hypot(x-a,z-b)-c);return m}
 const roll=rand;const paved=['town','stone','ice','void','mine','temple','lava','sand','snow','beach','yard'].includes(D.style);
 const wet=D.water.length>0;
 const coast=D.coast&&new T.DataTexture(D.coast.data,D.coast.width,D.coast.height,T.RedFormat);
 if(coast){coast.minFilter=coast.magFilter=T.LinearFilter;coast.needsUpdate=true}
-const waterGL=Z===-1?'abs(field.x-30.+.24*field.z-2.7*sin(.29*field.z))-2.6':coast?'((texture2D(rkShore,clamp(field.xz/vec2(90.,50.),0.,1.)).r*255.-128.)/32.)':D.water.map(([type,a,b,c])=>type==='sea'?'field.z-'+a.toFixed(2)+'-.55*sin(.68*field.x)':type==='river'?'abs(field.x-'+a.toFixed(2)+'-1.05*sin(field.z*.33))-'+b.toFixed(2):'length(field.xz-vec2('+a.toFixed(2)+','+b.toFixed(2)+'))-'+c.toFixed(2)).reduce((a,b)=>'min('+a+','+b+')','500.0');
+const waterGL=coast?'((texture2D(rkShore,clamp(field.xz/vec2(90.,50.),0.,1.)).r*255.-128.)/32.)':D.water.map(([type,a,b,c])=>type==='sea'?'field.z-'+a.toFixed(2)+'-.55*sin(.68*field.x)':type==='river'?'abs(field.x-'+a.toFixed(2)+'-1.05*sin(field.z*.33))-'+b.toFixed(2):'length(field.xz-vec2('+a.toFixed(2)+','+b.toFixed(2)+'))-'+c.toFixed(2)).reduce((a,b)=>'min('+a+','+b+')','500.0');
 const guard93={value:new T.Vector3()};
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(48,1,.18,160),loader=new T.TextureLoader(),ray=new T.Raycaster();
 const lights=[],models={};let renderer,land,night,clock={value:0},hero={value:new T.Vector2()},trees=[],layers=[],lamp=[],light,fill,sky,glow,mark;
@@ -434,9 +434,7 @@ function surface(){
   for(let j=0;j<118;j++)for(let i=0;i<143;i++){
    let x=i*.74+j%2*.37-6,z=j*.55-5;
    if(Z===-1){
-    const plaza=(x>4&&x<33&&z>10&&z<21.85+.29*sin(x*2.7))||Math.abs(x-18)<1.86&&z<14||Math.abs(x-10)<1.33&&z<29;
-    if(!plaza)continue;
-    b.fillStyle=['#bca588','#ba9f7c','#c8ad8c','#b69a82'][Math.abs(i*3+j*7+i*j)%4];b.fillRect(x,z,.75,.56);
+    const tint=DawnQuay.tile(x+.37,z+.27);if(!tint)continue;b.fillStyle=tint;b.fillRect(x,z,.75,.56);
    }
    b.fillStyle=['#fff1bf29','#fffee319','#2a132426'][i*j%3];b.fillRect(x,z,.73,.54);
    b.strokeStyle='#1c12254d';b.lineWidth=.032;b.strokeRect(x,z,.74,.55)
@@ -611,7 +609,7 @@ let rays93;function air(g,W,H,now){
 const sun7={value:1},panes=[],halos=[];
 function init(){
  renderer=CANH.gl();
- scene.fog=new T.FogExp2(0xe0cfbe,Z2?.015:.019);
+ scene.fog=new T.FogExp2(0xe0cfbe,Z2?.015:Z===-1?.0105:.019);
  fill=new T.HemisphereLight(0xfff8e7,0x69886c,1.46);scene.add(fill);
  light=new T.DirectionalLight(0xffefc7,2.26);light.position.set(-9,14,6);scene.add(light,light.target);
  renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=T.PCFSoftShadowMap;
@@ -624,7 +622,7 @@ function init(){
  grad.addColorStop(0,'#'+D.sky);grad.addColorStop(.19,'#'+D.fog);grad.addColorStop(.6,Z===11?'#dcebfa':'#fff1b7');b.fillStyle=grad;b.fillRect(0,0,8,512);sky=Z2?BS.troi(T,D):new T.CanvasTexture(s);sky.colorSpace=T.SRGBColorSpace;
  for(const [name,[pos,colors]] of Object.entries(TowerMesh)){
   if(name!=='Meadow'&&(!name.startsWith('Ridge')||(Z2?N>=3:VX.co(Z))))continue;
-  if(name==='Meadow')for(let i=0;i<pos.length;i+=3){pos[i+1]=height(pos[i],pos[i+2])-(Z===6?coralRise(pos[i],pos[i+2]):Z===-1&&pos[i+2]>10?DawnQuay.rise(pos[i],pos[i+2]):0);if(Z2&&N>=4){const e=-waterAt(pos[i],pos[i+2]);if(e>0)pos[i+1]-=(Math.abs(pos[i+2]-29.5)<2.6?.05:.34)*Math.min(1,e*.8)}}
+  if(name==='Meadow')for(let i=0;i<pos.length;i+=3){pos[i+1]=height(pos[i],pos[i+2])-(Z===6?coralRise(pos[i],pos[i+2]):Z===-1?DawnQuay.deck(pos[i],pos[i+2]):0);if(Z2&&N>=4){const e=-waterAt(pos[i],pos[i+2]);if(e>0)pos[i+1]-=(Math.abs(pos[i+2]-29.5)<2.6?.05:.34)*Math.min(1,e*.8)}}
   const geo=new T.BufferGeometry(),meadow=name==='Meadow';
   geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.computeVertexNormals();
   let mat;
@@ -937,7 +935,8 @@ function paint(g,W,H,sc,now,dt){
    const dz=Math.max(0,a.z-hz),u=Math.min(1,dz/Math.max(.5,camera.position.z-hz));
    const x=hx+(camera.position.x-hx)*u;
    const margin=Math.max(a.x-x,x-b.x,hz+.12-b.z,a.z-camera.position.z,hy+.16+(camera.position.y-hy-.16)*u-b.y);
-   const target=.018+.982*T.MathUtils.smoothstep(margin,1.02,2.1);
+   const c4=camera.position,gan=Z===-1&&b.z>hz+1?Math.max(a.x-1-c4.x,c4.x-b.x-1,c4.z-b.z-4.5,c4.y-b.y-2.2):9;
+   const target=.018+.982*T.MathUtils.smoothstep(Math.min(margin,gan+1.02),1.02,2.1);
    const old=mesh.material.opacity;
    const alpha=lastDraw<0||Math.abs(target-old)<.002?target:target+(old-target)*Math.exp(-dt*(target<old?32:15));
    if(mesh.userData.attachments)for(const child of mesh.userData.attachments){

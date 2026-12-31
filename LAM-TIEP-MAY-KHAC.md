@@ -98,7 +98,26 @@ Sửa trong `realm-luat/ghep-suoi.py`, tìm "tầm đánh rộng hơn".
 ## Dựng map giống hình vẽ 100% (31/12, việc đang làm)
 - Chủ dự án yêu cầu: lối đi và công trình nổi bật trong game phải giống hình vẽ. Hình vẽ: `choi/atlas-dawn/00.jpg` đến `17.jpg`, `18.jpg` là Thành Bình Minh.
 - Khuôn đo: `realm-luat/khuon-ve/khuon.json`, có vùng 06, 07 và 18. Tọa độ tính theo % của hình; `duong` là lối đi, `cau` là cầu và bậc thang, `nuoc` là dòng nước, `moc` là [tên, x, y, rộng, cao]. Đổi sang lưới: x*90/100, y*50/100. Các vùng khác phải đo như vậy trước khi dựng.
-- Tình trạng ở bản này: **Bãi San Hô (06) đã khớp** lối đi và công trình, kiểm bằng cách vẽ lưới đi được đè lên hình. Còn lỗi: khối núi tiền cảnh che gần nửa màn hình ở gần vòm đá (ô 8,15). 17 vùng còn lại và Thành chưa khớp, tuyến đường trong `vung-xa.js` vẫn là gõ tay. Làm tiếp: Thành Bình Minh, Rừng Thì Thầm, rồi các vùng khác. Cách Codex lấy đường từ hình: `trace-atlas.cjs`, `verify-chart.cjs`. Thành thiếu cổng nam hai tháp, tường thành, phố chợ tây, sân tập ngựa, thác hai tầng; kênh nước sai vị trí.
+- Tình trạng ở bản này: **Bãi San Hô (06) và Thành Bình Minh (18) đã theo hình vẽ**, kiểm bằng cách vẽ lưới đi được đè lên hình. Bãi San Hô còn khối núi tiền cảnh che gần nửa màn hình ở ô 8,15. Các vùng còn lại chưa khớp, tuyến đường vẫn là gõ tay.
+- Thành: khuôn và cảnh ở `TownChart` + `DawnQuay` trong `vung-xa.js`; NPC, lối ra ở `THANH` trong `noi-canh.js`. Phần cắt hình bóng (`che-khuat-suoi.js`) tô từng nhóm 256 tam giác, nên công trình nhiều chi tiết không còn làm giật khi đi.
+
+### Phân công 01/01/2027 (mỗi vùng một bên làm, Claude nghiệm thu và ghép)
+| Bên làm | Vùng | Nhánh |
+|---|---|---|
+| Codex Chrome, nhóm A | 07 | `art/web-rung-theo-hinh` |
+| Codex Chrome, nhóm B | 00, 01, 02, 03, 04, 05 | `art/web-nhom-b` |
+| Codex Chrome, nhóm C | 13, 14, 15, 16, 17 | `art/web-nhom-c` |
+| Codex trên máy hai | 08, 09, 10, 11, 12, rồi sửa núi che ở 06 | `art/pc2-nhom-d` |
+| Claude | 18, nghiệm thu, ghép | nhánh chung |
+
+Quy tắc cho mọi bên:
+1. `git fetch`, tách nhánh từ `origin/handoff/bo-suoi-4huong-3112`. Không đẩy vào `main`, không ép đẩy, không sửa vùng của bên khác.
+2. Từng vùng một: đo hình `choi/atlas-dawn/NN.jpg` thành khuôn (đường, cầu, nước, công trình), lưu `realm-luat/khuon-ve/NN.json`, rồi dựng theo cách của vùng 06. Lối đi bám đúng hình, công trình nổi bật đủ, đúng chỗ, đúng cỡ, không bị cây che.
+3. Để tránh xung đột: mã mới của vùng đặt trong tệp riêng `realm-luat/vung-ve/NN.js`; ở tệp chung chỉ thêm dòng gọi. Không commit tệp dựng ra (`canh-suoi.js`, `ban-suoi.html`, `nhan-vat.js`, `che-khuat-suoi.js`, `choi/`), Claude dựng lại khi ghép.
+4. Đạt khi: `node check-expedition.cjs` qua, mở vùng không lỗi, từ điểm vào đi được tới boss, không vật nào che nhân vật, tối thiểu 30 FPS khi đi.
+5. Mỗi vùng xong thì commit và đẩy ngay, kèm `realm-luat/nghiem-thu/NN-loi-di.jpg` (ô đi được thật đè lên hình) và `NN-trong-game.jpg`.
+6. Giữ luật chơi, sát thương, bản lưu, góc máy quay; chỉ pixel art; font XFVN Bynex.
+
 - Nút "Bản đồ" trong `thu-vung.html` chỉ hiện hình vẽ, không chứng minh địa hình đã đúng. Muốn nghiệm thu thì vẽ lối đi thật đè lên hình.
 - Người làm tiếp ở máy hoặc tài khoản khác: bắt đầu từ nhánh `handoff/bo-suoi-4huong-3112`, là bản mới nhất. Codex trên máy hai dựng ở nhánh `art/pc2-rung-3112`, xong từng vùng thì đẩy; Claude thử rồi ghép vào nhánh này. Không để hai bên cùng sửa một vùng.
 - Bản này đã ghép Codex đến ca9e511 (18 vùng đường mới, tầm Cung thủ 8 ô). Chỉ giữ một bản sửa kẹt đòn (`placeFight(M,q,kin)`). Trang chọn vùng: `thu-vung.html`.
