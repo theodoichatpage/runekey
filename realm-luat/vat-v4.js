@@ -1,4 +1,6 @@
-/* Núi Tuyết 11 only. Reuse TUYET.lo so shadow, fade, depth and selection all see the same geometry. */
+/* Load before vat-moi.js. Pass Z in TUYET.ve(t,h,{T,P,x,z,Z}); use
+   const f=(q.Z===11 && !/[?&]alpine=0/.test(location.search) && window.RKAlpine?.[t]) || {pine:thong,cliff:vach,gem:bang}[t];
+   Núi Tuyết 11 only. Reuse TUYET.lo so shadow, fade, depth and selection all see the same geometry. */
 window.RKAlpine=(()=>{
  const {sin,cos,PI}=Math, tau=2*PI;
  const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -11,7 +13,7 @@ window.RKAlpine=(()=>{
    G.tri(j%2?0x523744:0x37283a,a,b,c,o);G.tri(0x704941,b,d,c,o)
   }
   // Spiral boughs, split needles, and a windward cornice on each.
-  const count=33+Math.floor(r()*4),low=.23+.06*r(),phase=tau*r();
+  const count=30+Math.floor(r()*4),low=.23+.06*r(),phase=tau*r();
   for(let j=0;j<count;j++){
    const t=j/(count-1),a=phase+j*2.4+.27*(r()-.5),u=cos(a),v=sin(a);
    const y=low+(.986-low)*Math.pow(t,1.15)+.023*(r()-.5);
@@ -43,6 +45,7 @@ window.RKAlpine=(()=>{
   }
  }
  function cliff(h,r,G){
+  h*=.81;
   const tilt=(r()-.5)*.54,side=r()<.5?1:-1;
   function slab(x,z,y,H,R,n,ice){
    const start=tau*r(),pitch=.09+.18*r(),dx=tilt*H,depth=.67+.25*r();
