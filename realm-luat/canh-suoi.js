@@ -1069,6 +1069,7 @@ function paint(g,W,H,sc,now,dt){
     mesh.castShadow=distance<17;
     if(!mesh.visible)continue
    }
+   if(mesh.userData.foreground93.type==='canyon'){mesh.visible=mesh.geometry.boundingBox.min.z<hz+3;if(!mesh.visible)continue}
    if(mesh.userData.foreground93.type==='span')continue;
    if(mesh.userData.foreground93.type==='cave'){
     const alpha=T.MathUtils.smoothstep(hz,35,38.4);

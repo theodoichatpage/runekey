@@ -15,7 +15,7 @@ for s in re.findall(r'<script src="([^"]+)"></script>',k):
     if s=='nhan-vat.js':
         a=b"a.src='xoay-mon/'+n+'2d.webp'";assert a in b
         b=b.replace(a,b"a.src='xoay-mon/'+n+'2d.webp?v="+hashlib.md5(b''.join(open(x,'rb').read() for x in sorted(glob.glob('xoay-mon/*.webp')))).hexdigest()[:8].encode()+b"'")
-    if f!=O+s:open(O+s,'wb').write(b)
+    if f!=O+s:os.makedirs(os.path.dirname(O+s),exist_ok=True);open(O+s,'wb').write(b)
     k=k.replace('src="%s"'%s,'src="%s?v=%s"'%(s,hashlib.md5(b).hexdigest()[:8]))
 Image.open('nui-suoi.png').save(O+'nui-suoi.webp',lossless=True,method=6)
 os.makedirs(O+'xoay-mon',exist_ok=True)
