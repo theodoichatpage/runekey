@@ -1,7 +1,10 @@
 """Bảng Pixel2027 → từng bộ 512x530 nền trong suốt, viền cứng. Cắt theo x=490/980, y=494."""
 import numpy as np,sys
 from PIL import Image,ImageDraw
-P='C:/Users/PC/Documents/ChatGPT/Runekey/Pixel2027/';L=['01','06','16','28','45','60'];LOP=('paladin','berserk','mage','sage','archer')
+import os,io,base64
+P=next((p for p in(os.environ.get('RK_NGUON','')+'/Pixel2027/','C:/Users/PC/Documents/ChatGPT/Runekey/Pixel2027/') if os.path.isdir(p)),os.path.dirname(os.path.abspath(__file__))+'/../../nguon-codex/Pixel2027/')
+def mo(f):return Image.open(f) if os.path.exists(f) else Image.open(io.BytesIO(base64.b64decode(''.join(open(f+'.b64').read().split()))))
+L=['01','06','16','28','45','60'];LOP=('paladin','berserk','mage','sage','archer')
 def nhan(m):
     P=[0];L=np.zeros(m.shape,int);cu=[]
     def g(i):
@@ -23,7 +26,7 @@ def nhan(m):
 KHO={}
 def bang(c):
     if c in KHO:return KHO[c]
-    a=np.array(Image.open(P+c+'.png').convert('RGBA'));A=a[...,3]
+    a=np.array(mo(P+c+'.png').convert('RGBA'));A=a[...,3]
     if A.min()>30:# nền trắng còn sót: loang từ mép qua vùng sáng, dừng ở nét viền
         r=a[...,:3].astype(int);mn=r.min(2);mx=r.max(2);sang=(mn>196)&(mx-mn<58);l=nhan(sang);bia=set(np.unique(np.concatenate([l[0],l[-1],l[:,0],l[:,-1]])))-{0};nen=np.isin(l,list(bia))
         # khoảng hở bị viền bao kín (giữa hai chân, trong vòng hào quang): trắng phẳng và alpha thấp

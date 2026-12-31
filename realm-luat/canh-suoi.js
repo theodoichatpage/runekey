@@ -609,7 +609,7 @@ function init(){
  const b=s.getContext('2d'),grad=b.createLinearGradient(0,0,0,512);
  grad.addColorStop(0,'#'+D.sky);grad.addColorStop(.19,'#'+D.fog);grad.addColorStop(.6,'#fff1b7');b.fillStyle=grad;b.fillRect(0,0,8,512);sky=Z2?BS.troi(T,D):new T.CanvasTexture(s);sky.colorSpace=T.SRGBColorSpace;
  for(const [name,[pos,colors]] of Object.entries(TowerMesh)){
-  if(name!=='Meadow'&&(!name.startsWith('Ridge')||Z2&&N>=3))continue;
+  if(name!=='Meadow'&&(!name.startsWith('Ridge')||(Z2?N>=3:VX.co(Z))))continue;
   if(name==='Meadow')for(let i=0;i<pos.length;i+=3){pos[i+1]=height(pos[i],pos[i+2]);if(Z2&&N>=4){const e=-waterAt(pos[i],pos[i+2]);if(e>0)pos[i+1]-=(Math.abs(pos[i+2]-29.5)<2.6?.05:.34)*Math.min(1,e*.8)}}
   const geo=new T.BufferGeometry(),meadow=name==='Meadow';
   geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.computeVertexNormals();
@@ -747,7 +747,7 @@ if(edge<1.27&&${Z2?'false':'true'}){
       const x=p.getX(j),y=p.getY(j),z=p.getZ(j),d=.043*sin(x*14+i)*cos(z*12-y*13);
       p.setXYZ(j,x*(1+2*d),y+d+.047*sin(i)*x,z*(1+d))
     }
-    leaf.geometry=geo;if(Z2){const o=tr.position;BS.cay({T,tr,i,che:[2,3.5,5,6.5].some(k=>dist(o.x,o.z-k)<1.6)})}
+    leaf.geometry=geo;if(Z2||VX.la(Z)){const o=tr.position;BS.cay({T,tr,i,che:[2,3.5,5,6.5].some(k=>dist(o.x,o.z-k)<1.6)})}
    }
  });
  if(Z===7){
@@ -760,7 +760,7 @@ if(edge<1.27&&${Z2?'false':'true'}){
     return group
   })
  }}
- dressing();if(Z2){BS.bui({T,scene,height,mat:colorsOfFall[0],geo:nursery.tree_maple_2.children[1].geometry});BS.init({T,scene,camera,renderer,height,waterAt,D})}
+ dressing();if(Z2){BS.bui({T,scene,height,mat:colorsOfFall[0],geo:nursery.tree_maple_2.children[1].geometry});BS.init({T,scene,camera,renderer,height,waterAt,D})}else{if(VX.la(Z))BS.bui({T,scene,height,mat:colorsOfFall[0],geo:nursery.tree_maple_2.children[1].geometry});VX.init(Z,{T,scene,camera,renderer})}
  // Quantize the lit result in display space, keeping all other maps untouched.
  const seen=new Set();
  scene.traverse(node=>{
@@ -775,9 +775,9 @@ if(edge<1.27&&${Z2?'false':'true'}){
     m.blending=T.CustomBlending;m.blendSrc=T.SrcAlphaFactor;m.blendDst=T.OneMinusSrcAlphaFactor;
     m.blendSrcAlpha=T.One;m.blendDstAlpha=T.OneMinusSrcAlphaFactor;
    }
-   m.customProgramCacheKey=()=>key+(guard?'-pixel-clear93':'-pixel-day');
+   m.customProgramCacheKey=()=>key+(guard?'-pixel-clear93':'-pixel-day')+'-v'+Z;
    m.onBeforeCompile=function(shader,engine){
-     prior.call(this,shader,engine);if(Z2&&N>=3)BS.xa(shader);
+     prior.call(this,shader,engine);if(Z2?N>=3:VX.co(Z))BS.xa(shader);
      if(guard){
       shader.uniforms.clearHero93=guard93;
       shader.vertexShader='varying vec3 clearPoint93;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nclearPoint93=(modelMatrix*vec4(transformed,1.)).xyz;');
@@ -790,6 +790,7 @@ if(edge<1.27&&${Z2?'false':'true'}){
           visibility95=smoothstep(.67,1.75,length(relative93));
           if(visibility95<.001)discard;
         }
+        ${Z===13?'visibility95*=1.-smoothstep(1.,3.5,clearPoint93.z-clearHero93.z)*smoothstep(.9,1.6,clearPoint93.y);if(visibility95<.02)discard;':''}
       `+ '\n');
      }
      if(guard)shader.fragmentShader=shader.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\n gl_FragColor.a*=visibility95;');
@@ -799,7 +800,7 @@ if(edge<1.27&&${Z2?'false':'true'}){
        float luma=dot(dayColor,vec3(.299,.587,.114));
        ${N<12?'':Z2?'dayColor=mix(vec3(luma),dayColor,1.04)*mix(vec3(.96,1.,1.05),vec3(1.03,1.005,.95),smoothstep(.2,.75,luma));':'dayColor=mix(vec3(luma),dayColor,1.12);'}
        ${N<12?'':'dayColor+=vec3(-.018,.002,.028)*(1.-smoothstep(.13,.55,luma));'}
-       ${Z2&&N>=3?BS.XA:''}
+       ${Z2?(N>=3?BS.XA:''):VX.co(Z)?VX.XA(Z):''}
        gl_FragColor.rgb=floor(dayColor*23.+.5)/23.;
      `);
    };
@@ -1047,7 +1048,7 @@ function shade(g,x,z,now,img,X,Y,w,h,flip){
  g.filter=lightAtFoot<.48?'brightness(.78) saturate(.86)':'sepia(.24) saturate(1.13) brightness(1.03)';
  g.shadowColor='transparent';g.shadowBlur=0;
 }
-return {paint,click,shade,fieldBlocked,contact,detach(){if(Z2)BS.dispose();for(const tr of trees)if(!tr.parent)for(const p of tr.children)if(p.userData.own95)p.material.dispose();renderer?.domElement.remove()},scene,camera,height,trees,layers,get land(){return land},get mark(){return mark}}
+return {paint,click,shade,fieldBlocked,contact,detach(){if(Z2)BS.dispose();else VX.dispose();for(const tr of trees)if(!tr.parent)for(const p of tr.children)if(p.userData.own95)p.material.dispose();renderer?.domElement.remove()},scene,camera,height,trees,layers,get land(){return land},get mark(){return mark}}
 })();
 
 
@@ -1135,10 +1136,9 @@ function woodland(){
  }
  const spots=[[8.3,18.8,7.6],[25.7,12,8.7],[21.8,-10,5.7],[5,21,7],[26,24,8],[8,-9,6],[30,16,7],[11,31,8],[39,16,7],[49,19,7],[22.8,9,6.3],[3,13,8],[28,9,8],[17,5,7],[8,8,6.7],[21.8,-1,6.1]];
  for(const [i,[x,z,h]] of spots.entries()){
-  const tr=nursery[i%3===2&&i!==14?'oak':'tree_maple_2'].clone();
+  const tr=nursery.tree_maple_2.clone();
   tr.position.set(x,height(x,z)-.07,z);tr.scale.setScalar(h);tr.rotation.y=i*2.4;tr.userData.radius=h*.43;
-  if(i%3===2&&i!==14)tr.scale.set(h*.56,h*.76,h*.56);
-  else if([1,3,4,7,9,10,12,15].includes(i)){
+  if([1,3,4,7,9,10,12,15].includes(i)){
     const leaf=tr.children[1];leaf.material=leaf.material.clone();
     leaf.material.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb = vec3(.32,.77,.21)*diffuseColor.r + vec3(.018,.045,.019);')};
   }
@@ -1428,7 +1428,7 @@ function init(){
  const s=document.createElement('canvas');s.width=8;s.height=512;
  const b=s.getContext('2d'),grad=b.createLinearGradient(0,0,0,512);
  grad.addColorStop(0,'#e19959');grad.addColorStop(.19,'#fff4c7');grad.addColorStop(.6,'#fff1b7');b.fillStyle=grad;b.fillRect(0,0,8,512);sky=new T.CanvasTexture(s);sky.colorSpace=T.SRGBColorSpace;
- for(const [name,[pos,colors]] of Object.entries(TowerMesh)){
+ for(const [name,[pos,colors]] of Object.entries(TowerMesh)){if(name.startsWith('Ridge'))continue;
   if(name==='Watchtower'){
    const base=height(12.1,9.5)-.65;
    for(let j=0;j<pos.length;j+=9){
@@ -1574,10 +1574,10 @@ function init(){
       const x=p.getX(j),y=p.getY(j),z=p.getZ(j),d=.043*sin(x*14+i)*cos(z*12-y*13);
       p.setXYZ(j,x*(1+2*d),y+d+.047*sin(i)*x,z*(1+d))
     }
-    leaf.geometry=geo;
+    leaf.geometry=geo;{const o=tr.position;BS.cay({T,tr,i,che:[2,3.5,5,6.5].some(k=>dist(o.x,o.z-k)<1.6)})}
    }
  });
- dressing();
+ dressing();BS.bui({T,scene,height,mat:colorsOfFall[0],geo:nursery.tree_maple_2.children[1].geometry});VX.init(3,{T,scene,camera,renderer})
  // Quantize the lit result in display space, keeping all other maps untouched.
  const seen=new Set();
  scene.traverse(node=>{
@@ -1592,9 +1592,9 @@ function init(){
     m.blending=T.CustomBlending;m.blendSrc=T.SrcAlphaFactor;m.blendDst=T.OneMinusSrcAlphaFactor;
     m.blendSrcAlpha=T.One;m.blendDstAlpha=T.OneMinusSrcAlphaFactor;
    }
-   m.customProgramCacheKey=()=>key+(guard?'-pixel-clear93':'-pixel-day');
+   m.customProgramCacheKey=()=>key+(guard?'-pixel-clear93':'-pixel-day')+'-v3';
    m.onBeforeCompile=function(shader,engine){
-     prior.call(this,shader,engine);
+     prior.call(this,shader,engine);BS.xa(shader);
      if(guard){
       shader.uniforms.clearHero93=guard93;
       shader.vertexShader='varying vec3 clearPoint93;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nclearPoint93=(modelMatrix*vec4(transformed,1.)).xyz;');
@@ -1616,6 +1616,7 @@ function init(){
        float luma=dot(dayColor,vec3(.299,.587,.114));
        dayColor=mix(vec3(luma),dayColor,1.12);
        dayColor+=vec3(-.018,.002,.028)*(1.-smoothstep(.13,.55,luma));
+       ${VX.XA(3)}
        gl_FragColor.rgb=floor(dayColor*23.+.5)/23.;
      `);
    };
@@ -1855,7 +1856,7 @@ function shade(g,x,z,now,img,X,Y,w,h,flip){
  g.filter=lightAtFoot<.48?'brightness(.78) saturate(.86)':'sepia(.24) saturate(1.13) brightness(1.03)';
  g.shadowColor='transparent';g.shadowBlur=0;
 }
-return {paint,click,shade,fieldBlocked,contact,detach(){for(const tr of trees)if(!tr.parent)for(const p of tr.children)if(p.userData.own95)p.material.dispose();renderer?.domElement.remove()},scene,camera,height,trees,layers,get land(){return land},get mark(){return mark}}
+return {paint,click,shade,fieldBlocked,contact,detach(){VX.dispose();for(const tr of trees)if(!tr.parent)for(const p of tr.children)if(p.userData.own95)p.material.dispose();renderer?.domElement.remove()},scene,camera,height,trees,layers,get land(){return land},get mark(){return mark}}
 })();
 
 

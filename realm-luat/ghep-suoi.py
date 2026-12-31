@@ -25,12 +25,12 @@ if(edge<1.27&&${Z2?'false':'true'}){
 # hạt vật liệu trên gỗ, đá
 R(" diffuseColor.rgb*=.85+.17*speck+.18*coarse;"," ${N<2?'':'diffuseColor.rgb*=.85+.17*speck+.18*coarse;'}")
 # núi pixel của Codex thay 3 dải núi đa giác, từ bước 3
-R("  if(name!=='Meadow'&&!name.startsWith('Ridge'))continue;","  if(name!=='Meadow'&&(!name.startsWith('Ridge')||Z2&&N>=3))continue;")
+R("  if(name!=='Meadow'&&!name.startsWith('Ridge'))continue;","  if(name!=='Meadow'&&(!name.startsWith('Ridge')||(Z2?N>=3:VX.co(Z))))continue;")
 # cây nhiều dáng, vị trí gốc giữ nguyên
-R("    leaf.geometry=geo;\n   }\n","    leaf.geometry=geo;if(Z2){const o=tr.position;BS.cay({T,tr,i,che:[2,3.5,5,6.5].some(k=>dist(o.x,o.z-k)<1.6)})}\n   }\n")
+R("    leaf.geometry=geo;\n   }\n","    leaf.geometry=geo;if(Z2||VX.la(Z)){const o=tr.position;BS.cay({T,tr,i,che:[2,3.5,5,6.5].some(k=>dist(o.x,o.z-k)<1.6)})}\n   }\n")
 # phần đất xa tan vào sương: hết mép phẳng ở chân trời
-R("   m.onBeforeCompile=function(shader,engine){\n     prior.call(this,shader,engine);","   m.onBeforeCompile=function(shader,engine){\n     prior.call(this,shader,engine);if(Z2&&N>=3)BS.xa(shader);")
-R("       gl_FragColor.rgb=floor(dayColor*23.+.5)/23.;\n","       ${Z2&&N>=3?BS.XA:''}\n       gl_FragColor.rgb=floor(dayColor*23.+.5)/23.;\n")
+R("   m.onBeforeCompile=function(shader,engine){\n     prior.call(this,shader,engine);","   m.onBeforeCompile=function(shader,engine){\n     prior.call(this,shader,engine);if(Z2?N>=3:VX.co(Z))BS.xa(shader);")
+R("       gl_FragColor.rgb=floor(dayColor*23.+.5)/23.;\n","       ${Z2?(N>=3?BS.XA:''):VX.co(Z)?VX.XA(Z):''}\n       gl_FragColor.rgb=floor(dayColor*23.+.5)/23.;\n")
 # trời, nắng, bóng
 R("sky=new T.CanvasTexture(s);sky.colorSpace=T.SRGBColorSpace;","sky=Z2?BS.troi(T,D):new T.CanvasTexture(s);sky.colorSpace=T.SRGBColorSpace;")
 R("scene.fog=new T.FogExp2(0xe0cfbe,.019);","scene.fog=new T.FogExp2(0xe0cfbe,Z2?.015:.019);")
@@ -52,17 +52,31 @@ R("  const y=height(x,z);\n  p.set(x,y,z)","  const y=height(x,z)+(Z2&&Math.abs(
 R("vec3 dayColor=clamp((gl_FragColor.rgb-.39)*1.12+.39,0.,1.);","vec3 dayColor=${N<12?'gl_FragColor.rgb':Z2?'clamp((gl_FragColor.rgb-.42)*1.08+.43,0.,1.)':'clamp((gl_FragColor.rgb-.39)*1.12+.39,0.,1.)'};")
 R("dayColor=mix(vec3(luma),dayColor,1.12);","${N<12?'':Z2?'dayColor=mix(vec3(luma),dayColor,1.04)*mix(vec3(.96,1.,1.05),vec3(1.03,1.005,.95),smoothstep(.2,.75,luma));':'dayColor=mix(vec3(luma),dayColor,1.12);'}")
 R("dayColor+=vec3(-.018,.002,.028)*(1.-smoothstep(.13,.55,luma));","${N<12?'':'dayColor+=vec3(-.018,.002,.028)*(1.-smoothstep(.13,.55,luma));'}")
-R(" dressing();\n"," dressing();if(Z2){BS.bui({T,scene,height,mat:colorsOfFall[0],geo:nursery.tree_maple_2.children[1].geometry});BS.init({T,scene,camera,renderer,height,waterAt,D})}\n")
+R(" dressing();\n"," dressing();if(Z2){BS.bui({T,scene,height,mat:colorsOfFall[0],geo:nursery.tree_maple_2.children[1].geometry});BS.init({T,scene,camera,renderer,height,waterAt,D})}else{if(VX.la(Z))BS.bui({T,scene,height,mat:colorsOfFall[0],geo:nursery.tree_maple_2.children[1].geometry});VX.init(Z,{T,scene,camera,renderer})}\n")
 R(" for(const fn of motions)fn(clock.value);"," for(const fn of motions)fn(clock.value);if(Z2)BS.update(clock.value,{hero:hero.value,foot:step.value,sun:light.position});")
-R("detach(){for(const tr of trees)","detach(){if(Z2)BS.dispose();for(const tr of trees)")
-open('canh-suoi.js','w',encoding='utf-8',newline='\n').write(c[:K]+s+c[L:])
+R("detach(){for(const tr of trees)","detach(){if(Z2)BS.dispose();else VX.dispose();for(const tr of trees)")
+R("(guard?'-pixel-clear93':'-pixel-day')","(guard?'-pixel-clear93':'-pixel-day')+'-v'+Z")
+# Vực Hư Không: đảo bay đứng trước mặt nhân vật thì mờ hẳn, không che nửa màn hình
+R("          if(visibility95<.001)discard;\n        }\n","          if(visibility95<.001)discard;\n        }\n        ${Z===13?'visibility95*=1.-smoothstep(1.,3.5,clearPoint93.z-clearHero93.z)*smoothstep(.9,1.6,clearPoint93.y);if(visibility95<.02)discard;':''}\n")
+# Tháp canh dùng bộ dựng cảnh riêng: cùng chân trời, cây và sương
+s0=s;s=c[L:]
+R("  if(name!=='Meadow'&&!name.startsWith('Ridge'))continue;","  if(name!=='Meadow'&&!name.startsWith('Ridge')||name.startsWith('Ridge'))continue;") if "  if(name!=='Meadow'&&!name.startsWith('Ridge'))continue;" in s else R("for(const [name,[pos,colors]] of Object.entries(TowerMesh)){","for(const [name,[pos,colors]] of Object.entries(TowerMesh)){if(name.startsWith('Ridge'))continue;")
+R("    leaf.geometry=geo;\n   }\n","    leaf.geometry=geo;{const o=tr.position;BS.cay({T,tr,i,che:[2,3.5,5,6.5].some(k=>dist(o.x,o.z-k)<1.6)})}\n   }\n")
+R("     prior.call(this,shader,engine);","     prior.call(this,shader,engine);BS.xa(shader);")
+R("       gl_FragColor.rgb=floor(dayColor*23.+.5)/23.;\n","       ${VX.XA(3)}\n       gl_FragColor.rgb=floor(dayColor*23.+.5)/23.;\n")
+R(" dressing();\n"," dressing();BS.bui({T,scene,height,mat:colorsOfFall[0],geo:nursery.tree_maple_2.children[1].geometry});VX.init(3,{T,scene,camera,renderer})\n")
+R("detach(){for(const tr of trees)","detach(){VX.dispose();for(const tr of trees)")
+R("(guard?'-pixel-clear93':'-pixel-day')","(guard?'-pixel-clear93':'-pixel-day')+'-v3'")
+# cây hình trụ thô ở nửa đông bản đồ: thay bằng cùng loại cây lá như nửa tây, gốc giữ nguyên
+R("nursery[i%3===2&&i!==14?'oak':'tree_maple_2'].clone()","nursery.tree_maple_2.clone()");R("if(i%3===2&&i!==14)tr.scale.set(h*.56,h*.76,h*.56);\n  else if(","if(")
+open('canh-suoi.js','w',encoding='utf-8',newline='\n').write(c[:K]+s0+s);s=s0
 # trang chơi thử: vào thẳng Bờ Suối bằng nhân vật giả, không ghi bản lưu nào
 t=open('_xoay.html',encoding='utf-8').read()
 import json,glob,os
 GJ={os.path.basename(f)[:-7]:json.load(open(f)) for f in glob.glob('xoay/*_g[0-9][0-9]2d.json')};assert len(GJ)==30
 # tà áo bay cùng chiều gió của cảnh: chỉ khi đứng hoặc thủ thế, đang ở Bờ Suối, từ bước 8
 GIO='''<script>window.GIO=(()=>{const J=%s,A={};return(K,t,now,trai)=>{if(BS.n<8||CANH.key!==2||view!='battle')return null;const d=/^(dung|thu)/.exec(t);if(!d)return null;const k=K.replace('_d','_g');if(!J[k])return null;let a=A[k];if(!a){a=A[k]=new Image();a.src='xoay/'+k+'2d.webp'}if(!a.complete||!a.naturalWidth)return null;const n=d[1]+(trai?'n':'p')+(now/(d[1]=='dung'?280:215)|0)%%4;return{t:n,q:J[k][n],A:a}}})()</script>'''%json.dumps(GJ,separators=(',',':'))
-a='<script src="canh.js"></script>';assert t.count(a)==1;t=t.replace(a,'<script src="suoi.js"></script><script src="nui-suoi.js"></script><script src="suoi-12.js"></script><script src="canh-suoi.js"></script>'+GIO)
+a='<script src="canh.js"></script>';assert t.count(a)==1;t=t.replace(a,'<script src="suoi.js"></script><script src="nui-suoi.js"></script><script src="suoi-12.js"></script><script src="vung-xa.js"></script><script src="canh-suoi.js"></script>'+GIO)
 V="""<script>(async()=>{const q=new URLSearchParams(location.search);if(q.get('tay')==='1')return;for(let i=0;i<150&&!(window.DICHVU&&window.T0);i++)await new Promise(r=>setTimeout(r,100));
 const c=ALLC.includes(q.get('lop'))?q.get('lop'):'paladin',l=Math.max(1,Math.min(60,+q.get('cap')||60));const nr=Math.random;let sd=+q.get('seed')||673;Math.random=()=>{sd=(Math.imul(sd,1664525)+1013904223)>>>0;return sd/4294967296};await T0(c,l,2);Math.random=nr;if(q.get('en')==='1')setUI('en');window.VAOXONG=true})()</script><script src="do-khung.js"></script>"""
 i=t.rindex('</body>') if '</body>' in t else len(t);t=t[:i]+V+t[i:]
@@ -72,7 +86,7 @@ def U(a,b):
     assert t.count(a)==1,(t.count(a),a[:80]);t=t.replace(a,b)
 # bộ dò hình mất: trước đây 2,5 giây đọc ngược GPU một lần (khựng 15-230 ms). Giờ chỉ dò sau khi máy ngủ, đổi thẻ hoặc mất ngữ cảnh
 U("setInterval(gfxCheck,2500);","{let l=performance.now();setInterval(()=>{const n=performance.now();if(n-l>7000)gfxCheck();l=n},2500)}addEventListener('focus',()=>setTimeout(gfxCheck,300));")
-U("function camText(s,c,on,o){","const SV=()=>CANH.key===2&&view=='battle',SO=(q,L)=>{for(let k=0;k<5;k++){const v=L.find(u=>u!==q&&u.x!=null&&Math.abs(u.x-q.x)<46*q.rt&&Math.abs(u.y-q.y)<17*q.rt);if(!v)break;q.y=v.y-18*q.rt}};\nfunction camText(s,c,on,o){if(on=='e'&&SV()&&/^\\d+$/.test(s)){const t0=o&&o.t||performance.now(),v=CAM.txt.find(q=>q.num&&q.m===B.m&&Math.abs(t0-q.t)<620);if(v){v.num+=+s;v.crit=v.crit||o&&o.crit;v.c=v.crit?'#ffd23c':v.c;v.s=v.num+(v.crit?'!':'');v.d=Math.max(v.d,Math.min(1300,t0-v.t+620));return}o=Object.assign({},o,{num:+s,m:B.m,d:820});if(o.crit)s+='!'}\n")
+U("function camText(s,c,on,o){","const SV=()=>CANH.key!=null&&view=='battle',SO=(q,L)=>{for(let k=0;k<5;k++){const v=L.find(u=>u!==q&&u.x!=null&&Math.abs(u.x-q.x)<46*q.rt&&Math.abs(u.y-q.y)<17*q.rt);if(!v)break;q.y=v.y-18*q.rt}};\nfunction camText(s,c,on,o){if(on=='e'&&SV()&&/^\\d+$/.test(s)){const t0=o&&o.t||performance.now(),v=CAM.txt.find(q=>q.num&&q.m===B.m&&Math.abs(t0-q.t)<620);if(v){v.num+=+s;v.crit=v.crit||o&&o.crit;v.c=v.crit?'#ffd23c':v.c;v.s=v.num+(v.crit?'!':'');v.d=Math.max(v.d,Math.min(1300,t0-v.t+620));return}o=Object.assign({},o,{num:+s,m:B.m,d:820});if(o.crit)s+='!'}\n")
 U("const l=CAM.txt.filter(q=>q.on=='e'&&n-q.t<650);","const l=CAM.txt.filter(q=>q.on=='e'&&!q.num&&n-q.t<650);")
 U("if(q.x==null){q.x=o.x+","if(q.x==null&&q.num){const v=A&&o.x<A.x?-1:1;q.rt=rt;q.x=o.x+v*o.s*.42;q.y=o.y+o.h*.06;q.r=20;SO(q,CAM.txt)}if(q.x==null){q.x=o.x+")
 U("const k=t<.15?1.5-t*3.3:1,fs=(q.sm?15:q.big?26:20)*rt*(q.crit?1.35:1)*k;","const nho=SV()&&(q.num||q.pi!=null),k=t<.15?(nho?1.2-t*1.33:1.5-t*3.3):1,fs=nho?(q.pi!=null?11:q.crit?19:14)*rt*k:(q.sm?15:q.big?26:20)*rt*(q.crit?1.35:1)*k,vn=nho?.6:1;if(nho&&q.pi!=null&&!q.rt){q.rt=rt;q.r=18;SO(q,CAM.txt)}")
