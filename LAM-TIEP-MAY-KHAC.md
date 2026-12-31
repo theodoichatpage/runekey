@@ -95,6 +95,15 @@ Sửa trong `realm-luat/ghep-suoi.py`, tìm "tầm đánh rộng hơn".
 - Sửa trong `ghep-suoi.py`, tìm "sửa kẹt đòn": khi bị chặn 0,35 giây thì chọn ô trống gần nhất tới được, có tính đồng đội. Sát thương, tầm đánh, luật gõ giữ nguyên.
 - Thử: 18 vùng, 5 lớp, 2 boss, không còn kẹt; các lần chờ trên 1,5 giây còn lại trùng lúc máy đứng hình do chạy nhiều trình duyệt. Hàm thử cũ `LOGIC()` không chạy được trong `ban-suoi.html` (thiếu `ISO_S`), chưa sửa.
 
+## Dựng map giống hình vẽ 100% (31/12, việc đang làm)
+- Chủ dự án yêu cầu: lối đi và công trình nổi bật trong game phải giống hình vẽ. Hình vẽ: `choi/atlas-dawn/00.jpg` đến `17.jpg`, `18.jpg` là Thành Bình Minh.
+- Khuôn đo: `realm-luat/khuon-ve/khuon.json`, có vùng 06, 07 và 18. Tọa độ tính theo % của hình; `duong` là lối đi, `cau` là cầu và bậc thang, `nuoc` là dòng nước, `moc` là [tên, x, y, rộng, cao]. Đổi sang lưới: x*90/100, y*50/100. Các vùng khác phải đo như vậy trước khi dựng.
+- Tình trạng ở bản này: chưa vùng nào khớp hình vẽ. Tuyến đường trong `vung-xa.js` vẫn là gõ tay. Thành thiếu cổng nam hai tháp, tường thành, phố chợ tây, sân tập ngựa, thác hai tầng; kênh nước sai vị trí.
+- Nút "Bản đồ" trong `thu-vung.html` chỉ hiện hình vẽ, không chứng minh địa hình đã đúng. Muốn nghiệm thu thì vẽ lối đi thật đè lên hình.
+- Codex dựng trên nhánh `art/pc2-rung-3112`, xong từng vùng thì đẩy; Claude thử rồi ghép vào nhánh này. Không để hai bên cùng sửa một vùng.
+- Bản này đã ghép Codex đến ca9e511 (18 vùng đường mới, tầm Cung thủ 8 ô). Chỉ giữ một bản sửa kẹt đòn (`placeFight(M,q,kin)`). Trang chọn vùng: `thu-vung.html`.
+- Thử: máy tự đánh ở 18 vùng, 5 lớp xen kẽ, không lỗi, chờ lâu nhất dưới 1 giây. Bãi San Hô còn rất giật (Codex đo 5,1 FPS khi có 52 quái), chưa sửa.
+
 ## Câu mở đầu cho Claude ở máy khác
 > Tải https://github.com/theodoichatpage/runekey, chuyển sang nhánh handoff/bo-suoi-4huong-3112, đọc LAM-TIEP-MAY-KHAC.md và MAY-THU-HAI.md rồi làm tiếp. Không đẩy vào main, không ép đẩy.
 
