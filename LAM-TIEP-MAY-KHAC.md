@@ -88,7 +88,7 @@ Sửa trong `realm-luat/ghep-suoi.py`, tìm "tầm đánh rộng hơn".
 - Vào thẳng một vùng: thêm `&vung=11` (0 đến 17).
 - Trang soát tỷ lệ: `ban-suoi.html?qa=1&lop=mage&cap=60&vung=11`, mã ở `realm-luat/qa.js`. Số dưới chân là chiều cao so với hero: NPC người lớn 0,96, em bé 0,68. Cỡ chung nằm ở `VAT.NGUOI`, `VAT.CAO` trong `vat-moi.js`, dùng cho làng, vùng đánh và trang này.
 - Ảnh NPC và vật phẩm mới luôn lấy từ `choi/kiem-phim-assets/`, kể cả khi máy chủ chạy với thư mục Realm.
-- FPS sau khi đổi cỡ quái, đang gõ đánh, 1280x720, Vega 8: Rừng 56 quái 52,3 (p95 33,3 ms); Núi Tuyết 41 quái 48,1 (p95 35,0 ms). Trước khi đổi cỡ, cùng chỗ ở Núi Tuyết: 57,7 (p95 20,1 ms).
+- FPS sau khi đổi cỡ quái, đang gõ đánh, 1280x720, Vega 8, máy còn chạy chương trình khác: Rừng 56 quái 53,2 (p95 20,7 ms); Núi Tuyết 41 quái 52,8 (p95 19,3 ms). Lượt đo trước lúc máy bận hơn: 52,3 và 48,1.
 
 ## Câu mở đầu cho Claude ở máy khác
 > Tải https://github.com/theodoichatpage/runekey, chuyển sang nhánh handoff/bo-suoi-4huong-3112, đọc LAM-TIEP-MAY-KHAC.md và MAY-THU-HAI.md rồi làm tiếp. Không đẩy vào main, không ép đẩy.
