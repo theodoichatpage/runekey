@@ -135,6 +135,7 @@ s0=s0.replace("   if(mesh.userData.foreground93.type==='span')continue;","   if(
 s0=s0.replace("if(Z===-1)return Math.abs(x-DawnQuay.canal(z))-2.6;","",1)
 s0=s0.replace("Z===-1?'abs(field.x-30.+.24*field.z-2.7*sin(.29*field.z))-2.6':coast?","coast?",1)
 s0=s0.replace("Z===-1&&pos[i+2]>10?DawnQuay.rise(pos[i],pos[i+2]):0","Z===-1?DawnQuay.deckRise(pos[i],pos[i+2]):0",1)
+s0=s0.replace("   if(mesh.userData.foreground93.type==='span')continue;","   if(mesh.userData.foreground93.type==='canyon'){mesh.visible=mesh.geometry.boundingBox.min.z<hz+3;if(!mesh.visible)continue}\n   if(mesh.userData.foreground93.type==='span')continue;",1)
 s0=s0.replace("RKExpedition.skyline(Z,{put,slab,log,stone,loop,T})","RKExpedition.skyline(Z,{put,slab,log,stone,loop,T,merge})",1)
 s0=s0.replace("const plaza=(x>4&&x<33&&z>10&&z<21.85+.29*sin(x*2.7))||Math.abs(x-18)<1.86&&z<14||Math.abs(x-10)<1.33&&z<29;","const plaza=dist(x,z)<1.95||Math.hypot(x-52.5,z-19.5)<7;",1)
 assert s0.count('Z2?.015:.019')==1;s0=s0.replace('Z2?.015:.019','Z2?.015:Z===-1?.0105:.019') # Thành: sương mỏng để thấy rõ cung điện
@@ -150,6 +151,8 @@ s0=s0.replace('const box=mesh.geometry.boundingBox,a=box.min,b=box.max;',"""cons
      if(!mesh.visible)continue;
     }
    }""",1)
+exec(open("vung-ve/ghep.py",encoding="utf-8").read())
+dau,s0=ghep(dau,s0)
 open('canh-suoi.js','w',encoding='utf-8',newline='\n').write(dau+s0+s);s=s0
 # trang chơi thử: vào thẳng Bờ Suối bằng nhân vật giả, không ghi bản lưu nào
 t=open('ban-xoay.html' if '--chinh' in sys.argv else '_xoay.html',encoding='utf-8').read()
@@ -166,7 +169,7 @@ const monSm=m=>""")
 Q("h:(MSM.has(tt(c)[0])?.7:1.12)+(c%4)*.03,","h:COQ(tt(c)[0])*(.95+(c%4)*.03),")
 Q("h:q.boss?2.9:(MSM.has(q.t[0])?.8:1.3)*(en&&B.m.el?1.25:1),","h:q.boss?3.6:COQ(q.t[0])*(en&&B.m.el?1.15:1),")
 Q("(wide&&e.t=='mon'&&!e.en?(e.q.boss?.8:.79):1)","1")
-a='<script src="canh.js"></script>';assert t.count(a)==1;t=t.replace(a,'<script src="suoi.js"></script><script src="nui-suoi.js"></script><script src="suoi-12.js"></script><script src="vung-xa.js"></script><script src="moi-truong.js"></script><script src="phe-tich.js"></script><script src="vat-v4.js"></script><script src="vat-moi.js"></script><script src="canh-suoi.js"></script>'+GIO)
+a='<script src="canh.js"></script>';assert t.count(a)==1;t=t.replace(a,'<script src="suoi.js"></script><script src="nui-suoi.js"></script><script src="suoi-12.js"></script><script src="vung-ve/08.js"></script><script src="vung-xa.js"></script><script src="moi-truong.js"></script><script src="phe-tich.js"></script><script src="vat-v4.js"></script><script src="vat-moi.js"></script><script src="canh-suoi.js"></script>'+GIO)
 CHINH="--chinh" in sys.argv # --chinh: bản game chính, không có công cụ thử, dùng bản lưu thật
 V="""<script>(async()=>{const q=new URLSearchParams(location.search);if(q.get('tay')==='1')return;for(let i=0;i<150&&!(window.DICHVU&&window.T0);i++)await new Promise(r=>setTimeout(r,100));
 const c=ALLC.includes(q.get('lop'))?q.get('lop'):'paladin',l=Math.max(1,Math.min(60,+q.get('cap')||60));const nr=Math.random;let sd=+q.get('seed')||673;Math.random=()=>{sd=(Math.imul(sd,1664525)+1013904223)>>>0;return sd/4294967296};{const im=RK.image;RK.image=function(){const a=im.apply(this,arguments);if(CANH.key===11&&TUYET.on&&window.RKRelics)a.addEventListener('load',()=>{const c=document.createElement('canvas'),W=c.width=a.naturalWidth,H=c.height=a.naturalHeight,b=c.getContext('2d');b.drawImage(a,0,0);b.scale(W/90,H/50);b.lineCap=b.lineJoin='round';b.strokeStyle='#dfe9f6a0';b.lineWidth=.9;for(const[r,...p]of CANH.D.paths.slice(8)){b.beginPath();for(let i=0;i<p.length;i+=2)b.lineTo(p[i]+.5,p[i+1]+.5);b.stroke()}a.src=c.toDataURL()},{once:true});return a}}const vg=+(q.get('vung')??2);await T0(c,l,vg===18?0:vg>=0&&vg<=17?vg:2,vg===18);Math.random=nr;if(q.get('en')==='1')setUI('en');window.VAOXONG=true})()</script><script src="do-khung.js"></script><script src="hud-moi.js"></script><script src="font-game.js"></script><script src="qa.js"></script>"""
@@ -265,6 +268,9 @@ U("if(adj(q,Math.max(2,TAMV()-1)))","if(adj(q,S.cls=='archer'?6:isMage(S.cls)?5:
 # tìm quái xa hơn: loang đường đi đủ dài cho tầm mới; quái cũng thấy người từ xa hơn
 U("Z=flood(M,M.px,M.py,9,(x,y)=>","Z=flood(M,M.px,M.py,15,(x,y)=>")
 U("const AG={see:5,les:4,leash:7,","const AG={see:7,les:5,leash:9,")
+# không ngắt dòng giữa một từ: gom chữ cái của từng từ vào một khối, từ quá dài vẫn được phép xuống dòng
+U("${dark&&c!=' '?'•':sh(c)}</span>`}).join('')}","${dark&&c!=' '?'•':sh(c)}</span>`}).reduce((o,h,i,a)=>{const w=T.w,c=[...w];if(c.length<2||!w.includes(' '))return o+h;const cach=c[i]==' ',dau=!cach&&(i==0||c[i-1]==' '),het=!cach&&(i==c.length-1||c[i+1]==' ');return o+(dau?'<span class=tu>':'')+h+(het?'</span>':'')},'')}")
+U("#app.vbat2 .bfight #word .cur{background:#ffdb86","#app.vbat2 .bfight #word .tu{display:inline-block;max-width:100%}#app.vbat2 .bfight #word .cur{background:#ffdb86")
 # còn màn tải thì quái chưa được đánh úp
 U("if(DLG||MENU||B.dead||B.ko||B.m||B.ev||document.hidden){M.calm=","if(DLG||MENU||B.dead||B.ko||B.m||B.ev||document.hidden||CAM.ld!=null||CAM.op){M.calm=")
 if CHINH:

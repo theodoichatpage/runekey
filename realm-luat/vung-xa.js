@@ -215,6 +215,7 @@ const RKExpedition=(()=>{
  for(const [key,roads] of Object.entries(plans)){
   const z=+key,d=atlas[z],end=roads[0].slice(-2);
 
+  if(globalThis.RKDrawn?.[z]){globalThis.RKDrawn[z].build(d,chartLines,clearance);continue}
   d.boss=end;d.paths=roads.map((p,i)=>[i?1.37:1.58,...p]);
   for(let j=-2;j<=2;j++)d.paths.push([1.16,end[0]-3,end[1]+j,end[0]+3,end[1]+j]);
   if(waters[z])d.water=waters[z];
@@ -249,7 +250,7 @@ const RKExpedition=(()=>{
   return h
  }
  function bridges(d,water,height,put,slab,merge){
-  if(d.zone===6||!d.water.length)return;
+  if(globalThis.RKDrawn?.[d.zone]||d.zone===6||!d.water.length)return;
   const stone=[12,13,14,15,16,17].includes(d.zone),placed=new Set();
   for(const [r,...p]of d.paths.slice(0,-5))for(let i=2;i<p.length;i+=2){
    const [a,b,c,e]=p.slice(i-2,i+2),u=c-a,v=e-b,l=Math.hypot(u,v),n=Math.ceil(l/.47),yaw=Math.atan2(-v,u);
@@ -271,6 +272,7 @@ const RKExpedition=(()=>{
 
 // Silhouettes behind the playable space. All parts merge into the existing static mesh batches.
 function skyline(zone,{put,slab,log,stone,loop,T,merge}){
+ if(globalThis.RKDrawn?.[zone])return globalThis.RKDrawn[zone].draw(arguments[1])
  const box=(c,x,y,z,w,h,d,a=0)=>put(slab,c,x,y,z,w,h,d,a);
  const drum=(c,x,y,z,w,h)=>put(log,c,x,y,z,w,h,w);
  const peak=new T.CylinderGeometry(.025,.54,1,8);
