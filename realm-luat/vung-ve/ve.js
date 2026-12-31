@@ -33,6 +33,7 @@ function datVung(d,p,chart,images){
  for(let j=-2;j<=2;j++)roads.push([2.7,boss[0]-2,boss[1]+j,boss[0]+2,boss[1]+j])
  Object.assign(d,p,{spawn,boss,paths:roads,coast,water:[['coast']],objects:[],plants:[],hills:[],occluders:[],expanded:true})
  d.ve=({T,scene,height,put,slab,merge})=>{
+  p.them?.({T,scene,height,scale})
   if(d.cau)cauVe(d,bridges,height,put,slab,merge)
   const props=chart.moc.map(([name,a,b,width])=>{
    const x=scale(a,0)+.5,z=scale(b,1)+.5
