@@ -118,6 +118,8 @@ Quy tắc cho mọi bên:
 4. Đạt khi: `node check-expedition.cjs` qua, mở vùng không lỗi, từ điểm vào đi được tới boss, không vật nào che nhân vật, tối thiểu 30 FPS khi đi.
 5. Mỗi vùng xong thì commit và đẩy ngay, kèm `realm-luat/nghiem-thu/NN-loi-di.jpg` (ô đi được thật đè lên hình) và `NN-so-sanh.jpg` (ảnh vẽ bên trái, chụp trong game bên phải, cho từng công trình).
 6. Giữ luật chơi, sát thương, bản lưu, góc máy quay; chỉ pixel art; font XFVN Bynex.
+7. Lối đi đúng hình nhưng phải đủ rộng để di chuyển thoải mái (chủ dự án chê bản đầu của Bãi San Hô quá hẹp). Mẫu: `art/pc2-rung-3112` commit `07198ab` nới đường cát, cầu và đoạn cua từ 713 lên 1.215 ô, bài kiểm `verify-chart.cjs`.
+8. Thành Bình Minh đang có hai bản: nhánh chung (Claude) và `art/pc2-rung-3112` commit `c02e39f` (Codex máy hai). Chờ chủ dự án chọn, chưa bên nào sửa tiếp.
 
 - Nút "Bản đồ" trong `thu-vung.html` chỉ hiện hình vẽ, không chứng minh địa hình đã đúng. Muốn nghiệm thu thì vẽ lối đi thật đè lên hình.
 - Người làm tiếp ở máy hoặc tài khoản khác: bắt đầu từ nhánh `handoff/bo-suoi-4huong-3112`, là bản mới nhất. Codex trên máy hai dựng ở nhánh `art/pc2-rung-3112`, xong từng vùng thì đẩy; Claude thử rồi ghép vào nhánh này. Không để hai bên cùng sửa một vùng.
