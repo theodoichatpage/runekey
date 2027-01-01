@@ -343,13 +343,13 @@ window.MON=(()=>{const J={"archer":{"_h":215,"_m":[9,42,88],"_s":{"n":{"dung0":[
  // dáng đánh toàn thân (bậc 60): chuỗi 3 đòn, mỗi đòn 4 khung lấy đà, vung, chạm, thu; khung chạm trùng lúc game tính đòn
  // bậc hình dùng cho dáng đánh và chạy: theo áo; vũ khí lệch áo quá một bậc thì giữ dáng ghép cũ
  const BV=['01','06','16','28','45',''],bv=(T,c,b)=>{const k=b&&T&&Math.abs(b[0]-b[1])<2?c+BV[b[1]]:'';return k&&T[k]?k:''};
- const DG={};function khung(c,i){const K=window.DONK&&DONK[c],a=K&&tai('d_'+c);if(!a)return null;const k=c+'.'+i;if(DG[k])return DG[k];const q=K[i],cv=document.createElement('canvas');cv.width=q[2];cv.height=q[3];cv.getContext('2d',{willReadFrequently:true}).drawImage(a,q[0],q[1],q[2],q[3],0,0,q[2],q[3]);return DG[k]={cv,cs:cv,w:q[2],h:q[3],ax:q[4],ay:q[5],vk:q.slice(6),id:'don'+k,P:[5]}}
+ const DG={};function khung(c,i){const K=window.DONK&&DONK[c],a=K&&tai('d_'+c);if(!a)return null;const k=c+'.'+i;if(DG[k])return DG[k];const q=K[i];if(!q)return null;const cv=document.createElement('canvas');cv.width=q[2];cv.height=q[3];cv.getContext('2d',{willReadFrequently:true}).drawImage(a,q[0],q[1],q[2],q[3],0,0,q[2],q[3]);return DG[k]={cv,cs:cv,w:q[2],h:q[3],ax:q[4],ay:q[5],vk:q.slice(6),id:'don'+k,P:[5]}}
  const KC={phep0:8,phep1:9,phep2:9,chem0:10,chem1:10,chem2:11},KV={vung0:4,vung1:5,vung2:5,nhay:5,chem0:6,chem1:7,chem2:7};
  function don(c,tam,t,b,now){const kb=bv(window.DONK,c,b);if(MON.epdon!=null)return khung(kb||c,MON.epdon);if(window.DONTAT||tam=='b'||tam=='r'||!kb||!/^(vung|chem|phep|nhay|hoi|thu)/.test(t))return null;const u=(now-(CAM.cast||-9e9))/(ADUR[CAM.ck]||900),m=now-(CAM.sw||-9e9),v=IMPACT(c);let i=-1;
   if(u>=0&&u<1)i=(PHEP[c]?KC:KV)[t]??-1;else if(m>=0&&m<v+270)i=(CAM.swn||0)%3*4+(m<v*.55?0:m<v-12?1:m<v+95?2:3);return i<0?null:khung(kb,i)}
  // chạy: 4 khung một vòng hai sải, hàng 0 nghiêng, 1 trước mặt, 2 sau lưng
- const VCHAY=2.3,chayOk=c=>bv(window.CHAYK,c,mac(c,'n'));
- const CG={};function chay(c,i){const K=window.CHAYK&&CHAYK[c],a=K&&tai('r_'+c);if(!a)return null;const k=c+'.'+i;if(CG[k])return CG[k];const q=K[i],cv=document.createElement('canvas');cv.width=q[2];cv.height=q[3];cv.getContext('2d',{willReadFrequently:true}).drawImage(a,q[0],q[1],q[2],q[3],0,0,q[2],q[3]);return CG[k]={cv,cs:cv,w:q[2],h:q[3],ax:q[4],ay:q[5],vk:q.slice(6),id:'chay'+k,P:[5]}}
+ const VCHAY=2.3,chayOk=c=>{const k=bv(window.CHAYK,c,mac(c,'n'));return k&&window.CHAYK?.[k]?.length===12?k:''};
+ const CG={};function chay(c,i){const K=window.CHAYK&&CHAYK[c],a=K&&tai('r_'+c);if(!a)return null;const k=c+'.'+i;if(CG[k])return CG[k];const q=K[i];if(!q)return null;const cv=document.createElement('canvas');cv.width=q[2];cv.height=q[3];cv.getContext('2d',{willReadFrequently:true}).drawImage(a,q[0],q[1],q[2],q[3],0,0,q[2],q[3]);return CG[k]={cv,cs:cv,w:q[2],h:q[3],ax:q[4],ay:q[5],vk:q.slice(6),id:'chay'+k,P:[5]}}
  // chọn tấm hình: đi và đứng theo 4 hướng; ra đòn, thủ, trúng đòn luôn quay ngang về phía quái
  function chon(now){const c=S.cls;let[t,up]=dang(now),h=MON.ep||huong,tam='n',lat=false;const danh=!/^d[iu]/.test(t);if(MON.epdang){t=MON.epdang;up=0}const kn=ken(now);if(kn>=0){t='dung0';up=RKVeil.lift(kn)*350;h='d'}
   if(danh)h=(view=='battle'&&B&&B.m?CAM.flip:h=='l')?'l':'r';
