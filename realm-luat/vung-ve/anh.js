@@ -1,6 +1,7 @@
 // Một mẫu khoiVe cho mỗi ảnh và tiết diện. Cây cùng loại dùng chung hình học.
 function cumAnh(T,scene,zone){
  const models=new Map(),props=[]
+ scene.userData.vatAnh=props
  function place(name,x,y,z,w,h,section,options={}){
   const {resolution=96,yaw=0,range=48,side=w*.51,front=.6,always=false}=options
   const key=name+':'+resolution
@@ -12,7 +13,7 @@ function cumAnh(T,scene,zone){
      const mesh=khoiVe(T,image,size,section)
      mesh.material.color.setScalar(options.light??.68)
      mesh.name=zone+'/'+name
-     resolve({mesh,size,ratio:image.height/image.width})
+     resolve({mesh,size,image,ratio:image.height/image.width})
     }
     image.onerror=()=>reject(new Error('Không đọc được '+zone+'/'+name))
    })
@@ -23,8 +24,9 @@ function cumAnh(T,scene,zone){
   group.position.set(x,y,z)
   group.rotation.y=yaw
   scene.add(group)
-  props.push({group,x,z,range,side,front,always})
-  models.get(key).then(({mesh,size,ratio})=>{
+  const vat={group,x,y,z,w,h,range,side,front,always,section,image:null};props.push(vat)
+  models.get(key).then(({mesh,size,image,ratio})=>{
+   vat.image=image
    const part=mesh.clone()
    part.scale.set(w/size,h/(size*ratio),w/size)
    part.castShadow=false

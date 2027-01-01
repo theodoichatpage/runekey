@@ -891,11 +891,12 @@ const MIMG={"Hình Nộm Rơm":"hinh_nom","Hình Nộm Bao Bố":"hinh_nom2","H�
 // Hình dự phòng khi chưa có file riêng
 const MALT={bu_nhin_nguyen:'bu_nhin',quy_lun_sung:'quy_lun',goblin_chief:'goblin',slime_bun:'slime',thuy_quy:'cua_song',doi_ma:'doi',gargoyle:'nguoi_da',soi_ma:'soi',nam_quy:'nam_doc',goblin_cung:'goblin',orc_trinh_sat:'orc',nguoi_soi:'soi_dau_dan',nguoi_ca:'cua_song',sua_dien:'sua',ca_map_quy:'ca_map',cu_ma:'cu_meo',treant:'cay',quy_cat:'xac_uop',ma_dam:'phu_thuy',thay_ma:'xac_uop',quy_lua:'ma_troi',yeti:'gau_bang',phuong_bang:'chim_bang',soi_tuyet:'soi',quy_lun:'goblin',ech_doc:'ech',cua_do:'cua_song',vua_orc:'orc'};
 function art(e,f){return f?`<img class=spr src="${ASSET}${f}.${/^iso_m_/.test(f)?'webp':'png'}" alt="" data-e="${e}" data-f2="${MALT[f]||''}" onerror="artErr(this)">`:e}
-function artErr(i){const f=i.dataset.f2,n=(i.src.match(/\/([a-z0-9_]+)\.(?:webp|png)$/)||[])[1];if(!f&&n&&!/^iso_/.test(n)&&!i.dataset.f3){i.dataset.f3=1;i.src=/^npc|^fig|^gear|^skill|^ui/.test(n)?i.src+'?r=1':ASSET+'iso_m_'+n+'.webp';return}if(f){i.dataset.f2='';i.src=ASSET+f+'.png'}else i.outerHTML=i.dataset.e}
+function artErr(i){const f=i.dataset.f2,n=(i.src.match(/\/([a-z0-9_]+)\.(?:webp|png)$/)||[])[1];if(!f&&n&&!i.dataset.f3){i.dataset.f3=1;i.src=PNGM.has(n)||/^iso_|^npc|^fig|^gear|^skill|^ui/.test(n)?i.src+'?r=1':ASSET+'iso_m_'+n+'.webp';return}if(f){i.dataset.f2='';i.src=ASSET+f+'.png'}else i.outerHTML=i.dataset.e}
 const NIMG={'Trưởng Lão Aldric':'npc_truong_lang','Học Giả Phù Văn Elara':'npc_co_giao','Thương Nhân Vũ Khí Martha':'npc_ba_tu','Thợ Rèn Brom':'npc_tho_ren','Chủ Quán Rượu Sồi Già':'npc_chu_quan','Tiên Rừng':'npc_tien','Thương nhân lang thang':'npc_thuong_nhan'};
-function whoArt(e,n){if(NIMG[n])return art(e,NIMG[n]);const mm=MIMG[n];if(mm)return art(e,mm);return e}
+const PNGM=new Set(['bu_nhin', 'ca_map', 'cay', 'chim_bang', 'chuot', 'cu_meo', 'cua_song', 'ech', 'ga', 'ga_trong', 'gau_bang', 'heo_rung', 'lac_da', 'muoi', 'nam_doc', 'soi', 'soi_dau_dan', 'sua', 'than_lan', 'tho']);
+function whoArt(e,n){if(NIMG[n])return art(e,NIMG[n]);const mm=MIMG[n];if(mm)return mArt(e,mm);return e}
 function heroArt(k){if(!S.heroes||!S.heroes[k])return art(CLS[k].e,k);const r=advRank(k),t=outfitTier(k),f=k;MALT[f]=MALT[f]||k;return art(CLS[k].e,f)}
-function mArt(e,f){if(!f)return e;const g='iso_m_'+f;MALT[g]=MALT[g]||f;return art(e,g)}
+function mArt(e,f){if(!f)return e;return art(e,PNGM.has(f)?f:'iso_m_'+f)}
 function outfitSet(k){if(!S||!S.heroes||!S.heroes[k])return null;const c=setCount(k);for(const z in c)if(c[z]>=4&&GEARSET[z])return GEARSET[z];return null}
 function dirArt(k,d){const o=outfitSet(k);if(o&&(d=='d'||!d)){const f='outfit_'+o+'_'+k;MALT[f]=MALT[f]||k+'_d';return art(CLS[k].e,f)}const f=k+'_'+d;MALT[f]=MALT[f]||k;return art(CLS[k].e,f)}
 function monArt(m){return mArt(m.e,MIMG[m.name.replace('Tinh Anh ','')])}
@@ -2109,7 +2110,7 @@ function monAnim(f,ph,at){const i=monFile(f),t=performance.now(),k=(t-(at??-9e9)
  if(!okI(i)||i.naturalWidth<90)return i;let s=i,key=f;if(FLP[f]){const F=flapSet(f,i),n=Math.floor(t/FLP[f][5]*8+ph*5)%8;if(!act||!RIG[f])return F[n];const m=n&6;s=F[m];key=f+m}
  const u=f=='mat_hu_khong'?(act?1:Math.sin(t/900+ph*2)):act?rigU(k):Math.sin(t/620+ph*2)*.19;return rigFrame(f,s,key,u)}
 const rb_=(i,w,h)=>i.rig?[-w*.75,-h*1.235,w*1.5,h*1.25]:[-w/2,-h*.985,w,h];
-function monFile(f){const a=im('iso_m_'+f+'.webp');if(okI(a))return a;return a.complete&&!a.naturalWidth?im(f+'.png'):a}
+function monFile(f){const a=im(PNGM.has(f)?f+'.png':'iso_m_'+f+'.webp');return a}
 // ---- hai loại cảnh ----
 function roadOf(M){const pr={},st=M.px+','+M.py,Q=[[M.px,M.py]],b=M.groups[M.groups.length-1];pr[st]=null;let end=null;while(Q.length&&!end){const [x,y]=Q.shift();for(const [dx,dy] of [[1,0],[0,1],[0,-1],[-1,0]]){const nx=x+dx,ny=y+dy,k=nx+','+ny;if(k in pr||nx<0||ny<0||nx>=M.W||ny>=M.H||(M.g[ny][nx]&&!(nx==b.x&&ny==b.y)))continue;pr[k]=x+','+y;if(nx==b.x&&ny==b.y){end=k;break}Q.push([nx,ny])}}
  const L=[];for(let c=end;c;c=pr[c])L.unshift(c.split(',').map(Number));L.unshift([M.px-2,M.py],[M.px-1,M.py]);return L}

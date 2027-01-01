@@ -1063,6 +1063,7 @@ const anhKhoi={"07/cau": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAP4AAAEA
 // Một mẫu khoiVe cho mỗi ảnh và tiết diện. Cây cùng loại dùng chung hình học.
 function cumAnh(T,scene,zone){
  const models=new Map(),props=[]
+ scene.userData.vatAnh=props
  function place(name,x,y,z,w,h,section,options={}){
   const {resolution=96,yaw=0,range=48,side=w*.51,front=.6,always=false}=options
   const key=name+':'+resolution
@@ -1074,7 +1075,7 @@ function cumAnh(T,scene,zone){
      const mesh=khoiVe(T,image,size,section)
      mesh.material.color.setScalar(options.light??.68)
      mesh.name=zone+'/'+name
-     resolve({mesh,size,ratio:image.height/image.width})
+     resolve({mesh,size,image,ratio:image.height/image.width})
     }
     image.onerror=()=>reject(new Error('Không đọc được '+zone+'/'+name))
    })
@@ -1085,8 +1086,9 @@ function cumAnh(T,scene,zone){
   group.position.set(x,y,z)
   group.rotation.y=yaw
   scene.add(group)
-  props.push({group,x,z,range,side,front,always})
-  models.get(key).then(({mesh,size,ratio})=>{
+  const vat={group,x,y,z,w,h,range,side,front,always,section,image:null};props.push(vat)
+  models.get(key).then(({mesh,size,image,ratio})=>{
+   vat.image=image
    const part=mesh.clone()
    part.scale.set(w/size,h/(size*ratio),w/size)
    part.castShadow=false
@@ -2473,7 +2475,7 @@ function shade(g,x,z,now,img,X,Y,w,h,flip){
   const radius=Math.min(3.3,tr.userData.radius||2.3);
   lightAtFoot=Math.min(lightAtFoot,Math.max(0,Math.min(1,(dx*dx+dz*dz-radius*radius*.54)/(radius*radius+.01))));
  }
- g.filter=lightAtFoot<.48||MT.on&&Z!==10&&Z!==13&&MT.may(x,z,now*.001)>.6?'brightness(.78) saturate(.86)':'sepia(.24) saturate(1.13) brightness(1.03)';
+ g.filter=lightAtFoot<.48||MT.on&&Z!==10&&Z!==13&&MT.may(x,z,now*.001)>.6?'brightness(.96) saturate(1.02)':'sepia(.24) saturate(1.13) brightness(1.03)';
  g.shadowColor='transparent';g.shadowBlur=0;
 }
 return {paint,click,shade,fieldBlocked,contact,detach(){coast?.dispose();MT.dispose();if(Z2)BS.dispose();else VX.dispose();for(const tr of trees)if(!tr.parent)for(const p of tr.children)if(p.userData.own95)p.material.dispose();renderer?.domElement.remove()},scene,camera,height,trees,layers,get land(){return land},get mark(){return mark}}
@@ -3284,7 +3286,7 @@ function shade(g,x,z,now,img,X,Y,w,h,flip){
   const radius=Math.min(3.3,tr.userData.radius||2.3);
   lightAtFoot=Math.min(lightAtFoot,Math.max(0,Math.min(1,(dx*dx+dz*dz-radius*radius*.54)/(radius*radius+.01))));
  }
- g.filter=lightAtFoot<.48||MT.on&&3!==10&&3!==13&&MT.may(x,z,now*.001)>.6?'brightness(.78) saturate(.86)':'sepia(.24) saturate(1.13) brightness(1.03)';
+ g.filter=lightAtFoot<.48||MT.on&&3!==10&&3!==13&&MT.may(x,z,now*.001)>.6?'brightness(.96) saturate(1.02)':'sepia(.24) saturate(1.13) brightness(1.03)';
  g.shadowColor='transparent';g.shadowBlur=0;
 }
 return {paint,click,shade,fieldBlocked,contact,detach(){MT.dispose();VX.dispose();for(const tr of trees)if(!tr.parent)for(const p of tr.children)if(p.userData.own95)p.material.dispose();renderer?.domElement.remove()},scene,camera,height,trees,layers,get land(){return land},get mark(){return mark}}

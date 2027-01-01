@@ -163,6 +163,8 @@ dau=ghep_nhom_d(dau)
 dau,s0,s=runpy.run_path("vung-ve/ghep_b.py")["noi"](dau,s0,s)
 # Thánh kỵ sĩ mặc đồ thường cũng dùng bộ hình 2D mới; hiệp sĩ 3D cũ chỉ hiện khi trang không có bộ 2D
 _k="const showKnight=S.cls==='paladin'&&";_t=dau+s0+s;assert _t.count(_k)==2;_t=_t.replace(_k,_k+'!(window.MON&&MON.J.paladin)&&')
+# nhân vật luôn rõ: dưới bóng cây, bóng mây chỉ dịu nhẹ, không tối sầm
+_b='brightness(.78) saturate(.86)';assert _t.count(_b)==2,_t.count(_b);_t=_t.replace(_b,'brightness(.96) saturate(1.02)')
 open('canh-suoi.js','w',encoding='utf-8',newline='\n').write(_t);s=s0
 # trang chơi thử: vào thẳng Bờ Suối bằng nhân vật giả, không ghi bản lưu nào
 t=open('ban-xoay.html' if '--chinh' in sys.argv else '_xoay.html',encoding='utf-8').read()
@@ -312,5 +314,17 @@ _doi("function monFile(f){const a=im('iso_m_'+f+'.webp');if(okI(a))return a;","f
 # ảnh lỗi mạng: thử lại đúng tệp đó một lần
 _doi("if(!f&&n&&!/^iso_/.test(n)&&!i.dataset.f3)","if(!f&&n&&!i.dataset.f3)")
 _doi("i.src=/^npc|^fig|","i.src=PNGM.has(n)||/^iso_|^npc|^fig|")
+# màn hình từ 800 điểm ảnh trở lên vẽ cỡ 540 dòng cho rõ nét (trước là 360, phóng gấp 3 nên nhòe)
+_doi('Math.round(innerHeight/360)','Math.round(innerHeight/(innerHeight>=800&&!location.search.includes("net=0")?540:360))')
+# Thành: đài phun nước là chỗ dịch chuyển, bỏ viên đá xanh; bản đồ nhỏ, bấm vào là đi tới
+_doi("{f:'c_crystal.webp',h:1,x:x+.5,y:y+.5,t:'npc',still:1,portal:1,lab:'Cổng dịch chuyển',cell:[x,y]}","{f:null,h:0,x:x+.5,y:y+.5,t:'npc',still:1,lab:'Cổng dịch chuyển',cell:[x,y]}")
+_doi("<div class=vzone>${EN2('Thành Bình Minh','Dawn Town')}</div>","<canvas id=mm class=vmm width=450 height=250 onclick='vMiniGo(event)'></canvas><div class=vzone>${EN2('Thành Bình Minh','Dawn Town')}</div>")
+_doi("$('#camslot').replaceWith(CV);paintFigs()}\nlet MENU=0;","$('#camslot').replaceWith(CV);paintFigs();vMini()}\nfunction vMini(){const c=$('#mm');if(!c||CANH.key!==-1)return;const g=c.getContext('2d');g.drawImage(RKMapPreview().terrain(),0,0);const o=(x,y,r,m)=>{x=x*5+2;y=y*5+2;g.fillStyle='#1c0e06';g.fillRect(x-r-2,y-r-2,2*r+4,2*r+4);g.fillStyle=m;g.fillRect(x-r,y-r,2*r,2*r)};VMAP.forEach((r,y)=>[...r].forEach((k,x)=>{if(k=='P')o(x,y,7,'#3fe0ff');else if(k=='G')o(x,y,7,'#ff9f43');else if(VNPC[k])o(x,y,5,'#ffe066')}));o(V.px,V.py,8,'#fff');o(V.px,V.py,4,'#ff3b5c')}\nfunction vMiniGo(e){const r=$('#mm').getBoundingClientRect();THANH.bam((e.clientX-r.left)/r.width*90,(e.clientY-r.top)/r.height*50)}\nlet MENU=0;")
+_doi("</style></head>" if t.count("</style></head>")==1 else "</head>","<style>.vvil #mm.vmm{position:fixed!important;top:44px!important;right:10px!important;left:auto!important;width:min(300px,30vw)!important;height:auto!important;z-index:30;pointer-events:auto;cursor:pointer}@media(max-width:700px){.vvil #mm.vmm{top:8px!important;width:130px!important}}</style></head>" if t.count("</style></head>")!=1 else "</style><style>.vvil #mm.vmm{position:fixed!important;top:44px!important;right:10px!important;left:auto!important;width:min(300px,30vw)!important;height:auto!important;z-index:30;pointer-events:auto;cursor:pointer}@media(max-width:700px){.vvil #mm.vmm{top:8px!important;width:130px!important}}</style></head>")
+# ?cap60=1: nâng mọi nhân vật đã lưu lên cấp 60, mở hết vùng để xem bản đồ; giữ đồ, xu; bản cũ cất ở rk_claude_truoc60
+_doi("// Leave legacy saves alone.","if(new URLSearchParams(location.search).has('cap60')){if(Object.keys(SAVES).length){if(!localStorage.rk_claude_truoc60)localStorage.rk_claude_truoc60=JSON.stringify(SAVES);for(const s of Object.values(SAVES)){const h=s.heroes&&s.heroes[s.cls];if(!h)continue;h.sp=(h.sp||0)+Math.max(0,60-h.lv);h.lv=60;h.xp=0;h.hp=99999;s.unlocked=18}localStorage.rk_claude_slots=JSON.stringify(SAVES)}history.replaceState(null,'',location.pathname)}\n// Leave legacy saves alone.")
+# Cung thủ chưa có tranh cảm xúc: tạm dùng hình nhân vật
+_doi('<img src="${ASSET}emo_${S.cls}_${kind}.webp" alt="">',"${S.cls=='archer'?figTag('archer',1):`<img src=\"${ASSET}emo_${S.cls}_${kind}.webp\" alt=\"\">`}")
+_doi('<img class=kopic src="${ASSET}emo_${S.cls}_ko.webp" alt="">',"${S.cls=='archer'?figTag('archer',1):`<img class=kopic src=\"${ASSET}emo_${S.cls}_ko.webp\" alt=\"\">`}")
 TEN='ban-chinh.html' if CHINH else 'ban-suoi.html'
 open(TEN,'w',encoding='utf-8',newline='\n').write(t);print(TEN,len(t))

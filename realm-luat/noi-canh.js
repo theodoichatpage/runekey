@@ -21,7 +21,7 @@ function terrain(){
  const d=CANH.D,k=CANH.key,town=k===-1;
  if(cached===d&&base)return base;
  const c=document.createElement('canvas'),b=c.getContext('2d');
- c.width=town?230:450;c.height=250;
+ c.width=450;c.height=250;
  const grid=town?THANH.dung():RK.shape(0).grid;
  const rect=(color,x,y,w,h)=>{b.fillStyle=color;b.fillRect(Math.round(x),Math.round(y),w,h)};
  const wood=k===6?'#a56832':k===13?'#9b7dcc':'#c09870';
@@ -81,20 +81,38 @@ window.RKMapPreview=()=>({zone:CANH.key===-1?18:CANH.key,terrain})
  for(const [x,y] of r.route)if(!s.has(y*90+x))g[y][x]=1;return{grid:g,route:r.route.filter(([x,y])=>!g[y][x])}}}
 /* ===== Thành: người và dịch vụ của làng cũ, đứng trên lưới đi của cảnh mới ===== */
 const THANH=(()=>{const D=DayAtlas[-1],VAO=D.spawn;
- const CHO={A:[[47,21]],E:[[14,13]],B:[[24,20]],S:[[21,19]],I:[[35,26]],W:[[35,30]],o:[[57,24]],P:[DawnQuay.pool],G:[[18,8]]};
+ const CHO={A:[[47,21]],E:[[14,13]],B:[[24,20]],S:[[22,21]],I:[[35,26]],W:[[35,30]],o:[[57,24]],P:[DawnQuay.pool],G:[[18,8]]};
+ // nền thật của nhà và sạp: nửa rộng, sâu về sau, sâu về trước
+ const NEN={house:[3.45,2.4,2.3],stall:[2.3,1.3,1.3],well:[1.4,2.6,1.4]};
  function dung(){
   const cu=RKRoutes[0];RKRoutes[0]=D;const g=RK.shape(0).grid;RKRoutes[0]=cu;
   const m=g.map((r,y)=>r.map((c,x)=>{
    if(c||DawnQuay.rim(x,y))return 'T'
-   return D.objects.some(o=>o.radius>0&&Math.hypot(x+.5-o.x,y+.5-o.z)<o.radius+.12)?'T':'.'
+   return D.objects.some(o=>o.radius>0&&Math.hypot(x+.5-o.x,y+.5-o.z)<o.radius+.12)||D.objects.some(o=>{const q=NEN[o.type];return q&&Math.abs(x+.5-o.x)<q[0]&&y+.5>o.z-q[1]&&y+.5<o.z+q[2]})?'T':'.'
   }))
   for(const k in CHO)for(const [x,y]of CHO[k])m[y][x]=k
+  // ô không nối với quảng trường thì chặn luôn, không ai đứng kẹt trong đó
+  const s=new Set([VAO+'']),q=[VAO];for(const [x,y]of q)for(const [a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b,k=X+','+Y;if(m[Y]?.[X]==='.'&&!s.has(k)){s.add(k);q.push([X,Y])}}
+  m.forEach((r,y)=>r.forEach((c,x)=>{if(c==='.'&&!s.has(x+','+y))r[x]='T'}))
   return m.map(r=>r.join(''))
  }
  function bam(x,z){
   const X=Math.floor(x),Y=Math.floor(z)
-  if(DawnQuay.rim(X,Y))return vGo(...DawnQuay.pool)
+  if(DawnQuay.rim(X,Y)||Math.abs(x-52.5)<1.7&&z>14&&z<20)return vGo(...DawnQuay.pool)
   let b=null,bd=1.7;for(const k in CHO)for(const [a,c] of CHO[k]){const d=Math.hypot(a+.5-x,c+.5-z);if(d<bd){bd=d;b=[a,c]}}
   if(b&&(bd<1||vBlocked(X,Y)))return vGo(...b);if(vBlocked(X,Y))return;RK.target=[X,Y,performance.now()];vGo(X,Y)
  }
  return{D,VAO,CHO,dung,bam}})();
+/* ===== Thành: nhà, sạp, cây che đúng người đứng phía sau =====
+   Vật là ảnh đắp khối, nên xóa bóng của chính ảnh đó ở vài lớp sâu trên canvas 2D. */
+{const list=OCC.list,cut=OCC.cut,v=new THREE.Vector3(),pt=(x,y,z)=>{const c=CANH.cur.camera;v.set(x,y,z).applyMatrix4(c.matrixWorldInverse);if(v.z>-.3)return null;v.applyMatrix4(c.projectionMatrix);const{W,H}=RK.frame;return[W*(1+v.x)/2,H*(1-v.y)/2]};
+ const sau=p=>p.sau||(p.sau=Math.max(...[.1,.3,.5,.8].map(h=>p.section(.5,h)[1]))*p.w/2);
+ OCC.list=E=>{const R=list(E);if(CANH.key!==-1)return R;
+  const N=E.filter(e=>e.t==='hero'||e.t==='npc'&&e.f).map(e=>({y:e.y,p:pt(e.x,CANH.cur.height(e.x,e.y),e.y),q:pt(e.x,CANH.cur.height(e.x,e.y)+2.3,e.y)})).filter(n=>n.p&&n.q);
+  for(const p of CANH.cur.scene.userData.vatAnh||[]){if(!p.group.visible||!p.image)continue;
+   const a=pt(p.x-p.w/2,p.y,p.z),b=pt(p.x+p.w/2,p.y+p.h,p.z);if(!a||!b)continue;
+   if(N.some(n=>{const r=(n.p[1]-n.q[1])*.6;return n.y<p.z&&n.p[0]+r>a[0]&&n.p[0]-r<b[0]&&n.p[1]>b[1]&&n.q[1]<a[1]}))R.push({t:'occ',anh:p,x:p.x,y:p.z})}
+  return R};
+ OCC.cut=(g,o)=>{const p=o.anh;if(!p)return cut(g,o);const d=sau(p);g.save();g.globalAlpha=1;g.filter='none';g.shadowColor='transparent';g.globalCompositeOperation='destination-out';
+  for(let i=-2;i<=2;i++){const z=p.z+d*i/2,a=pt(p.x-p.w/2,p.y,z),b=pt(p.x+p.w/2,p.y+p.h,z);if(a&&b)g.drawImage(p.image,a[0],b[1],b[0]-a[0],a[1]-b[1])}
+  g.restore()}}
