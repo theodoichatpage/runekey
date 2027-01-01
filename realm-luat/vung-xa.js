@@ -156,6 +156,95 @@ const RKForest = (() => {
 })();
 
 // Primary trail ends at the arena. All additional trails meet a junction on the network.
+// Giữ tiết diện và mặt trước/sau. Mặt lộ ra theo chiều sâu lấy màu từ
+// những vùng tương đồng của ảnh, với nhịp ngói, gạch hoặc cụm lá theo pixel.
+function khoiVeCanhPixel(T,image,width,section){
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
+ const w=canvas.width=Math.min(136,Math.ceil(width*19))
+ const h=canvas.height=Math.round(w*image.height/image.width)
+ ctx.drawImage(image,0,0,w,h)
+ const rgba=ctx.getImageData(0,0,w,h).data,s=width/w,cells=[]
+ const colors=new Map()
+ function colorAt(k){
+  const n=(rgba[k]<<16)|(rgba[k+1]<<8)|rgba[k+2]
+  if(!colors.has(n))colors.set(n,new T.Color(n))
+  return colors.get(n)
+ }
+ for(let i=0;i<w*h;i++){
+  const k=i*4
+  if(rgba[k+3]<135)continue
+  const [center,depth]=section((i%w+.5)/w,1-((i/w|0)+.5)/h)
+  const half=Math.max(1,Math.round(depth*w/2)),mid=Math.round(center*w)
+  cells[i]={lo:mid-half,hi:mid+half,color:colorAt(k)}
+ }
+ const xyz=[],rgb=[],indices=[]
+ function face(points,col,shade){
+  const a=xyz.length/3
+  for(const [x,y,z] of points){
+   xyz.push((x-w/2)*s,y*s,z*s)
+   rgb.push(col.r*shade,col.g*shade,col.b*shade)
+  }
+  indices.push(a,a+1,a+2,a,a+2,a+3)
+ }
+ function surface(x,row,depth,dir,base){
+  // Lấy mẫu vào phía trong ảnh. Chỉ nhận màu cùng chất liệu với mép.
+  const d=Math.max(0,Math.floor(depth))
+  const sx=dir===0?x+((d>>2)&1):x+dir*(d+1)
+  const sy=dir===0?row+d+1:row
+  if(sx>=0&&sx<w&&sy>=0&&sy<h){
+   const k=4*(sy*w+sx),q=4*(row*w+x)
+   const delta=Math.abs(rgba[k]-rgba[q])+Math.abs(rgba[k+1]-rgba[q+1])+Math.abs(rgba[k+2]-rgba[q+2])
+   if(rgba[k+3]>=135&&delta<100)return colorAt(k)
+  }
+  return base
+ }
+ cells.forEach(({lo,hi,color},i)=>{
+  const x=i%w,row=i/w|0,y=h-1-row
+  face([[x,y,hi],[x+1,y,hi],[x+1,y+1,hi],[x,y+1,hi]],color,1)
+  face([[x,y,lo],[x,y+1,lo],[x+1,y+1,lo],[x+1,y,lo]],color,.72)
+  function side(neighbor,a,b,shade,dir){
+   function strip(l,r){
+    if(l>=r)return
+    // Mỗi dải rộng hai pixel, không thêm vật thể hay lượt vẽ.
+    for(let z=l;z<r;z+=2){
+     const end=Math.min(r,z+2),d=hi-(z+end)/2
+     const col=surface(x,row,d,dir,color)
+     const q=4*i,green=rgba[q+1]>rgba[q]*1.05&&rgba[q+1]>rgba[q+2]*1.12
+     const u=Math.floor(d),v=dir===0?u:y
+     const joint=dir===0?(u%5===0||(x+((u/5|0)&1)*3)%7===0):
+      (v%5===0||(u+((v/5|0)&1)*3)%7===0)
+     const grain=(((x*13+row*7+u*19)^(u>>1))&7)
+     const course=dir===0?(u/5|0):(v/5|0)
+     const brick=dir===0?((x+((course&1)*3))/7|0):((u+((course&1)*3))/7|0)
+     const tile=((brick*17+course*29)^(brick*7+course*11))&7
+     const tint=green?(grain===0?.79:grain===3?1.10:1):
+      joint?.72:.88+tile*.035+(grain===0?.04:0)
+     face([[...a,z],[...b,z],[...b,end],[...a,end]],col,shade*tint)
+    }
+   }
+   if(!neighbor)return strip(lo,hi)
+   strip(lo,Math.min(hi,neighbor.lo))
+   strip(Math.max(lo,neighbor.hi),hi)
+  }
+  side(x&&cells[i-1],[x,y+1],[x,y],.72,1)
+  side(x<w-1&&cells[i+1],[x+1,y],[x+1,y+1],.84,-1)
+  side(cells[i-w],[x+1,y+1],[x,y+1],1.08,0)
+  side(cells[i+w],[x,y],[x+1,y],.52,0)
+ })
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+ geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+ geo.setIndex(indices);geo.computeVertexNormals()
+ const mat=new T.MeshLambertMaterial({vertexColors:true,fog:false})
+ mat.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',
+   'outgoingLight = diffuseColor.rgb * .78 + outgoingLight * .42;\n#include <opaque_fragment>')
+ }
+ const mesh=new T.Mesh(geo,mat)
+ mesh.castShadow=mesh.receiveShadow=true
+ return mesh
+}
+
 const RKExpedition=(()=>{
  const plans={
  0:[[18,20,12,24,11,32,19,37,30,35,36,26,46,22,56,24,63,32,74,32],
@@ -192,6 +281,11 @@ const RKExpedition=(()=>{
  };
  const waters={1:[['river',36,1.55,0]],5:[['river',52,1.8,0]],6:[['sea',16,0,0],['pool',33,30,7],['pool',61,25,8]],8:[['pool',21,12,5],['pool',44,23,7]],9:[['river',14,2,0],['pool',21,11,6],['pool',45,20,7],['pool',70,30,9]],10:[['river',49,2.1,0]],12:[['river',52,2.2,0]],15:[['pool',39,31,7],['pool',63,20,5]],16:[['river',49,1.7,0]]};
  function build(atlas){
+  // Các vùng dùng chung phép đùn ảnh cần mặt bên có vân theo chiều sâu.
+  // Hàm khoiVe được khai báo bởi canh-suoi.js trước khi gọi build.
+  if(typeof khoiVe==='function'&&!khoiVe.rkCanhPixel){
+   khoiVe=khoiVeCanhPixel;khoiVe.rkCanhPixel=true
+  }
 
  const snow=atlas[11];
  snow.paths.push([1.42,24,28,20,34,12,36,8,41,16,45,30,43,39,37,35,31],
