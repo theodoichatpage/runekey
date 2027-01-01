@@ -84,9 +84,11 @@ const zones=[
  ['#dc547f',2,'moon'],[night,6,'void'],[fire,9,'lava'],['#c1ffff',5,'ice'],[sun,7,'sword'],['#bc9cff',12,'seal']
 ];
 function warning(g,t,a,e,q){
- const [c,n,m]=zones[q.zone],s=e.s,r=s*1.18;
+ if(q.b&&t<q.b&&!q.nen)return; // phần báo trước nằm dưới chân người và quái, vẽ ở BAONEN
+ const [c,n,m]=zones[q.zone],s=e.s,r=s*1.45;
  g.save();g.translate(e.x,e.y+e.h*.4);
- const v=Math.max(0,(t-.39)/.61),p=Math.sin(v*Math.PI);
+ const bao=q.b||.39,v=Math.max(0,(t-bao)/(1-bao)),p=Math.sin(v*Math.PI);
+ if(!v){const z=(window.X2D&&X2D.n)||2,ry=r*.35,k=Math.min(1,t/bao);g.save();for(let y=-Math.round(ry/z);y<=ry/z;y++){const w=Math.round(r*Math.sqrt(Math.max(0,1-(y*z/ry)**2))/z)*z;g.globalAlpha=.3+.14*k;g.fillStyle='#d8201c';g.fillRect(-w,y*z,2*w,z);g.globalAlpha=.34;g.fillStyle='#ff6a4a';for(let x=-w;x<w;x+=z*10){const X=x-((y*z+w)%(z*10)+z*10)%(z*10);if(X>=-w&&X+z*3<=w)g.fillRect(X,y*z,z*3,z)}const u=Math.round(w*k/z)*z;g.globalAlpha=.2;g.fillStyle='#ff3020';if(Math.abs(y*z)<ry*k)g.fillRect(-u,y*z,2*u,z)}g.restore()}
  if(m==='lava'){
   // The centre stays clear, even if the hero walks across an outer plume.
   g.save();
@@ -94,7 +96,7 @@ function warning(g,t,a,e,q){
   g.rect(a.x-e.x-a.h*.38,a.y-e.y-e.h*.4-a.h*.61,a.h*.76,a.h*1.03);
   g.clip('evenodd');
   ring(g,0,0,r,r*.32,fire,3);
-  ring(g,0,0,r*.94,r*.29,sun,2,-1.57,tau*Math.min(1,t/.39));
+  ring(g,0,0,r*.94,r*.29,sun,2,-1.57,tau*Math.min(1,t/bao));
   for(let side of [-1,1]){
    paint(g,7,side*r*.84,-s*(.1+.36*p),s*(.44+.56*p),.48+.52*p,side*.09,.7+.52*p);
    for(let i=0;i<4;i++)dot(g,side*r*(.72+i*.12),-s*((t*2+i*.3)%1)*.83,2,i%2?sun:fire);
@@ -103,7 +105,7 @@ function warning(g,t,a,e,q){
  }
  if(v>0)paint(g,[2,16,17,6,5,8,17,16,13,16,6,11,8,9,7,11,3,9][q.zone],0,-s*.46,s*(1.62+.8*p),p*.85);
  g.globalAlpha=v?1-v*v:.75;
- ring(g,0,0,r,r*.35,c,3);ring(g,0,0,r*.9,r*.315,white,2,-1.57,tau*Math.min(1,t/.39));
+ ring(g,0,0,r,r*.35,c,3);ring(g,0,0,r*.9,r*.315,white,2,-1.57,tau*Math.min(1,t/bao));
  for(let i=0;i<n;i++){
   const b=tau*i/n,x=r*Math.cos(b),y=r*.35*Math.sin(b),u=(i/(n-1)-.5)*2*r;
   dot(g,x,y,3,c);
@@ -126,8 +128,12 @@ function warning(g,t,a,e,q){
  g.restore();
 }
 const wide=bossWide;
+// báo trước 0,85 giây tại chỗ nhân vật đang đứng
+window.BAONEN=(g,now)=>{for(const q of CAM.fx)if(q.b&&q.f===warning&&now>=q.t&&now<q.t+q.d*q.b){q.nen=1;g.save();try{warning(g,(now-q.t)/q.d,CAM.A||q.fix,q.fix,q)}finally{g.restore();q.nen=0}}};
+window.BAOBOSS=(m,now)=>{const c=m.bt0+m.biv-now;if(m.bw||c>850||c<250||!CAM.A||!zones[B.z]||!((m.sn||0)%2==0||m.bs.filter(s=>s!='enrage').length<1))return;m.bw=1;CAM.fx.push({t:now,d:c+760,b:c/(c+760),fix:{...CAM.A},zone:B.z,f:warning,rkFull:true})};
 bossWide=function(){
  if(!CAM.A||!zones[B.z])return wide.apply(this,arguments);
+ if(B.m?.bw){B.m.bw=0;return}/* vùng đỏ đã hiện sẵn, nay phun đúng lúc trúng */
  CAM.fx.push({t:performance.now(),d:1250,fix:{...CAM.A},zone:B.z,f:warning,rkFull:true});
 };
 

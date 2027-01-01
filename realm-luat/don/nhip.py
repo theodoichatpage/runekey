@@ -20,6 +20,11 @@ def ap(t):
     d("if(MFAR[K[0]]){if(mt&&G.at)delete G.at[mi];else CAM.ml=-9e9}",f"if(MFAR[K[0]]){{if(mt&&G.at)delete G.at[mi];else CAM.ml=-9e9}}else if(!mt)CAM.ml=now+{LAY}+50;")
     d("if(!MFAR[(MSK[m.name.replace('Tinh Anh ','')]||['hit'])[0]])CAM.ml=now-160","")
     d("if(l<1&&A0","if(l>=0&&l<1&&A0")
+    # ---- boss: vùng đỏ hiện trước khi trúng, nằm yên một chỗ; vòng nhắc cũ tắt khi vùng đỏ đã hiện
+    d("if(bp>=1){m.bt0=now;bossSkill()}","if(bp<1)window.BAOBOSS?.(m,now);if(bp>=1){m.bt0=now;bossSkill()}")
+    d("if(bp>.78)[[0,.05]","if(B.m.bw);else if(bp>.78)[[0,.05]")
+    d("window.DON?.dat(g,now,proj,eng,he);","window.DON?.dat(g,now,proj,eng,he);if(bt){window.BAONEN?.(g,now);window.NE&&NE.bui(g,CAM.A,now)}")
+    d('"😡 CUỒNG BẠO": "😡 ENRAGED",','"😡 CUỒNG BẠO": "😡 ENRAGED", "Né!": "Dodge!",')
     # ---- quái bước theo quãng đường thật: báo vị trí cho bộ dáng
     a="en&&q.mh?q.mh[c]:null)";d(a,a[:-1]+",q,c,P,en)")
     a="en?CAM.rg:null,en?CAM.hit:null)";d(a,a[:-1]+",q,c,P,en)")

@@ -299,7 +299,7 @@ for a,b in((r"V\.px=18;V\.py=20","V.px=52;V.py=25"),(r"let V=\{px:18,py:20","let
     t,n=re.subn(a,b,t);assert n,a
 U("if(c=='G'){vStop();V.py=ny+1;","if(c=='G'){vStop();V.px=nx-dx;V.py=ny-dy;")
 # đòn đánh toàn thân và vệt chiêu (don/): nạp sau phần hiệu ứng của Codex
-U('<script src="nhan-vat.js"></script>','<script src="nhan-vat.js"></script><script>\n'+open('don/don.js',encoding='utf-8').read().replace('/*KHUNG*/{}',open('don/khung.json').read()).replace('/*CHAY*/{}',open('don/khung-chay.json').read())+'\n'+open('don/don-thuong.js',encoding='utf-8').read()+'\n</script>')
+U('<script src="nhan-vat.js"></script>','<script src="nhan-vat.js"></script><script>\n'+open('don/don.js',encoding='utf-8').read().replace('/*KHUNG*/{}',open('don/khung.json').read()).replace('/*CHAY*/{}',open('don/khung-chay.json').read())+'\n'+open('don/don-thuong.js',encoding='utf-8').read()+'\n'+open('don/ne.js',encoding='utf-8').read().replace('/*LAN*/{}',open('don/khung-lan.json').read())+'\n</script>')
 U("sw=CAM.swn||0,fl=190;","sw=CAM.swn||0,fl=window.DON&&!window.DONTAT?DON.fl(k):190;")
 U("g.imageSmoothingEnabled=true;\n for(const e of L){if(e.t=='live')","g.imageSmoothingEnabled=true;window.DON?.dat(g,now,proj,eng,he);\n for(const e of L){if(e.t=='live')")
 exec(compile(open("quai-chieu/ghep.py",encoding="utf-8").read(),"quai-chieu/ghep.py","exec"))
