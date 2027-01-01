@@ -83,9 +83,16 @@ function forest07(chart,chartLines,deckLine,clearance){
   const trunk=(x,y)=>y>.34?[-.09,.08+.50*round(x,.5)*Math.sqrt(Math.max(0,1-((y-.66)/.38)**2))]:[0,.09+.98*round(x,.15)+.12*(1-y)]
   const portal=(x,y)=>[0,y>.72?.17:.11+.1*abs(x-.5)]
   const cliffFace=(x,y)=>[-.15*y,.13+.27*(1-y)+.035*cos(35*x)]
-  const fern=(x,y)=>[0,.08+.46*round(x,.5)*(1-y*.7)]
+  // Giữ khe sáng giữa lá và giữa các cành. Mỗi cành hoa chỉ dày một lớp.
+  const oak=(x,y)=>{
+   const crown=round(x,.5)*round(y-.16,.36)
+   const root=round(x,.14)*Math.max(0,1-y*2)
+   return [-.06*y,.025+.55*crown+.86*root]
+  }
+  const fern=(x,y)=>[.025*sin(x*13)*(1-y),.014]
+  const foliage=[]
   const model={
-   bell:['thap',8.7,8.45,(x,y)=>[y<.25?.14-y*.42:0,y<.24?.32:abs(x-.5)<.1?.15:.21]],
+   bell:['thap',12.1,12.35,(x,y)=>[y<.25?.14-y*.42:0,y<.24?.32:abs(x-.5)<.1?.15:.21]],
    arch:['vom',13.6,7.35,portal],
    smallGate:['cong',9.3,6.55,portal],
    canvas07:['trai',11.4,6.3,(x,y)=>[y>.55?0:-.04,y>.55?.39:.27]],
@@ -100,9 +107,10 @@ function forest07(chart,chartLines,deckLine,clearance){
     place(name,x,y-.22,z,w,h,shape)
    }else if(type==='oak07'){
     const w=9.8+1.6*cos(x*z)
-    place('cay',x,y-.24,z,w,w*.96,trunk,{resolution:36,side:w*.5+.75,range:32,front:2})
+    const tree=resolution=>place('cay',x,y-.24,z,w,w*1.08,oak,{resolution,side:w*.5+.75,range:32,front:2})
+    foliage.push([tree(62),tree(28),x,z])
    }else if(type==='bank07'){
-    place('hoa',x,y-.06,z,3.55,1.62,fern,{resolution:27,range:18,front:-1})
+    place('hoa',x,y-.06,z,2.45,2.02,fern,{resolution:35,range:18,front:-1})
    }
   }
   // Sườn núi bậc thang và hai mảng đá bên thác.
@@ -115,7 +123,15 @@ function forest07(chart,chartLines,deckLine,clearance){
    place('cau',(bx+ex)/2+s*2.76*sin(yaw),-1.46,(bz+ez)/2+s*2.76*cos(yaw),
     13.8,6.9,(x,y)=>[0,y<.37?.09:.032],{yaw,always:true})
   }
-  d.capNhat=update
+  d.capNhat=(px,pz)=>{
+   update(px,pz)
+   // Chỉ vẽ một trong hai mẫu dùng chung, mẫu mịn ở gần người chơi.
+   for(const [near,far,x,z] of foliage){
+    const close=(x-px)**2+(z-pz)**2<14**2
+    if(close)far.visible=false
+    else near.visible=false
+   }
+  }
  }
  function draw(type,{B,C,O,K,fire,scene,T,motions,x,y,z,height}){
   const stone=[0x64695e,0x939583,0xccc4a5,0x797f75],moss=0x92ad38
