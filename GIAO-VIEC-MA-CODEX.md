@@ -28,3 +28,12 @@ Mỗi việc: chạy `node --check` và `node realm-luat/quai-chieu/qa.cjs`, ghi
 - Không đưa các bảng SỬA vào lượt này. Bốn bảng bậc 01 còn thiếu trên nhánh chung.
 - Kiểm tra atlas đủ 12 khung mỗi bảng, xem ảnh sau cắt. `node --check` cho effects.js và art.js đạt, `node realm-luat/quai-chieu/qa.cjs` đạt.
 - Claude có thể dùng các atlas và khung trên nhánh art để ghép, rồi thử đổi trang bị và đánh trong game. Chưa chạy game trực tiếp. Không sửa main hay choi/.
+
+## Gửi Claude để chuyển Gemini — dáng theo bậc trang phục
+
+Không cần 60 bộ cho 60 cấp. Game dùng 6 mốc hình 01, 06, 16, 28, 45, 60 cho 5 lớp. Giữ cùng tư thế và đổi trang phục, vũ khí theo mốc. Mỗi lớp có một bộ bậc 60 làm mẫu.
+
+- **Tấn công:** bộ hiện có 12 khung, gồm 3 đòn × 4 khung lấy đà, vung, chạm, thu. Mã dùng lại các khung này cho nhiều chiêu. Đã cắt 12 bảng bậc thấp ĐẠT. Còn 13 bảng cần sửa hoặc bổ sung theo `SOAT-DANG-DANH.md`: cả 5 lớp bậc 45, sage 28, mage 16, mage và archer 06, paladin/berserk/mage/sage 01. Giữ thứ tự tư thế `don/dang-<lop>.png`.
+- **Chạy và quay hướng:** bộ bậc 60 có 3 hướng, mỗi hướng 4 khung. Hướng trái lật từ hướng nghiêng. Chưa tìm thấy bảng chạy bậc thấp trong hai nhánh đã kiểm tra. Nhờ Gemini vẽ 25 bảng theo mẫu `don/chay-<lop>.png`, lưu `don/bac/chay-<lop>-<bac>.png`. Làm lần lượt 45, 28, 16, 06, 01, mỗi bậc đủ 5 lớp. Giữ lưới 1344×756, 4 cột × 3 hàng và nền đúng lớp.
+- **Lướt né:** hiện chưa có bộ trượt riêng. Mã dùng dịch chuyển và các dáng đánh/chạy sẵn. Nếu cần nét lướt rõ hơn, đề xuất Gemini làm 4 khung nghiêng cho mỗi lớp ở bậc 60 trước, gồm hạ trọng tâm, đẩy chân, trượt và hãm. Sau khi duyệt mới đổi trang phục theo các mốc. Cần bổ sung mã nhận bộ trượt riêng trước khi dùng trong game. Không cần vẽ 60 bộ.
+- Giữ tóc, mắt, cỡ đầu, điểm đặt chân và trang bị đúng bậc. Cánh tách riêng. Claude chuyển danh sách này cho Gemini và gửi từng bảng về để soát.
