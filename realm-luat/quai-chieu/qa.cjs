@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path');
 const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
 function test(data, art, effects){
 let ds=data.flat(),w={},time=500,cam={fx:[],A:{x:200,y:300,h:115,s:87},E:{x:500,y:220,h:92,s:65}},m={},g=new Proxy({getTransform:()=>({a:1,b:0,c:0,d:1,e:0,f:0})},{get(o,k){return o[k]||((...a)=>{if(a.some(v=>typeof v==='number'&&!Number.isFinite(v)))throw Error(k)})}});
-let context={window:w,document:{createElement:()=>({getContext:()=>g})},performance:{now:()=>time},im:()=>({naturalWidth:701,naturalHeight:561}),okI:()=>true,monAnim:()=>null,monAtk:()=>cam.fx.push({f:m.mon,j:0}),skillFx:()=>cam.fx.push({runeHD:true,def:{color:'#aa55ee'},fix:cam.E}),bossWide:()=>{},FX:m,CAM:cam,MIMG:Object.fromEntries(ds.map(d=>[d[0],d[0]])),location:{search:''},URLSearchParams:class{get(){return null}},B:{z:1},S:{cls:'mage'}};
+let context={window:w,document:{createElement:()=>({getContext:()=>g})},performance:{now:()=>time},im:()=>({naturalWidth:701,naturalHeight:561}),okI:()=>true,monAnim:()=>null,monAtk:()=>cam.fx.push({f:m.mon,j:0}),skillFx:()=>cam.fx.push({runeHD:true,def:{color:'#aa55ee'},fix:cam.E}),bossWide:()=>{},FX:m,CAM:cam,MIMG:Object.fromEntries(ds.map(d=>[d[0],d[0]])),location:{search:''},URLSearchParams:class{get(){return null}},B:{z:1},S:{cls:'mage',heroes:{mage:{lv:60}}}};
 w.requestAnimationFrame=f=>f();m.mon=m.charge=()=>{};
 let {monAnim,monAtk,skillFx,bossWide}=new Function(...Object.keys(context),art.replace('/*DATA*/[]',JSON.stringify(data)).replace('/*DANG*/{}',read('dang.json'))+effects+';return {monAnim,monAtk,skillFx,bossWide}')(...Object.values(context));
 let count=0;
