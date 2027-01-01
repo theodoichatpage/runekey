@@ -11,7 +11,6 @@
   thac:(x,y)=>[.09*(1-y),.24+.37*tronVe(x-.5)],
   cau:(x,y)=>[0,y>.63?.075:.49],
   'cau-nho':(x,y)=>[(x-.5)*.18,y>.64?.09:.4],
-  da:(x,y)=>[.4-y,.18]
  })
  rungB(d,c,265)
  d.objects=d.objects.filter(o=>!(o.x>60&&o.x<85&&o.z<28)&&!(o.x>39&&o.x<56&&o.z>23&&o.z<34))
