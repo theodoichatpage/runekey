@@ -39,3 +39,19 @@ Vẽ lại 25 bảng dáng đánh bằng CÔNG CỤ TẠO ẢNH, không ghép ha
 - Xen giữa: vẽ lại 4 mặt Cung thủ theo phần nghiệm thu ở trên.
 
 Động tác chạy các bậc thấp do Gemini vẽ, Codex không cần làm.
+
+## 01/01/2027 11:20 — Chia lại việc (thay mục vẽ 25 bảng ở trên)
+Phiên Codex không có công cụ tạo ảnh, nên **toàn bộ phần vẽ chuyển sang Gemini Pro** (Claude điều khiển): 25 bảng dáng đánh, 25 bảng dáng chạy, tranh hiệu ứng chiêu. Codex KHÔNG vẽ lại và không ghép hình cũ thay thế.
+
+Codex làm liên tục hai việc sau, không chờ xác nhận:
+
+**Việc A. Soát tiêu chuẩn từng bảng Gemini** trong `realm-luat/don/bac/` (`dang-<lop>-<bac>.png`, sau này `chay-<lop>-<bac>.png`). Claude đẩy thêm liên tục, cứ `git pull` là có bảng mới.
+Mỗi bảng chấm ĐẠT / SỬA theo: đủ 12 tư thế đúng ô như `don/dang-<lop>.png`; cỡ đầu 12 ô bằng nhau; trang phục và vũ khí đúng bậc so với `nguon-codex/Pixel2027/<lop>.png.b64`; đủ tay, chân, vũ khí, không bị cắt mép; nền một màu; nét pixel. Ghi vào `SOAT-DANG-DANH.md`, mỗi bảng một dòng, lỗi thì ghi rõ ô số mấy. Bảng nào SỬA, Claude cho Gemini vẽ lại.
+
+**Việc B. Hiệu ứng bằng mã** trong `realm-luat/quai-chieu/effects.js` (tệp Codex phụ trách), theo nhịp của clip mẫu:
+1. Dấu chiêu để lại trên đất 0,6–1,2 giây rồi tan: băng đọng, đất cháy, nứt đất, vòng phép mờ, lá và lông vũ. Chọn theo hệ của chiêu, vẽ bằng ô pixel vuông.
+2. Khi trúng đòn: quái loé sáng 1–2 khung rồi về màu cũ, mảnh vỡ bay theo hướng đòn.
+3. Chiêu lớn mở vòng ấn trước khi nổ, nổ nhanh trong khoảng 0,1 giây, tan chậm.
+Giữ: sát thương, luật gõ, tầm đánh, mật độ quái. Sáng vừa phải, không che nhân vật và chữ đang gõ. Chạy `node realm-luat/quai-chieu/qa.cjs` trước khi đẩy.
+
+Đẩy lên nhánh `art/dang-danh`, xong phần nào đẩy phần đó. Không đẩy `main`, không sửa `choi/`.

@@ -1,5 +1,5 @@
 # Cắt 5 bảng dáng đánh + 5 bảng hiệu ứng (Gemini vẽ) thành hình cho game. Chạy trong realm-luat: python -X utf8 don/cat.py
-import json,re,sys
+import json,os,re,sys
 import numpy as np
 from PIL import Image
 LOP=['paladin','berserk','mage','sage','archer'];NEN={'sage':'m','archer':'m'}
@@ -12,8 +12,12 @@ VK={'berserk':'165,180,40,200,170,130 495,170,370,190,500,125 865,155,980,115,81
 'sage':'92,148,40,103,140,115 530,148,612,165,475,115 902,135,975,128,830,130 1235,125,1305,100,1160,120 195,435,260,448,160,385 562,368,620,325,490,370 882,332,918,275,820,360 1202,397,1245,347,1155,365 203,640,235,570,165,635 535,538,410,535,505,595 860,700,920,725,835,650 1220,655,1225,575,1165,665',
 'archer':'210,130,235,40,145,100 562,112,552,15,470,95 898,112,885,10,805,95 1232,132,1265,42,1145,110 205,432,268,362,150,375 565,388,550,288,475,370 890,432,960,362,815,370 1220,395,1275,318,1155,365 225,655,252,568,135,625 560,618,518,525,470,625 893,608,845,522,800,630 1223,635,1245,545,1150,605'}
 CHAN={('berserk',5):515,('paladin',5):495,('mage',7):1165,('mage',9):493,('sage',9):495,('sage',6):810}
-def khoa(f,nen):
-    a=np.asarray(Image.open(f).convert('RGB')).astype(float);r,g,b=a[...,0],a[...,1],a[...,2]
+# độ đậm dấu lấp lánh Gemini ở góc phải dưới, đo từ các bảng nền trơn: gỡ bằng phép trừ ngược
+DAU=np.asarray(Image.open('don/dau-gemini.png')).astype(float)[...,None]/255
+def khoa(f,nen,go=False):
+    a=np.asarray(Image.open(f).convert('RGB')).astype(float)
+    if go:a=a.copy();a[590:690,1180:1280]=np.clip((a[590:690,1180:1280]-255*DAU)/(1-DAU),0,255)
+    r,g,b=a[...,0],a[...,1],a[...,2]
     k=((np.minimum(r,b)-g) if nen=='m' else g-np.maximum(r,b))/255
     return a,np.clip(k,0,1)
 def bo(a,k,nen):
@@ -39,9 +43,12 @@ def label(al):
         tr=nay
     for y,a,b,i in R:lb[y,a:b]=f(i)
     return lb,len(P)-1
+BAC=['45','28','16','06','01']
 D={}
-for c in LOP:
-    nen=NEN.get(c,'g');a,k=khoa(f'don/dang-{c}.png',nen);F=bo(a,k,nen)
+for c,bac in [(c,b) for c in LOP for b in ['']+BAC]:
+    f=f'don/bac/dang-{c}-{bac}.png' if bac else f'don/dang-{c}.png'
+    if not os.path.exists(f):continue
+    nen=NEN.get(c,'g');a,k=khoa(f,nen,bool(bac));F=bo(a,k,nen)
     al=k<.42;rgb=np.where((k>.1)[...,None],F,a);im=np.dstack([rgb,al*255.]).astype('uint8')
     lb,n=label(al);cn=np.bincount(lb.ravel(),minlength=n+1);ow={}
     for i in range(1,n+1):
@@ -69,7 +76,8 @@ for c in LOP:
         x=0
         for i in range(r*4,r*4+4):T.paste(ims[i],(x,y));L.append([x,y]+O[i]);x+=O[i][0]+2
         y+=max(o[1] for o in O[r*4:r*4+4])+2
-    T.save(f'xoay-mon/d_{c}2d.webp',quality=92,alpha_quality=100,method=5);D[c]=L
+    T.save(f'xoay-mon/d_{c}{bac}2d.webp',quality=92,alpha_quality=100,method=5);D[c+bac]=L
+    if bac:continue
     # hiệu ứng: giữ độ trong; xoá dấu ở ô cuối
     a,k=khoa(f'don/hieu-{c}.png',nen);F=bo(a,k,nen);A=np.where(k>.9,0,np.clip((1-k)*1.08,0,1));A[606:666,1194:1254][k[606:666,1194:1254]>.35]=0
     Image.fromarray(np.dstack([F,A*255]).astype('uint8')).save(f'xoay-mon/h_{c}2d.webp',quality=88,alpha_quality=90,method=6)
