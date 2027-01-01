@@ -190,6 +190,19 @@ function draw(g,t,a,e,q){
  const k=Math.min(1,t*1.55),p=Math.sin(t*Math.PI),r=s*(.3+.75*k),u=t*tau;
  const x=(a.x-e.x)*d,y=a.y-e.y;
  g.save();g.translate(e.x,e.y);g.scale(d,1);g.globalAlpha=Math.min(1,6*t,4*(1-t));
+ // Khung thật của Gemini dùng chung tỉ lệ và điểm neo. Thiếu ảnh thì dùng lớp cũ.
+ const seq=window.RKSkillSeq?.[tiles[m]+1];
+ if(seq){
+  const sheet=im('chieu-chuoi.webp');
+  if(okI(sheet)){
+   const [sx,sy,w,h,ax,ay,stride]=seq,frame=Math.min(3,Math.max(0,Math.floor(t*4)));
+   const travel=['orb','pierce','venom','iceArrow','boltArrow','triple','volley'].includes(m)?Math.min(1,t*1.8):1;
+   const z=s/200;
+   g.translate(x*(1-travel),y*(1-travel));g.imageSmoothingEnabled=false;
+   g.drawImage(sheet,sx+frame*stride,sy,w,h,-ax*z,-ay*z,w*z,h*z);
+   g.restore();return;
+  }
+ }
  flare(g,m,t,s,x,y);
  if(okI(art))g.globalAlpha*=soft.has(m)?.22:.59;
  const ray=(v,len,w,col,ox=0,oy=0)=>path(g,col,w,ox,oy,ox+Math.cos(v)*len,oy+Math.sin(v)*len);
