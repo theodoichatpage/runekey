@@ -290,7 +290,7 @@ window.MON=(()=>{const J={"archer":{"_h":215,"_m":[9,42,88],"_s":{"n":{"dung0":[
  let nc=-9e9,nl=-9e9,nok=false;const nhay=()=>{const c=CAM.cast||-9e9;if(c!=nc){nc=c;nok=c-nl>2400;if(nok)nl=c}return nok};
  // bậc hình của một món: theo bộ, rồi theo bậc đồ; ô trống là bộ khởi đầu
  const bac=(c,s)=>xem[s]!=null?xem[s]:(it=>window.CHINH&&!(it&&(it.leg||it.set!=null&&SETC[it.set]!=null))?/* game chính: đồ thường và ô trống mang dáng theo cấp người */Math.max(it?TC[Math.max(0,Math.min(6,it.tier|0))]:0,thai(c)):!it?0:it.hinh!=null?Math.max(it.hinh,thai(c)):it.set!=null&&SETC[it.set]!=null?SETC[it.set]:it.leg?5:TC[Math.max(0,Math.min(6,it.tier|0))])(S.heroes[c]&&S.heroes[c].eq[s]);
- const ANH={},tai=n=>{let a=ANH[n];if(!a){a=ANH[n]=new Image();a.src='xoay-mon/'+n+'2d.webp?v=7def318c'}return a.complete&&a.naturalWidth?a:null};
+ const ANH={},tai=n=>{let a=ANH[n];if(!a){a=ANH[n]=new Image();a.src='xoay-mon/'+n+'2d.webp?v=ef119a09'}return a.complete&&a.naturalWidth?a:null};
  const san=(c,tam,b)=>{let ok=true;for(const i of new Set(b))for(const p of['m_','ml_'])if(!tai(p+c+'_'+tam+CAP[i]))ok=false;return ok};
  // giữ bộ cũ trên người tới khi hình bộ mới tải xong, tránh chớp
  const giu={};function mac(c,tam){const b=O.map(s=>bac(c,s)),k=c+tam;if(san(c,tam,b))giu[k]=b;return giu[k]||null}
@@ -337,9 +337,17 @@ window.MON=(()=>{const J={"archer":{"_h":215,"_m":[9,42,88],"_s":{"n":{"dung0":[
    :[t([.06,'vung0',.13,'vung1',.47,nx?'nhay':'vung2',.52,'chem0',.7,'chem1',.86,'chem2'],u),cao*1.25*(u<.13?0:u<.38?Math.sin((u-.13)/.25*1.57)*26:u<.52?26*(1-((u-.38)/.14)**2):0)];
   if(w>=0&&w<1.25)return[t([.1,'vung0',.2,'vung1',.3,'vung2',.38,'chem0',.65,'chem1',.95,'chem2'],w),0];
   if(h>=0&&h<1)return[h<.5?'dau0':'dau1',0];
-  if(di)return['di'+Math.floor(pha/VONG()*8)%8,0];
+  if(di)return['di'+Math.floor(pha/VONG()*8)%8,chayOk(c)&&!(Math.floor(pha/VCHAY*4)%2)?7:0];
   if(view=='battle'&&B&&B.m&&!B.dead)return['thu'+(now/430|0)%2,0];
   return['dung'+(now/280|0)%4,0]}
+ // dáng đánh toàn thân (bậc 60): chuỗi 3 đòn, mỗi đòn 4 khung lấy đà, vung, chạm, thu; khung chạm trùng lúc game tính đòn
+ const DG={};function khung(c,i){const K=window.DONK&&DONK[c],a=K&&tai('d_'+c);if(!a)return null;const k=c+i;if(DG[k])return DG[k];const q=K[i],cv=document.createElement('canvas');cv.width=q[2];cv.height=q[3];cv.getContext('2d',{willReadFrequently:true}).drawImage(a,q[0],q[1],q[2],q[3],0,0,q[2],q[3]);return DG[k]={cv,cs:cv,w:q[2],h:q[3],ax:q[4],ay:q[5],vk:q.slice(6),id:'don'+k,P:[5]}}
+ const KC={phep0:8,phep1:9,phep2:9,chem0:10,chem1:10,chem2:11},KV={vung0:4,vung1:5,vung2:5,nhay:5,chem0:6,chem1:7,chem2:7};
+ function don(c,tam,t,b,now){if(MON.epdon!=null)return khung(c,MON.epdon);if(window.DONTAT||tam=='b'||tam=='r'||b[0]!=5||b[1]!=5||!/^(vung|chem|phep|nhay|hoi|thu)/.test(t))return null;const u=(now-(CAM.cast||-9e9))/(ADUR[CAM.ck]||900),m=now-(CAM.sw||-9e9),v=IMPACT(c);let i=-1;
+  if(u>=0&&u<1)i=(PHEP[c]?KC:KV)[t]??-1;else if(m>=0&&m<v+270)i=(CAM.swn||0)%3*4+(m<v*.55?0:m<v-12?1:m<v+95?2:3);return i<0?null:khung(c,i)}
+ // chạy: 4 khung một vòng hai sải, hàng 0 nghiêng, 1 trước mặt, 2 sau lưng
+ const VCHAY=2.3,chayOk=c=>{const b=mac(c,'n');return!!(window.CHAYK&&CHAYK[c]&&b&&b[0]==5&&b[1]==5)};
+ const CG={};function chay(c,i){const K=window.CHAYK&&CHAYK[c],a=K&&tai('r_'+c);if(!a)return null;const k=c+i;if(CG[k])return CG[k];const q=K[i],cv=document.createElement('canvas');cv.width=q[2];cv.height=q[3];cv.getContext('2d',{willReadFrequently:true}).drawImage(a,q[0],q[1],q[2],q[3],0,0,q[2],q[3]);return CG[k]={cv,cs:cv,w:q[2],h:q[3],ax:q[4],ay:q[5],vk:q.slice(6),id:'chay'+k,P:[5]}}
  // chọn tấm hình: đi và đứng theo 4 hướng; ra đòn, thủ, trúng đòn luôn quay ngang về phía quái
  function chon(now){const c=S.cls;let[t,up]=dang(now),h=MON.ep||huong,tam='n',lat=false;const danh=!/^d[iu]/.test(t);if(MON.epdang){t=MON.epdang;up=0}const kn=ken(now);if(kn>=0){t='dung0';up=RKVeil.lift(kn)*350;h='d'}
   if(danh)h=(view=='battle'&&B&&B.m?CAM.flip:h=='l')?'l':'r';
@@ -347,7 +355,7 @@ window.MON=(()=>{const J={"archer":{"_h":215,"_m":[9,42,88],"_s":{"n":{"dung0":[
   else if(h=='l'){if(!danh&&J[c]._s.r&&mac(c,'r')){tam='r';t='r'+t}else lat=true}
   if(tam=='n'&&window.GIO&&/^(dung|thu)/.test(t)&&typeof BS!='undefined'&&BS.n>=8&&CANH.key===2&&view=='battle'){const n=t.replace(/\d/,'')+(lat?'n':'p')+(now/(t[0]=='d'?280:215)|0)%4;if(J[c]._s.g[n]&&mac(c,'g')){tam='g';t=n}}
   let b=mac(c,tam);if(!b){if(tam=='b'||tam=='r'){lat=h=='l';t=t.slice(1)}tam='n';b=mac(c,'n')}
-  const R=ghep(c,tam,t,b);MON.ten=t;MON.huong=h;return{R,t,up,lat,b,kn,z:350/J[c]._h}}
+  let R=null;if(/di\d$/.test(t)&&!MON.ep&&chayOk(c)){R=chay(c,(h=='u'?8:h=='d'?4:0)+Math.floor(pha/VCHAY*4)%4);if(R){tam='n';lat=h=='l'}}R=R||don(c,tam,t,b,now)||ghep(c,tam,t,b);MON.ten=t;MON.huong=h;return{R,t,up,lat,b,kn,z:350/J[c]._h}}
  // cánh ở hình nghiêng là lớp riêng, vỗ nhẹ; mặt trước, lưng, trái có cánh vẽ liền
  function canh(q,now,gap){const c=S.cls,C=J[c]._s.n.canh;if(!C||q.b[1]<3||q.R.vk.length<6)return null;const nh=now-(CAM.cast||-9e9)<700||now-(CAM.sw||-9e9)<260,v=Math.sin(now/(nh?95:430))*(nh?.16:.07),R=ghep(c,'n','canh',q.b.map(()=>q.b[1]));return{R,k:gap,fx:Math.round((1+v)*25)/25,X:q.R.vk[4]-q.R.ax,Y:q.R.vk[5]-q.R.ay,lx:C[6],ly:C[7]}}
  let gk=1,gt=0;const gap=()=>{const n=performance.now(),d=view=='battle'&&B&&B.m?.62:1;gk+=Math.max(-1,Math.min(1,(n-gt)/180))*(d-gk);gt=n;return Math.abs(d-gk)<.02?gk=d:Math.round(gk*20)/20},tam=document.createElement('canvas');let tx;
@@ -361,7 +369,7 @@ window.MON=(()=>{const J={"archer":{"_h":215,"_m":[9,42,88],"_s":{"n":{"dung0":[
  function veil(g,c,x,y,t,tr){vg.clearRect(0,0,320,280);RKVeil.paint(vg,c,160,182,96,t,tr);const k=350/96;g.save();g.imageSmoothingEnabled=false;g.drawImage(vc,x-160*k,y-182*k,320*k,280*k);g.restore()}
  // dựng sẵn dáng chiến đấu lúc rảnh, mỗi lượt một dáng, để đòn đầu tiên không khựng
  let sanK='',ron=0;const RANH=f=>typeof requestIdleCallback=='function'?requestIdleCallback(f,{timeout:400}):setTimeout(f,60);
- function dungSan(c,b,s){const k=c+b.join('')+'|'+s;if(k==sanK)return;sanK=k;const L=Object.keys(J[c]._s.n).filter(t=>/^(thu|vung|chem|phep|hoi|dau|nhay)/.test(t)),id=++ron,B0=[...b];const lam=()=>{if(id!=ron||S.cls!=c||!L.length)return;const t=L.shift();try{hat(c,ghep(c,'n',t,B0),s)}catch(e){return}RANH(lam)};RANH(lam)}
+ function dungSan(c,b,s){const k=c+b.join('')+'|'+s;if(k==sanK)return;sanK=k;const L=Object.keys(J[c]._s.n).filter(t=>/^(thu|vung|chem|phep|hoi|dau|nhay)/.test(t)).concat(window.DONK&&b[0]==5&&b[1]==5?[...Array(24).keys()]:[]),id=++ron,B0=[...b];const lam=()=>{if(id!=ron||S.cls!=c||!L.length)return;const t=L.shift();try{const r=typeof t=='number'?(t<12?khung(c,t):chay(c,t-12)):ghep(c,'n',t,B0);if(r)hat(c,r,s)}catch(e){return}RANH(lam)};RANH(lam)}
  X2D.draw=(g,img,now)=>{if(!on(S.cls)){if(window.CHINH&&J[S.cls]&&now-(cho[S.cls]=cho[S.cls]||now)<4000)return true;return cu.draw.call(X2D,g,img,now)}const c=S.cls,q=chon(now),m=g.getTransform(),sc=Math.hypot(m.a,m.b)||1,n=window.PXN||(sc*300<165?1:Math.max(2,Math.round(sc*300/135))),s=Math.round(sc*q.z/n*96)/96,X=img.width/2,y=img.height-8-q.up,o=hat(c,q.R,s);if(view=='battle'&&q.t[0]!='b')dungSan(c,mac(c,'n')||q.b,s);
   X2D.px=s*130;X2D.n=n;X2D.ten=q.t;X2D.k=c+q.b.join('');MON.caoman=J[c]._h*s*n;MON.vt=[m.a*X+m.c*y+m.e,m.b*X+m.d*y+m.f];
   bui(g,X,img.height-8,now);if(q.kn>=0)veil(g,c,X,y,q.kn,false);sang(g,img,now,q,false);g.save();g.setTransform(q.lat?-1:1,0,0,1,Math.round(m.a*X+m.c*y+m.e),Math.round(m.b*X+m.d*y+m.f));g.imageSmoothingEnabled=false;

@@ -21,3 +21,12 @@ Lưu `realm-luat/don/bac/dang-<lop>-<bac>.png`. Thứ tự lô: 45, 28, 16, 06, 
 
 ## Cách làm
 Xong lô nào đẩy lô đó lên `art/dang-danh`, rồi tự làm lô sau, không chờ xác nhận. Claude theo dõi nhánh này, ghép và thử.
+
+## Lô tiếp theo cho Codex: động tác CHẠY các bậc thấp (làm luôn, không chờ xác nhận)
+
+Claude đã ghép động tác chạy bậc 60 cho 5 lớp. Còn thiếu bậc 01, 06, 16, 28, 45.
+
+- Mẫu bố cục và nhịp chân: `realm-luat/don/chay-<lop>.png` (1344x756, lưới 4 cột x 3 hàng: hàng 1 chạy nghiêng sang phải, hàng 2 chạy về phía người xem, hàng 3 chạy quay lưng; 4 khung một vòng hai sải chân).
+- Trang phục lấy đúng bảng dáng cùng bậc đã vẽ ở `realm-luat/don/bac/dang-<lop>-<bac>.png`.
+- Nền xanh lá #00FF00 phẳng, không bóng, không chữ, KHÔNG vẽ cánh, vũ khí cầm gọn trong tay ở mọi khung, cỡ người bằng nhau giữa các khung.
+- Lưu: `realm-luat/don/bac/chay-<lop>-<bac>.png`, 25 bảng, nhánh `art/dang-danh`, xong bậc nào đẩy bậc đó.

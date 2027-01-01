@@ -22,6 +22,7 @@ for s in re.findall(r'<script src="([^"]+)"></script>',k):
 Image.open('nui-suoi.png').save(O+'nui-suoi.webp',lossless=True,method=6)
 os.makedirs(O+'xoay-mon',exist_ok=True)
 for f in glob.glob('xoay-mon/*.webp'):shutil.copy(f,O+f)
+shutil.copy('bieu-tuong.png',O)
 for f in glob.glob('xoay/cung/*.webp'):shutil.copy(f,O+'kiem-phim-assets/')
 for s in('canh.js','che-khuat.js'):
     if os.path.exists(O+s) and s+'?' not in k:os.remove(O+s) # tệp cảnh đời trước, đã thay bằng canh-suoi.js, che-khuat-suoi.js
