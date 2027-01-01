@@ -54,63 +54,127 @@ function datVung(d,p,chart,images){
  }
 }
 
-// Sample the palette and silhouette once. Each occupied column extends in Z
-// according to the cross section of that part of the structure.
+// Vân mặt bên dùng một ảnh nhỏ chung, không thêm hình học hay lượt vẽ.
+const rkCanhTexCache=new WeakMap()
+function rkCanhTex(T){
+ if(rkCanhTexCache.has(T))return rkCanhTexCache.get(T)
+ const size=32,N=size*2,data=new Uint8Array(N*N*4)
+ const hash=(x,y,s)=>{let n=Math.imul(x+17,374761393)^Math.imul(y+31,668265263)^Math.imul(s+7,1274126177);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967296}
+ const leaves=[]
+ for(let y=0;y<8;y++)for(let x=0;x<8;x++)
+  leaves.push([x*4+1+hash(x,y,1)*2,y*4+1+hash(x,y,2)*2,hash(x,y,3)])
+ for(let kind=0;kind<4;kind++)for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  let v=1,green=0
+  if(kind===0||kind===1){
+   const row=y>>2,shift=(row&1)*4,xx=(x+shift)&31,col=xx>>3,u=xx&7,t=y&3
+   v=.80+.16*hash(col,row,kind)
+   if(t===0)v=kind===1?.57:.63
+   else if(u===0)v=kind===1?.65:.69
+   else if(t===1)v=Math.min(1,v+.15)
+   if(t===2&&u===5&&hash(col,row,5)>.68)v*=.78
+  }else if(kind===2){
+   let best=Infinity,dx=0,dy=0,seed=0
+   for(const [a,b,k] of leaves){
+    const u=((x-a+48)%32)-16,v=((y-b+48)%32)-16,d=u*u*.72+v*v
+    if(d<best){best=d;dx=u;dy=v;seed=k}
+   }
+   v=Math.max(.52,Math.min(1,.88+seed*.13-dy*.046-dx*.022))
+   if(best>5)v*=.77
+   green=.035
+  }
+  const X=x+(kind&1)*size,Y=y+(kind>>1)*size,k=(Y*N+X)*4
+  data[k]=Math.round(255*Math.min(1,v*(1-green)))
+  data[k+1]=Math.round(255*Math.min(1,v*(1+green)))
+  data[k+2]=Math.round(255*v);data[k+3]=255
+ }
+ const tex=new T.DataTexture(data,N,N,T.RGBAFormat)
+ tex.magFilter=T.NearestFilter;tex.minFilter=T.NearestFilter
+ tex.generateMipmaps=false;tex.needsUpdate=true
+ rkCanhTexCache.set(T,tex);return tex
+}
+
+// Giữ mặt trước và sau theo tranh. Mặt lộ dùng vân theo đơn vị pixel thật.
 function khoiVe(T,image,width,section){
- const c=document.createElement('canvas'),ctx=c.getContext('2d')
- const w=c.width=Math.min(136,Math.ceil(width*19)),h=c.height=Math.round(w*image.height/image.width)
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
+ const w=canvas.width=Math.min(136,Math.ceil(width*19))
+ const h=canvas.height=Math.round(w*image.height/image.width)
  ctx.drawImage(image,0,0,w,h)
- const rgba=ctx.getImageData(0,0,w,h).data
- const cells=[],s=width/w
+ const rgba=ctx.getImageData(0,0,w,h).data,s=width/w,cells=[],mats=[],colors=new Map()
+ function color(r,g,b){
+  const n=(Math.round(r)<<16)|(Math.round(g)<<8)|Math.round(b)
+  if(!colors.has(n))colors.set(n,new T.Color(n))
+  return colors.get(n)
+ }
  for(let i=0;i<w*h;i++){
   const k=i*4
   if(rgba[k+3]<135)continue
   const [center,depth]=section((i%w+.5)/w,1-((i/w|0)+.5)/h)
   const half=Math.max(1,Math.round(depth*w/2)),mid=Math.round(center*w)
-  const color=new T.Color((rgba[k]<<16)|(rgba[k+1]<<8)|rgba[k+2])
-  cells[i]={lo:mid-half,hi:mid+half,color}
+  cells[i]={lo:mid-half,hi:mid+half,color:color(rgba[k],rgba[k+1],rgba[k+2])}
  }
- // Build only the exterior faces, including steps around openings and cornices.
- const xyz=[],rgb=[],indices=[]
- function face(points,col,shade){
+ const xyz=[],rgb=[],uv=[],indices=[]
+ function face(points,col,shade,kind=3,axis=0){
   const a=xyz.length/3
   for(const [x,y,z] of points){
-   xyz.push((x-w/2)*s,y*s,z*s)
-   rgb.push(col.r*shade,col.g*shade,col.b*shade)
+   xyz.push((x-w/2)*s,y*s,z*s);rgb.push(col.r*shade,col.g*shade,col.b*shade)
+   uv.push(axis===1?z:x,axis===2?z:y,kind)
   }
   indices.push(a,a+1,a+2,a,a+2,a+3)
  }
- cells.forEach(({lo,hi,color},i)=>{
-  const x=i%w,y=h-1-(i/w|0)
-  face([[x,y,hi],[x+1,y,hi],[x+1,y+1,hi],[x,y+1,hi]],color,1)
-  face([[x,y,lo],[x,y+1,lo],[x+1,y+1,lo],[x+1,y,lo]],color,.72)
-  function side(neighbor,a,b,shade){
+ function material(x,row){
+  const index=row*w+x
+  if(mats[index])return mats[index]
+  const k=(row*w+x)*4,r=rgba[k],g=rgba[k+1],b=rgba[k+2]
+  const kind=g>r*1.05&&g>b*1.12?2:row<h*.48?1:0
+  // Lấy trung bình vùng cùng màu để không kéo một đường mép ra cả vách.
+  let R=0,G=0,B=0,n=0
+  for(let j=Math.max(0,row-3);j<=Math.min(h-1,row+3);j++)
+   for(let i=Math.max(0,x-4);i<=Math.min(w-1,x+4);i++){
+    const q=(j*w+i)*4
+    if(rgba[q+3]<135||Math.abs(rgba[q]-r)+Math.abs(rgba[q+1]-g)+Math.abs(rgba[q+2]-b)>125)continue
+    R+=rgba[q];G+=rgba[q+1];B+=rgba[q+2];n++
+   }
+  return mats[index]=[kind,n?color((R/n+r*1.5)/2.5,(G/n+g*1.5)/2.5,(B/n+b*1.5)/2.5):color(r,g,b)]
+ }
+ cells.forEach(({lo,hi,color:col},i)=>{
+  const x=i%w,row=i/w|0,y=h-1-row
+  face([[x,y,hi],[x+1,y,hi],[x+1,y+1,hi],[x,y+1,hi]],col,1)
+  face([[x,y,lo],[x,y+1,lo],[x+1,y+1,lo],[x+1,y,lo]],col,.72)
+  function side(neighbor,a,b,shade,axis){
    function strip(l,r){
-    if(l<r)face([[...a,l],[...b,l],[...b,r],[...a,r]],color,shade)
+    if(l>=r)return
+    const [kind,c]=material(x,row)
+    face([[...a,l],[...b,l],[...b,r],[...a,r]],c,shade,kind,axis)
    }
    if(!neighbor)return strip(lo,hi)
-   strip(lo,Math.min(hi,neighbor.lo))
-   strip(Math.max(lo,neighbor.hi),hi)
+   strip(lo,Math.min(hi,neighbor.lo));strip(Math.max(lo,neighbor.hi),hi)
   }
-  side(x&&cells[i-1],[x,y+1],[x,y],.72)
-  side(x<w-1&&cells[i+1],[x+1,y],[x+1,y+1],.84)
-  side(cells[i-w],[x+1,y+1],[x,y+1],1.08)
-  side(cells[i+w],[x,y],[x+1,y],.52)
+  side(x&&cells[i-1],[x,y+1],[x,y],.72,1)
+  side(x<w-1&&cells[i+1],[x+1,y],[x+1,y+1],.84,1)
+  side(cells[i-w],[x+1,y+1],[x,y+1],1.08,2)
+  side(cells[i+w],[x,y],[x+1,y],.52,2)
  })
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
- geo.setIndex(indices)
- geo.computeVertexNormals()
- const mat=new T.MeshLambertMaterial({vertexColors:true,fog:false})
+ geo.setAttribute('rkCanhUv',new T.Float32BufferAttribute(uv,3))
+ geo.setIndex(indices);geo.computeVertexNormals()
+ const mat=new T.MeshLambertMaterial({vertexColors:true,fog:false}),tex=rkCanhTex(T)
  mat.onBeforeCompile=shader=>{
-  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',
-   'outgoingLight = diffuseColor.rgb * .78 + outgoingLight * .42;\n#include <opaque_fragment>')
+  shader.uniforms.rkCanhMap={value:tex}
+  shader.vertexShader=shader.vertexShader.replace('#include <common>',
+   '#include <common>\nattribute vec3 rkCanhUv; varying vec3 vRkCanhUv;')
+   .replace('#include <begin_vertex>','#include <begin_vertex>\nvRkCanhUv=rkCanhUv;')
+  shader.fragmentShader=shader.fragmentShader.replace('#include <common>',
+   '#include <common>\nuniform sampler2D rkCanhMap; varying vec3 vRkCanhUv;')
+   .replace('#include <color_fragment>','#include <color_fragment>\nif(vRkCanhUv.z<2.5){float k=floor(vRkCanhUv.z+0.5);vec2 cell=vec2(mod(k,2.0),floor(k/2.0));vec2 st=(cell+fract(vRkCanhUv.xy/32.0))/2.0;diffuseColor.rgb*=texture2D(rkCanhMap,st).rgb;}')
+   .replace('#include <opaque_fragment>','outgoingLight = diffuseColor.rgb * .78 + outgoingLight * .42;\n#include <opaque_fragment>')
  }
  const mesh=new T.Mesh(geo,mat)
  mesh.castShadow=mesh.receiveShadow=true
  return mesh
 }
+
 function tronVe(x,r=.5){return Math.sqrt(Math.max(0,r*r-x*x))}
 
 function cauVe(d,bridges,height,put,slab,merge){
