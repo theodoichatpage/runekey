@@ -32,20 +32,24 @@ function datVung(d,p,chart,images){
  // RKExpedition reserves the last five strokes for the boss arena.
  for(let j=-2;j<=2;j++)roads.push([2.7,boss[0]-2,boss[1]+j,boss[0]+2,boss[1]+j])
  Object.assign(d,p,{spawn,boss,paths:roads,coast,water:[['coast']],objects:[],plants:[],hills:[],occluders:[],expanded:true})
- d.ve=({T,scene,height})=>{
+ d.ve=({T,scene,height,put,slab,merge})=>{
+  const capNhatCanh=p.them?.({T,scene,height,scale,roads,bridges,distance})
+  if(d.cau)cauVe(d,bridges,height,put,slab,merge)
   const props=chart.moc.map(([name,a,b,width])=>{
    const x=scale(a,0)+.5,z=scale(b,1)+.5
    const mesh=new T.Group()
+   mesh.scale.y=p.tyLe?.[name]||1
    mesh.position.set(x,height(x,z)-.08,z)
    scene.add(mesh)
    const image=new Image()
-   image.onload=()=>mesh.add(khoiVe(T,image,width,p.khoi[name]))
+   image.onload=()=>mesh.add(p.model?.(T,name,width)||khoiVe(T,image,width,p.khoi[name]))
    image.src=images[name]
-   return {mesh,x,z,width}
+   return {mesh,x,z,width,name}
   })
   d.capNhat=(px,pz)=>{
-   for(const {mesh,x,z,width} of props)
-    mesh.visible=z+width*.33<pz-.15||Math.abs(px-x)>width/2+1.2
+   capNhatCanh?.(px,pz)
+   for(const {mesh,x,z,width,name} of props)
+    mesh.visible=name==="dai"||z+width*.33<pz-.15||Math.abs(px-x)>width/2+1.2
   }
  }
 }
@@ -54,26 +58,91 @@ function datVung(d,p,chart,images){
 // according to the cross section of that part of the structure.
 function khoiVe(T,image,width,section){
  const c=document.createElement('canvas'),ctx=c.getContext('2d')
- const w=c.width=Math.min(96,Math.ceil(width*13)),h=c.height=Math.round(w*image.height/image.width)
+ const w=c.width=Math.min(136,Math.ceil(width*19)),h=c.height=Math.round(w*image.height/image.width)
  ctx.drawImage(image,0,0,w,h)
  const rgba=ctx.getImageData(0,0,w,h).data
- const mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),w*h)
- const m=new T.Matrix4(),color=new T.Color(),s=width/w
- let count=0
+ const cells=[],s=width/w
  for(let i=0;i<w*h;i++){
   const k=i*4
   if(rgba[k+3]<135)continue
-  const x=(i%w+.5)/w,y=1-((i/w|0)+.5)/h
-  const [center,depth]=section(x,y)
-  const thick=Math.max(1,Math.round(depth*w))*s
-  m.makeScale(s*1.002,s*1.002,thick)
-  m.setPosition((x-.5)*width,y*h*s,Math.round(center*w)*s)
-  mesh.setMatrixAt(count,m)
-  color.setHex((rgba[k]<<16)|(rgba[k+1]<<8)|rgba[k+2])
-  mesh.setColorAt(count++,color.multiplyScalar(3.6))
+  const [center,depth]=section((i%w+.5)/w,1-((i/w|0)+.5)/h)
+  const half=Math.max(1,Math.round(depth*w/2)),mid=Math.round(center*w)
+  const color=new T.Color((rgba[k]<<16)|(rgba[k+1]<<8)|rgba[k+2])
+  cells[i]={lo:mid-half,hi:mid+half,color}
  }
- mesh.count=count
+ // Build only the exterior faces, including steps around openings and cornices.
+ const xyz=[],rgb=[],indices=[]
+ function face(points,col,shade){
+  const a=xyz.length/3
+  for(const [x,y,z] of points){
+   xyz.push((x-w/2)*s,y*s,z*s)
+   rgb.push(col.r*shade,col.g*shade,col.b*shade)
+  }
+  indices.push(a,a+1,a+2,a,a+2,a+3)
+ }
+ cells.forEach(({lo,hi,color},i)=>{
+  const x=i%w,y=h-1-(i/w|0)
+  face([[x,y,hi],[x+1,y,hi],[x+1,y+1,hi],[x,y+1,hi]],color,1)
+  face([[x,y,lo],[x,y+1,lo],[x+1,y+1,lo],[x+1,y,lo]],color,.72)
+  function side(neighbor,a,b,shade){
+   function strip(l,r){
+    if(l<r)face([[...a,l],[...b,l],[...b,r],[...a,r]],color,shade)
+   }
+   if(!neighbor)return strip(lo,hi)
+   strip(lo,Math.min(hi,neighbor.lo))
+   strip(Math.max(lo,neighbor.hi),hi)
+  }
+  side(x&&cells[i-1],[x,y+1],[x,y],.72)
+  side(x<w-1&&cells[i+1],[x+1,y],[x+1,y+1],.84)
+  side(cells[i-w],[x+1,y+1],[x,y+1],1.08)
+  side(cells[i+w],[x,y],[x+1,y],.52)
+ })
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+ geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+ geo.setIndex(indices)
+ geo.computeVertexNormals()
+ const mat=new T.MeshLambertMaterial({vertexColors:true,fog:false})
+ mat.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',
+   'outgoingLight = diffuseColor.rgb * .78 + outgoingLight * .42;\n#include <opaque_fragment>')
+ }
+ const mesh=new T.Mesh(geo,mat)
  mesh.castShadow=mesh.receiveShadow=true
  return mesh
 }
 function tronVe(x,r=.5){return Math.sqrt(Math.max(0,r*r-x*x))}
+
+function cauVe(d,bridges,height,put,slab,merge){
+ const [tile,trim,gem]=d.cau
+ for(const [radius,...line] of bridges)for(let i=2;i<line.length;i+=2){
+  const [a,b,c,e]=line.slice(i-2,i+2),len=Math.hypot(c-a,e-b)
+  if(!len)continue
+  const n=Math.ceil(len/.64),step=len/n,u=(c-a)/len,v=(e-b)/len,yaw=Math.atan2(-v,u)
+  for(let j=0;j<=n;j++){
+   const x=a+.5+j*step*u,z=b+.5+j*step*v,y=height(x,z)
+   function box(color,offset,level,length,h,width,turn=0){
+    put(slab,color,x-v*offset,y+level,z+u*offset,length,h,width,0,yaw+turn)
+   }
+   box(tile,0,.025,step+.08,.24,2*radius+.64)
+   for(const sign of [-1,1]){
+    const side=sign*(radius+.24)
+    box(trim,side,.27,step+.1,.21,.32)
+    box(tile,side,.59,step+.1,.12,.26)
+    if(j%4===0){
+     box(tile,side,.49,.4,.92,.4)
+     box(trim,side,.95,.51,.12,.51)
+     box(gem,side,1.06,.29,.12,.29,Math.PI/4)
+    }
+    if(d.zone!==14)box(trim,sign*(radius-.34),.156,step+.06,.04,.085)
+   }
+   if(d.zone===16)box(gem,0,.158,step+.06,.045,1.45)
+   if(d.zone!==14&&j%5===2){
+    box(trim,0,.19,1.15,.05,1.15,Math.PI/4)
+    box(gem,0,.23,.95,.04,.95,Math.PI/4)
+    box(0xffffff,0,.26,.46,.035,.46,Math.PI/4)
+   }
+  }
+ }
+ merge(true,{type:'span'})
+}
