@@ -73,7 +73,7 @@ const RK = {
     if(id!==0){
       const atlas=typeof DayAtlas!=='undefined'?DayAtlas[spec.zone]:spec;
       const waters=atlas?.water||[],objects=atlas?.objects||[];
-      const deep=(x,z)=>waters.some(([kind,a,b,c])=>{
+      const deep=(x,z)=>(typeof atlas?.coast?.at==='function'&&atlas.coast.at(x,z)<-.55)||waters.some(([kind,a,b,c])=>{
         if(kind==='river')return Math.abs(x-a-1.05*Math.sin(z*.33))<Math.max(0,b-.55);
         if(kind==='pool')return Math.hypot(x-a,z-b)<Math.max(0,c-.55);
         if(kind==='sea')return z<a-.55;
@@ -264,3 +264,17 @@ const RK = {
     }
   }
 };
+
+// Bridge models must remain visible as the camera approaches their deck.
+if(typeof DayAtlas!=='undefined')for(const d of Object.values(DayAtlas)){
+  if(typeof d.paint!=='function')continue;
+  const paint=d.paint;
+  d.paint=function(ctx){
+    const result=paint.apply(this,arguments),update=d.capNhat;
+    const bridges=ctx?.scene?.children?.filter(o=>o.name==='cau'||o.name==='cau-nho')||[];
+    if(typeof update==='function'&&bridges.length)d.capNhat=function(...args){
+      const r=update.apply(this,args);for(const b of bridges)b.visible=true;return r;
+    };
+    return result;
+  };
+}
