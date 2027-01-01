@@ -18,3 +18,4 @@ Mỗi việc: chạy `node --check` và `node realm-luat/quai-chieu/qa.cjs`, ghi
 
 ## Kết quả Codex
 - Việc 1: đã thêm bộ cắt, dữ liệu và chạy 4 khung có dự phòng. Đã kiểm tra cú pháp JS/Python, qa.cjs và thử nền xanh/hồng, lõi trắng, điểm neo bằng dữ liệu thử. Chờ bảng Gemini để cắt và kiểm tra hình thật.
+- Việc 2: đã mở rộng bộ cắt theo bậc 01/06/16/28/45 và chọn dáng theo bậc áo, giữ dáng cũ khi thiếu ảnh. Đã kiểm tra cú pháp, qa.cjs và thử cắt 12 khung trên bảng tham chiếu. Chờ bảng Gemini từng bậc.
