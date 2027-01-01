@@ -1,8 +1,8 @@
 """Đưa bản thử vào game chính: python -X utf8 dong-goi-chinh.py  → ../choi/ (chạy được trên mọi máy, không cần thư mục Realm)
 Cảnh nền tĩnh (three, models, meadow…) đã có sẵn trong choi/. Bản lưu của người chơi nằm trong trình duyệt, không bị đụng tới."""
-import os,re,glob,shutil,hashlib,subprocess,sys
+import os,re,glob,shutil,hashlib,subprocess,sys,nen
 from PIL import Image
-D=os.path.dirname(os.path.abspath(__file__))+'/';O=D+'../choi/';os.chdir(D)
+D=os.path.dirname(os.path.abspath(__file__))+'/';O=D+'../choi/';os.chdir(D);nen.nhan_vat()
 subprocess.run([sys.executable,'-X','utf8','ghep-suoi.py','--chinh'],check=True)
 k=open('ban-chinh.html',encoding='utf-8').read().replace('<title>[Claude thử] ','<title>')
 import va;k=va.ap(k) # phần sửa từng làm thẳng trong choi/index.html, xem va.py

@@ -1,4 +1,4 @@
-import json, base64
+import json, nen
 from pathlib import Path
 
 def ghep(dau):
@@ -6,14 +6,14 @@ def ghep(dau):
     vien = {}
     for name in ('hoa', 'rao', 'thung'):
         raw = Path(f'khuon-ve/b-{name}.png').read_bytes()
-        vien[name] = 'data:image/png;base64,' + base64.b64encode(raw).decode()
+        vien[name] = nen.nhung(raw)
     src = 'const anhVienB=' + json.dumps(vien) + ';\n' + Path('vung-ve/chung.js').read_text()
     for file in sorted(Path('vung-ve').glob('0[0-5].js')):
         n = file.stem
         data = json.loads(Path(f'khuon-ve/{n}.json').read_text())
         if data.get('khoi'):
-            data['png'] = {name:'data:image/png;base64,'+base64.b64encode(
-                Path(f'khuon-ve/{n}-{name}.png').read_bytes()).decode()
+            data['png'] = {name:nen.nhung(
+                Path(f'khuon-ve/{n}-{name}.png').read_bytes())
                 for name,*_ in data['moc']}
         chart = json.dumps(data,ensure_ascii=False)
         src += f'\n;({file.read_text()})(DayAtlas,{chart});\n'

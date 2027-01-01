@@ -140,7 +140,7 @@ const forms={
  pier:'pierce',eagl:'sight',trip:'triple',dodg:'dodge',pois:'venom',snar:'snare',frst:'iceArrow',thun:'boltArrow',rain:'rain',fvol:'volley',wstm:'gust',star:'stars'
 };
 // Transparent pixel paintings share a single texture. Keys describe shape, not gameplay IDs.
-const art=im('chieu-pixel.png');
+const art=im('chieu-pixel.webp');
 const tiles={
  halo:0,shield:1,bastion:1,heart:2,rainlight:0,triad:3,blades:3,sunburst:2,column:7,pentad:4,greatsword:3,heptad:0,
  rage:8,three:5,siphon:8,fault:6,eruption:7,funnel:5,five:8,quake:6,lava:7,axes:5,moons:8,abyss:9,seven:12,

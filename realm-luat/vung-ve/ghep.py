@@ -1,11 +1,11 @@
-import json, base64
+import json, nen
 from pathlib import Path
 
 def ghep(dau, scene):
     lib = Path('vung-ve')
     src = (lib/'ve.js').read_text()
     # Đóng gói các ảnh cắt nền ngay trong bản chơi để dùng ngoại tuyến.
-    assets = {f.parent.name[:2]+'/'+f.stem: 'data:image/png;base64,'+base64.b64encode(f.read_bytes()).decode()
+    assets = {f.parent.name[:2]+'/'+f.stem: nen.nhung(f.read_bytes())
               for f in sorted(Path('khuon-ve').glob('??-khoi/*.png'))}
     src += '\nconst anhKhoi='+json.dumps(assets)+';\n'+(lib/'anh.js').read_text(encoding='utf-8')
     for n in range(13,18):
@@ -16,7 +16,7 @@ def ghep(dau, scene):
         images = {}
         for name,*_ in chart['moc']:
             png = Path(f'khuon-ve/{n}-{name}.png').read_bytes()
-            images[name] = 'data:image/png;base64,'+base64.b64encode(png).decode()
+            images[name] = nen.nhung(png)
         src += f'\n{{const chart={json.dumps(chart)},images={json.dumps(images)};\n'
         src += 'const veVung=(n,p)=>datVung(DayAtlas[n],p,chart,images);\n'+f.read_text()+'}\n'
     dau = dau.replace('RKExpedition.build(DayAtlas);','RKExpedition.build(DayAtlas);\n// BEGIN-C\n'+src+'// END-C\n')

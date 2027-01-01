@@ -177,7 +177,7 @@ window.RKVeil={paint,lift,duration:1860,swap:.55};
  const ids=['slime','ech_doc','cua_do','nam_quy','doi_ma','thuy_quy'];
  const boxes=[[28,24,406,427],[509,31,457,420],[1016,95,500,359],[16,518,418,452],[442,551,528,411],[985,506,539,475]];
  // Joint poses are baked once. The combat loop only selects an existing frame.
- const poses=new Map(),sheet=im('rune_pets.png'),stock=monAnim;
+ const poses=new Map(),sheet=im('rune_pets.webp'),stock=monAnim;
  const beat=[135,160,128,225,82,172];
  const clamp=x=>Math.max(0,Math.min(1,x));
  function pose(src,i,j){

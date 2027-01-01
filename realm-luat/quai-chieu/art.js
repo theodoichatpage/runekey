@@ -111,7 +111,7 @@ const moi=Object.keys(dang).length?im('quai-dang.webp'):null;
 if(moi){const ready=()=>data.forEach(rows=>rows.forEach((r,n)=>{if(dang[r[0]])dung(moi,r,n)}));
  if(okI(moi))ready();else moi.addEventListener('load',ready,{once:true})}
 data.forEach((rows,i)=>{
- const img=im('quai-lo'+(i+1)+'.png');
+ const img=im('quai-lo'+(i+1)+'.webp');
  const ready=()=>{
   let n=0;
   function build(){
