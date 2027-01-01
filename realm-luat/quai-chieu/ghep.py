@@ -53,6 +53,6 @@ def install_art():
 ]:
         U(a,b)
     anchor='<script src="nhan-vat.js"></script>'
-    art=read('art.js').replace('/*DATA*/[]',read('atlas.json'))+'\n'+read('effects.js')
+    art=read('art.js').replace('/*DATA*/[]',read('atlas.json')).replace('/*DANG*/{}',read('dang.json'))+'\n'+read('effects.js')
     U(anchor,anchor+'<script>\n'+art+'\n</script>')
 install_art()
