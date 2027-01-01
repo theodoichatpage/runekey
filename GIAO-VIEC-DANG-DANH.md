@@ -30,3 +30,9 @@ Claude đã ghép động tác chạy bậc 60 cho 5 lớp. Còn thiếu bậc 0
 - Trang phục lấy đúng bảng dáng cùng bậc đã vẽ ở `realm-luat/don/bac/dang-<lop>-<bac>.png`.
 - Nền xanh lá #00FF00 phẳng, không bóng, không chữ, KHÔNG vẽ cánh, vũ khí cầm gọn trong tay ở mọi khung, cỡ người bằng nhau giữa các khung.
 - Lưu: `realm-luat/don/bac/chay-<lop>-<bac>.png`, 25 bảng, nhánh `art/dang-danh`, xong bậc nào đẩy bậc đó.
+
+## Nghiệm thu tranh Cung thủ
+
+- `archer.png` (toàn thân): ĐẠT, đã ghép.
+- 4 tranh cảm xúc `emo_archer_*`: CHƯA ĐẠT ở cả hai nhánh (`art/cung-thu-cam-xuc` có vệt như râu quanh miệng; `art/dang-danh` mắt miệng chỉ là vài chấm). Vẽ lại cả khuôn mặt bằng công cụ tạo ảnh, không vẽ đè lên ảnh cũ. Mức chi tiết mặt, mắt, miệng ngang `choi/kiem-phim-assets/emo_mage_*.webp`: bị đau nhăn mặt, gục nhắm mắt có vết xước, lên cấp mắt sáng miệng mở, chiến thắng cười tươi giơ nắm tay. 188x170, nền trong suốt. Lưu đè `realm-luat/xoay/cung-moi/`, nhánh `art/dang-danh`.
+- 25 bảng dáng đánh bậc 01-45: đã nhận, Claude sẽ cắt và ghép.
