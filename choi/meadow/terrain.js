@@ -68,6 +68,25 @@ const RK = {
       }
       [q.x,q.y]=point;used.push(point)
     }
+    // Open the grass after placing encounters, keeping structures and deep water solid.
+    // Existing route cells include bridge decks and remain passable.
+    if(id!==0){
+      const atlas=typeof DayAtlas!=='undefined'?DayAtlas[spec.zone]:spec;
+      const waters=atlas?.water||[],objects=atlas?.objects||[];
+      const deep=(x,z)=>waters.some(([kind,a,b,c])=>{
+        if(kind==='river')return Math.abs(x-a-1.05*Math.sin(z*.33))<Math.max(0,b-.55);
+        if(kind==='pool')return Math.hypot(x-a,z-b)<Math.max(0,c-.55);
+        if(kind==='sea')return z<a-.55;
+        return false;
+      });
+      for(let y=1;y<this.H-1;y++)for(let x=1;x<this.W-1;x++){
+        if(!g[y][x])continue;
+        const X=x+.5,Z=y+.5;
+        const obstacle=objects.some(o=>Number.isFinite(o.x)&&Number.isFinite(o.z)&&
+          Math.hypot(X-o.x,Z-o.z)<Math.max(.68,(o.radius||1)*(o.type==='tree'?.48:.78)));
+        if(!deep(X,Z)&&!obstacle)g[y][x]=0;
+      }
+    }
     const M={W:this.W,H:this.H,g,lay:{},groups,items,px,py,br:[],seen:new Set(),region:id,road:route};
     reveal(M);this.target=null;this.frame=null;return M
   },
@@ -97,6 +116,8 @@ const RK = {
       if(a<1||b<1||a>=M.W-1||b>=M.H-1)return;
       this.target=[a,b,performance.now()];goTo(a,b);return
     }
+    const a=Math.floor(x),b=Math.floor(y);
+    if(a>0&&b>0&&a<M.W-1&&b<M.H-1&&!terr(M,a,b)){this.target=[a,b,performance.now()];goTo(a,b);return}
     let best=Infinity,p;
     for(const q of M.road){const d=(x-q[0]-.5)**2+(y-q[1]-.5)**2;if(d<best){best=d;p=q}}
     if(best>10)return;
