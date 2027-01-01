@@ -290,7 +290,7 @@ window.MON=(()=>{const J={"archer":{"_h":215,"_m":[9,42,88],"_s":{"n":{"dung0":[
  let nc=-9e9,nl=-9e9,nok=false;const nhay=()=>{const c=CAM.cast||-9e9;if(c!=nc){nc=c;nok=c-nl>2400;if(nok)nl=c}return nok};
  // bậc hình của một món: theo bộ, rồi theo bậc đồ; ô trống là bộ khởi đầu
  const bac=(c,s)=>xem[s]!=null?xem[s]:(it=>window.CHINH&&!(it&&(it.leg||it.set!=null&&SETC[it.set]!=null))?/* game chính: đồ thường và ô trống mang dáng theo cấp người */Math.max(it?TC[Math.max(0,Math.min(6,it.tier|0))]:0,thai(c)):!it?0:it.hinh!=null?Math.max(it.hinh,thai(c)):it.set!=null&&SETC[it.set]!=null?SETC[it.set]:it.leg?5:TC[Math.max(0,Math.min(6,it.tier|0))])(S.heroes[c]&&S.heroes[c].eq[s]);
- const ANH={},tai=n=>{let a=ANH[n];if(!a){a=ANH[n]=new Image();a.src='xoay-mon/'+n+'2d.webp?v=d24348e0'}return a.complete&&a.naturalWidth?a:null};
+ const ANH={},tai=n=>{let a=ANH[n];if(!a){a=ANH[n]=new Image();a.src='xoay-mon/'+n+'2d.webp?v=266319c3'}return a.complete&&a.naturalWidth?a:null};
  const san=(c,tam,b)=>{let ok=true;for(const i of new Set(b))for(const p of['m_','ml_'])if(!tai(p+c+'_'+tam+CAP[i]))ok=false;return ok};
  // giữ bộ cũ trên người tới khi hình bộ mới tải xong, tránh chớp
  const giu={};function mac(c,tam){const b=O.map(s=>bac(c,s)),k=c+tam;if(san(c,tam,b))giu[k]=b;return giu[k]||null}

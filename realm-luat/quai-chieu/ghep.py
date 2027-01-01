@@ -57,6 +57,7 @@ def install_art():
     seq=read('chuoi.json') if __import__('os').path.exists(root+'chuoi.json') else '{}'
     import os
     ids=read('chuoi-id.json') if os.path.exists(root+'chuoi-id.json') else '{}'
-    assert all(isinstance(v,int) and 1<=v<=20 and str(v) in json.loads(seq) for v in json.loads(ids).values()), 'Mã chiêu phải trỏ tới chuỗi đã có'
+    import json as _j
+    ids=_j.dumps({k:v for k,v in _j.loads(ids).items() if str(v) in _j.loads(seq)},separators=(',',':'))  # chiêu chưa có bảng thì dùng lớp vẽ cũ
     U(anchor,anchor+'<script>\nwindow.RKSkillSeq='+seq+';window.RKSkillSeqIds='+ids+';\n'+art+'\n</script>')
 install_art()

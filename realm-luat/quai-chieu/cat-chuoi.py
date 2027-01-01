@@ -23,7 +23,7 @@ def tach(rgb, hong):
     alpha = 1 - bg
     # Khử phần màu nền còn sót ở các điểm rìa.
     fg = np.clip((a - bg[..., None] * key) / np.maximum(alpha[..., None], .001), 0, 255)
-    alpha[alpha < .12] = 0
+    alpha[alpha < .2] = 0
     return Image.fromarray(np.dstack((fg, alpha * 255)).round().astype('uint8'), 'RGBA')
 
 
@@ -44,9 +44,36 @@ def cat():
                 raise ValueError(f'Trùng chiêu {n}')
             y = (n - first) * H
             rgb = np.asarray(im.crop((0, y, 4 * W, y + H)))
+            rgb = rgb.copy()
+            if n == first + 2:
+                # Xóa dấu sao của Gemini: nền bị pha trắng trong ô góc dưới phải.
+                w = rgb[90:170, 1190:1260].astype(int)
+                r, g, b = w.transpose(2, 0, 1)
+                sao = (np.minimum(r, b) > 200) & (g < 150) if n >= 16 else (g > 200) & (np.maximum(r, b) < 150) & (abs(r - b) < 30)
+                rgb[90:170, 1190:1260][sao] = (255, 0, 255) if n >= 16 else (0, 255, 0)
             strip = tach(rgb, n >= 16)
             frames = [strip.crop((i * W, 0, (i + 1) * W, H)) for i in range(4)]
-            boxes = [frame.getchannel('A').getbbox() for frame in frames]
+            # Gemini vẽ lệch tâm ngang giữa các cột: dời từng khung về giữa ô.
+            for i, frame in enumerate(frames):
+                # Bỏ mẩu lẹm từ ô bên: cụm sát mép, cách phần chính bằng cột trống.
+                px = np.array(frame)
+                cot = (px[..., 3] > 60).any(0)
+                for mep in (range(W), range(W - 1, -1, -1)):
+                    mep = list(mep)
+                    if not cot[mep[:24]].any():
+                        continue
+                    trong = next((k for k in range(6, 40) if not cot[mep[k:k + 4]].any()), None)
+                    if trong:
+                        px[:, mep[:trong + 2], 3] = 0
+                frame = Image.fromarray(px, 'RGBA')
+                frames[i] = frame
+                solid = px[..., 3] > 90
+                xs = np.flatnonzero(solid.any(0))
+                if len(xs):
+                    moved = Image.new('RGBA', frame.size)
+                    moved.paste(frame, (round(W / 2 - (xs[0] + xs[-1]) / 2), 0))
+                    frames[i] = moved
+            boxes = [frame.getchannel('A').point(lambda v: 255 * (v > 60)).getbbox() for frame in frames]
             if any(box is None for box in boxes):
                 raise ValueError(f'Chiêu {n} thiếu khung')
             # Hộp chung giữ nguyên tâm ô và tỉ lệ giữa các khung.
