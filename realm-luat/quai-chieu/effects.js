@@ -186,7 +186,7 @@ const soft=new Set(['lotus','earth','flames','eruption','frost','column','cyclon
 const stars={triad:3,pentad:5,heptad:7,three:3,five:5,seven:7};
 function draw(g,t,a,e,q){
  if(q.self)e=a;
- const m=q.form,c=q.tint,d=e.x<a.x?-1:1,s=Math.min(148,Math.max(36,a.h*.63));
+ const m=q.form,c=q.tint,d=e.x<a.x?-1:1,lv=S.heroes[S.cls].lv,scale=Math.min(1,.48+lv/86),s=Math.min(148,Math.max(36,a.h*.63))*scale;
  const k=Math.min(1,t*1.55),p=Math.sin(t*Math.PI),r=s*(.3+.75*k),u=t*tau;
  const x=(a.x-e.x)*d,y=a.y-e.y;
  g.save();g.translate(e.x,e.y);g.scale(d,1);g.globalAlpha=Math.min(1,6*t,4*(1-t));
@@ -315,7 +315,7 @@ skillFx=function(id,n,delay){
  if(!rune)return result;
  // Replace picture layers (including animal silhouettes), keep the rune and hit cues.
  for(let i=CAM.fx.length-1;i>=j;i--)if(CAM.fx[i].sx||CAM.fx[i].k)CAM.fx.splice(i,1);
- const self=rune.def.self&&!stars[forms[id]]&&id!=='steel';
+ const self=rune.def.self&&!stars[forms[id]]&&id!=='steel'&&id!=='time';
  CAM.fx.push({t:n+Math.max(0,delay-265),d:stars[forms[id]]?960:690,f:draw,rkFull:true,
   form:forms[id],tint:rune.def.color,fix:self?null:rune.fix,self});
  return result;
@@ -395,7 +395,7 @@ function sealPixels(g,t,a,e,q){
  const ms=t*q.d,lead=q.lead,s=Math.max(30,Math.min(85,e.s||e.h*.65));
  const u=Math.max(2,Math.round(s/22)),open=Math.min(1,ms/Math.max(1,lead));
  const after=ms-lead,alpha=after<0?.58:after<100?.85:.55*Math.max(0,1-(after-100)/750);
- g.save();g.translate(e.x,e.y+e.h*.43);g.globalAlpha*=alpha;
+ g.save();g.translate(e.x,e.y-e.h*.53);g.globalAlpha*=alpha;
  for(let i=0;i<32;i++){
   if(i/32>open&&after<0)continue;
   const b=i*tau/32;

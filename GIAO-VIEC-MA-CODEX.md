@@ -15,3 +15,8 @@ Gemini vẽ hình, Codex viết phần mã nhận hình, Claude dựng, thử v�
 - `khoiVe` đã chuyển vào `realm-luat/vung-ve/ve.js` (`9bd05bd`), sửa tiếp ở đó. Nhìn gần vách và lùm cây vẫn còn thành dải ngang. Làm vân gạch, ngói, cụm lá rõ hơn, không tăng số mặt quá 20%.
 
 Mỗi việc: chạy `node --check` và `node realm-luat/quai-chieu/qa.cjs`, ghi kết quả vào cuối tệp này.
+
+## Sửa game ở đâu (01/01, 14h)
+`choi/index.html` là tệp DỰNG RA: sửa thẳng vào đó sẽ bị lần dựng sau ghi đè. Sửa tệp nguồn trong `realm-luat/` rồi chạy `python -X utf8 dong-goi-chinh.py`.
+Lỡ sửa thẳng thì chạy `python -X utf8 va.py <commit trước> <commit đã sửa>` để gom vào `realm-luat/va-choi.json`.
+9 commit 12:48–13:31 đã được gom như vậy. Đã sửa thêm lỗi `canhQ` đọc `J[K2].canh` khi chưa có hình (Cung thủ cấp 60 báo lỗi liên tục).
