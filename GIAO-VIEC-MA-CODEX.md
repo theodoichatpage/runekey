@@ -37,3 +37,11 @@ Không cần 60 bộ cho 60 cấp. Game dùng 6 mốc hình 01, 06, 16, 28, 45, 
 - **Chạy và quay hướng:** bộ bậc 60 có 3 hướng, mỗi hướng 4 khung. Hướng trái lật từ hướng nghiêng. Chưa tìm thấy bảng chạy bậc thấp trong hai nhánh đã kiểm tra. Nhờ Gemini vẽ 25 bảng theo mẫu `don/chay-<lop>.png`, lưu `don/bac/chay-<lop>-<bac>.png`. Làm lần lượt 45, 28, 16, 06, 01, mỗi bậc đủ 5 lớp. Giữ lưới 1344×756, 4 cột × 3 hàng và nền đúng lớp.
 - **Lướt né:** hiện chưa có bộ trượt riêng. Mã dùng dịch chuyển và các dáng đánh/chạy sẵn. Nếu cần nét lướt rõ hơn, đề xuất Gemini làm 4 khung nghiêng cho mỗi lớp ở bậc 60 trước, gồm hạ trọng tâm, đẩy chân, trượt và hãm. Sau khi duyệt mới đổi trang phục theo các mốc. Cần bổ sung mã nhận bộ trượt riêng trước khi dùng trong game. Không cần vẽ 60 bộ.
 - Giữ tóc, mắt, cỡ đầu, điểm đặt chân và trang bị đúng bậc. Cánh tách riêng. Claude chuyển danh sách này cho Gemini và gửi từng bảng về để soát.
+
+## Rà hiệu ứng theo lớp
+
+- Cung thủ dùng đường bay và đầu tên riêng. Tên thường không có lửa, tên băng/lôi/độc/hỏa chỉ thêm dấu đúng hệ. Các chiêu nhiều tên và tên sao giữ số lượng theo hình chiêu.
+- Pháp sư dùng đạn phép, pháp sư hệ nguyên tố giữ màu của chiêu. Hiền giả dùng vòng gió. Bỏ lớp ảnh chung chồng lên nét vẽ và bỏ hạt đa hệ khi nạp phép thông thường.
+- Cận chiến dùng vệt chém theo vũ khí. Bỏ ấn phép chung khỏi đòn vật lý. Chiêu phép của lớp vẫn có ấn.
+- Chuỗi ảnh Gemini chỉ được chọn khi có ánh xạ rõ trong `quai-chieu/chuoi-id.json` từ mã chiêu sang số bảng. Hiện chưa có ánh xạ đã xác nhận, nên dùng nét dự phòng. Nhờ Claude cùng Gemini xác nhận số bảng khi nhận ảnh.
+- Đã chạy `node --check`, `qa.cjs` và kiểm tra cú pháp Python. QA bổ sung kiểm tra tên không chồng ấn phép hay ảnh chung. Chưa thử trực tiếp trong game. Không đổi sát thương, luật gõ hoặc `choi/`.
