@@ -272,5 +272,20 @@ for a,b in((r"V\.px=18;V\.py=20","V.px=52;V.py=25"),(r"let V=\{px:18,py:20","let
     t,n=re.subn(a,b,t);assert n,a
 U("if(c=='G'){vStop();V.py=ny+1;","if(c=='G'){vStop();V.px=nx-dx;V.py=ny-dy;")
 exec(compile(open("quai-chieu/ghep.py",encoding="utf-8").read(),"quai-chieu/ghep.py","exec"))
+# ảnh quái: dùng thẳng tệp có thật, không đòi .png khi .webp chưa tải xong (hết lỗi 404 hoa_long.png ở lời thoại boss)
+import re as _r
+_m=t[t.index('const MIMG='):t.index('function art(')];_ids=set(_r.findall(r"""['"]\s*:\s*['"]([a-z0-9_]+)['"]""",_m))
+_A='../choi/kiem-phim-assets/';_old=sorted(x for x in _ids if not os.path.exists(_A+'iso_m_'+x+'.webp') and os.path.exists(_A+x+'.png'))
+def _doi(a,b):
+    global t
+    assert t.count(a)==1,a;t=t.replace(a,b)
+_doi("function whoArt(e,n){","const PNGM=new Set("+repr(_old)+");"+chr(10)+"function whoArt(e,n){")
+_doi("const mm=MIMG[n];if(mm)return art(e,mm);","const mm=MIMG[n];if(mm)return mArt(e,mm);")
+_doi("const g='iso_m_'+f;MALT[g]=MALT[g]||f;return art(e,g)","return art(e,PNGM.has(f)?f:'iso_m_'+f)")
+_doi("return a.complete&&!a.naturalWidth?im(f+'.png'):a}","return a}")
+_doi("function monFile(f){const a=im('iso_m_'+f+'.webp');if(okI(a))return a;","function monFile(f){const a=im(PNGM.has(f)?f+'.png':'iso_m_'+f+'.webp');")
+# ảnh lỗi mạng: thử lại đúng tệp đó một lần
+_doi("if(!f&&n&&!/^iso_/.test(n)&&!i.dataset.f3)","if(!f&&n&&!i.dataset.f3)")
+_doi("i.src=/^npc|^fig|","i.src=PNGM.has(n)||/^iso_|^npc|^fig|")
 TEN='ban-chinh.html' if CHINH else 'ban-suoi.html'
 open(TEN,'w',encoding='utf-8',newline='\n').write(t);print(TEN,len(t))

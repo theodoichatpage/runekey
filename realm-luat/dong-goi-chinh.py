@@ -5,6 +5,8 @@ from PIL import Image
 D=os.path.dirname(os.path.abspath(__file__))+'/';O=D+'../choi/';os.chdir(D)
 subprocess.run([sys.executable,'-X','utf8','ghep-suoi.py','--chinh'],check=True)
 k=open('ban-chinh.html',encoding='utf-8').read().replace('<title>[Claude thử] ','<title>')
+# biểu tượng thẻ trang (khai báo sẵn để trình duyệt không đòi /favicon.ico)
+assert k.count('<head><meta charset="utf-8">')==1;k=k.replace('<head><meta charset="utf-8">','<head><meta charset="utf-8"><link rel="icon" type="image/png" href="favicon.png">')
 # lần đầu mở: chép nhân vật từ bản cũ trên cùng link, không xóa dữ liệu cũ
 CH="<script>try{if(!localStorage.rk_claude_slots&&localStorage.kptest_slots)for(const n of['ui','mute','cur','ts','slots']){const v=localStorage.getItem('kptest_'+n);if(v!=null)localStorage.setItem('rk_claude_'+n,v)}}catch(e){}</script>"
 assert k.count('<div id="app"></div>')==1;k=k.replace('<div id="app"></div>','<div id="app"></div>'+CH)
