@@ -20,6 +20,17 @@ for(let [id,a] of w.RKArt.actors){
 }
 for(let i=0;i<18;i++){context.B.z=i;bossWide();let q=cam.fx.at(-1);for(let t of [.1,.5,.9])q.f(g,t,cam.A,cam.E,q)}
 for(let id of Object.keys(w.RKArt.forms)){skillFx(id,0,300);let q=cam.fx.at(-1);for(let t of [.1,.5,.9])q.f(g,t,cam.A,cam.E,q)}
+// Projectile styles must not stack a spell rune or shared image over an arrow.
+const noImages=new Proxy(g,{get(o,k){if(k==='drawImage')return ()=>{throw Error('unexpected shared image')};return o[k]}});
+for(const id of ['pier','trip','pois','frst','thun','rain','fvol','wstm','star']){
+ const start=cam.fx.length;skillFx(id,0,300);const added=cam.fx.slice(start);
+ if(added.some(q=>q.runeHD)||!added.some(q=>q.skillId===id))throw Error('arrow style '+id);
+ const q=added.find(q=>q.skillId===id);q.f(noImages,.2,cam.A,cam.E,q);
+}
+for(const cls of ['archer','mage','sage']){
+ context.S.cls=cls;m.shot(noImages,.2,cam.A,cam.E,{rkClass:cls});
+}
+context.S.cls='mage';
 for(let t=0;t<690;t+=5){let a=w.RKArt;a.clear();a.reserve(t,cam.A,cam.E,{t:0,delay:300,def:{}});let [l,r,u,b]=a.boxes[0],y=a.lift((l+r)/2,(u+b)/2,60,25);if(y+10>=u)throw Error('overlap')}
 if(w.RKArt.actors.size!==68||count!==544||new Set(Object.values(w.RKArt.forms)).size!==61)throw Error('invalid coverage');
 w.RKArt.clear();w.RKArt.reserve(260,cam.A,cam.E,{t:0,delay:300,def:{}});

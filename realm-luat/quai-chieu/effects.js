@@ -182,16 +182,72 @@ function flare(g,m,t,s,x,y){
  default:paint(g,i,0,0,b,life*.88,i===9||i===8?spin*.65:0);
  }
 }
+// Separate physical arrows from spell projectiles.
+const arrowForms=new Set(['pierce','triple','venom','iceArrow','boltArrow','rain','volley','gust','stars']);
+function arrowTravel(g,t,a,e,q={}){
+ const m=q.form||'pierce',s=Math.max(22,Math.min(90,a.s||a.h*.55)),v=Math.max(0,Math.min(1,t));
+ const count=m==='triple'?3:m==='volley'?5:m==='rain'?6:m==='gust'?2:m==='stars'?7:1;
+ const tip=q.skillId==='fvol'?fire:m==='stars'?sun:m==='iceArrow'?ice:m==='boltArrow'?night:m==='venom'?mint:'#e7c889';
+ const alpha=Math.min(1,v*14,(1-v)*12);
+ if(alpha<=0)return;
+ for(let j=0;j<count;j++){
+  const f=Math.max(0,Math.min(1,v*1.22-j*.035)),offset=j-(count-1)/2;
+  const rain=m==='rain',star=m==='stars',theta=j*tau/count;
+  const x=star?e.x+Math.cos(theta)*s*(1-f)*1.7:rain?e.x+offset*s*.29:a.x+(e.x-a.x)*f;
+  const y=star?e.y+Math.sin(theta)*s*(1-f)*1.2:rain?e.y-s*2.1*(1-f):a.y+(e.y-a.y)*f-Math.sin(f*Math.PI)*s*.12+offset*s*.11;
+  const angle=star?theta+Math.PI:rain?Math.PI/2:Math.atan2(e.y-a.y,e.x-a.x);
+  g.save();g.globalAlpha*=alpha;g.translate(x,y);g.rotate(angle);
+  const l=s*(m==='pierce'?.58:.44);
+  path(g,'#77502c',Math.max(2,s*.036),-l,0,0,0);
+  path(g,'#d6ac6c',Math.max(1,s*.014),-l,0,0,0);
+  g.fillStyle=tip;g.beginPath();g.moveTo(s*.13,0);g.lineTo(-s*.06,-s*.085);g.lineTo(-s*.025,0);g.lineTo(-s*.06,s*.085);g.closePath();g.fill();
+  path(g,'#b7dca0',Math.max(1,s*.025),-l-s*.06,-s*.08,-l+s*.1,0,-l-s*.06,s*.08);
+  if(q.skillId==='fvol'){dot(g,s*.07,0,s*.09,fire);dot(g,s*.1,0,s*.045,sun)}
+  if(m==='boltArrow')path(g,night,2,-s*.18,-s*.06,-s*.1,s*.02,-s*.04,-s*.06);
+  if(m==='gust')path(g,mint,2,-l-s*.22,-s*.07,-l-s*.12,-s*.07);
+  g.restore();
+ }
+}
+function spellTravel(g,t,a,e,cls){
+ const v=Math.max(0,Math.min(1,t)),s=Math.max(22,Math.min(90,a.s||a.h*.55));
+ const x=a.x+(e.x-a.x)*v,y=a.y+(e.y-a.y)*v-Math.sin(v*Math.PI)*s*.18;
+ const col=cls==='sage'?mint:ice,al=Math.min(1,v*12,(1-v)*10);
+ if(al<=0)return;g.save();g.globalAlpha*=al;
+ if(cls==='sage'){
+  for(let i=0;i<3;i++)ring(g,x-s*i*.09,y,s*(.1-i*.018),s*(.15-i*.02),col,Math.max(2,s*.025),v*tau+i,4.2);
+ }else{
+  for(let i=3;i>=1;i--)dot(g,x-(e.x<a.x?-1:1)*s*i*.07,y,s*(.055-i*.01),col);
+  shard(g,x,y,s*.18,col,v*2,.7);dot(g,x,y,s*.04,white);
+ }
+ g.restore();
+}
+const shot=FX.shot;
+FX.shot=function(g,t,a,e,q){
+ const cls=q.rkClass||S.cls;
+ if(cls==='paladin')return FX.cut(g,t,a,e,q);
+ if(cls==='archer')return arrowTravel(g,Math.min(1,t*470/190),a,e,{form:'pierce'});
+ if(cls==='mage'||cls==='sage')return spellTravel(g,Math.min(1,t*470/190),a,e,cls);
+ return shot.apply(this,arguments);
+};
+if(typeof shoot==='function'){
+ const fireShot=shoot;
+ shoot=function(){
+  const j=CAM.fx.length,result=fireShot.apply(this,arguments);
+  for(let i=j;i<CAM.fx.length;i++)CAM.fx[i].rkClass=S.cls;
+  return result;
+ };
+}
 const soft=new Set(['lotus','earth','flames','eruption','frost','column','cyclone','funnel']);
 const stars={triad:3,pentad:5,heptad:7,three:3,five:5,seven:7};
 function draw(g,t,a,e,q){
+ if(arrowForms.has(q.form))return arrowTravel(g,Math.min(1,t*(q.d||690)/(q.lead||265)),a,e,q);
  if(q.self)e=a;
  const m=q.form,c=q.tint,d=e.x<a.x?-1:1,lv=S.heroes[S.cls].lv,scale=Math.min(1,.48+lv/86),s=Math.min(148,Math.max(36,a.h*.63))*scale;
  const k=Math.min(1,t*1.55),p=Math.sin(t*Math.PI),r=s*(.3+.75*k),u=t*tau;
  const x=(a.x-e.x)*d,y=a.y-e.y;
  g.save();g.translate(e.x,e.y);g.scale(d,1);g.globalAlpha=Math.min(1,6*t,4*(1-t));
  // Khung thật của Gemini dùng chung tỉ lệ và điểm neo. Thiếu ảnh thì dùng lớp cũ.
- const seq=window.RKSkillSeq?.[tiles[m]+1];
+ const seqId=window.RKSkillSeqIds?.[q.skillId],seq=seqId&&window.RKSkillSeq?.[seqId];
  if(seq){
   const sheet=im('chieu-chuoi.webp');
   if(okI(sheet)){
@@ -203,8 +259,7 @@ function draw(g,t,a,e,q){
    g.restore();return;
   }
  }
- flare(g,m,t,s,x,y);
- if(okI(art))g.globalAlpha*=soft.has(m)?.22:.59;
+ // Draw a single form without an unrelated shared atlas overlay.
  const ray=(v,len,w,col,ox=0,oy=0)=>path(g,col,w,ox,oy,ox+Math.cos(v)*len,oy+Math.sin(v)*len);
  const arrow=(z,h,b,col,l=s*.62)=>{
   g.save();g.translate(z,h);g.rotate(b);path(g,col,4,-l,0,0,0);path(g,white,1.5,-l,0,0,0);shard(g,0,0,s*.21,col,1.57,.55);path(g,col,2,-l,-5,-l+9,0,-l,5);g.restore();
@@ -227,14 +282,14 @@ function draw(g,t,a,e,q){
    const b=i*step*tau/n-1.57,U=s*Math.cos(b),V=s*.7*Math.sin(b);
    path(g,c,4,X,Y,U,V);path(g,white,1.5,X,Y,U,V);shard(g,U,V,s*.17,c);X=U;Y=V;
   }
-  if(k===1)bolt(0,-s*2,0,s*.36,ice);
+  if(k===1)ring(g,0,0,r*.45,r*.18,c,3);
  }else switch(m){
  case 'halo':ring(g,0,-s*.58,r*.6,r*.16,c,4);path(g,white,4,0,-r,0,r*.4);path(g,c,6,-r*.38,-r*.25,r*.38,-r*.25);break;
  case 'shield':case 'bastion':
   for(let i=0;i<(m==='shield'?1:3);i++){const z=m==='shield'?x*(1-k):s*(i-1)*.62;
    path(g,c,5,z-r*.34,-r*.44,z,-r*.61,z+r*.34,-r*.44,z+r*.31,r*.17,z,r*.49,z-r*.31,r*.17,z-r*.34,-r*.44);
    shard(g,z,0,r*.34,white)}break;
- case 'heart':for(let i of [-1,1])path(g,fire,5,0,r*.4,i*r*.52,-r*.13,i*r*.37,-r*.42,i*r*.2,-r*.42,0,-r*.24);break;
+ case 'heart':for(let i of [-1,1])path(g,c,5,0,r*.4,i*r*.52,-r*.13,i*r*.37,-r*.42,i*r*.2,-r*.42,0,-r*.24);break;
  case 'rainlight':case 'embers':case 'wells':
   for(let i=0;i<9;i++){const X=(i-4)*s*.2,Y=s*(.6-(t*1.6+i*.32)%1*1.6);
    if(m==='wells')ring(g,X,Y,s*.11,s*.11,night);
@@ -242,12 +297,12 @@ function draw(g,t,a,e,q){
    else {path(g,c,3,X,Y-7,X,Y+7);path(g,white,3,X-7,Y,X+7,Y)}}break;
  case 'blades':orbit(8,r,r*.5,u,(X,Y,l)=>shard(g,X,Y,s*.47,c,l+1.57,.16));break;
  case 'sunburst':case 'nova':case 'rage':
-  orbit(m==='rage'?5:12,r,r*.88,m==='rage'?-.9:u*.16,(X,Y,l)=>m==='nova'?shard(g,X,Y,s*.24,night,l):ray(l,r*.62,m==='rage'?7:3,c,X*.46,Y*.46));
+  orbit(m==='rage'?5:12,r,r*.88,m==='rage'?-.9:u*.16,(X,Y,l)=>m==='nova'?shard(g,X,Y,s*.24,c,l):ray(l,r*.62,m==='rage'?7:3,c,X*.46,Y*.46));
   ring(g,0,0,r*.46,r*.46,white,3);break;
  case 'column':case 'greatsword':
   if(m==='column'){for(let i=-1;i<=1;i++)path(g,i?sun:white,i?5:12,i*s*.22,-2*s*k,i*s*.22,s*.55)}
   else{const Y=-s*(1-k)*2;shard(g,0,Y,s,white,Math.PI,.13);path(g,c,7,-s*.42,Y-s*.48,s*.42,Y-s*.48);path(g,c,6,0,Y-s*.5,0,Y-s)}break;
- case 'siphon':for(let i=0;i<6;i++){const f=(t+i/6)%1;shard(g,x*f,f*y+s*Math.sin(f*3.14)*.52,s*.14,fire)}break;
+ case 'siphon':for(let i=0;i<6;i++){const f=(t+i/6)%1;shard(g,x*f,f*y+s*Math.sin(f*3.14)*.52,s*.14,c)}break;
  case 'fault':case 'quake':case 'lava':case 'eruption':case 'earth':case 'frost':case 'flames':
   if(m==='quake'||m==='fault'){fissure(m==='fault'?3:9,c);if(m==='quake')ring(g,0,s*.52,r*1.5,r*.55,sun,4);break}
   for(let i=-3;i<=3;i++){
@@ -257,12 +312,15 @@ function draw(g,t,a,e,q){
    else shard(g,X,s*.4-H*.4,H,m==='frost'?ice:i%2?fire:sun,m==='frost'?i*.18:m==='flames'?.28*Math.sin(u+i):0,m==='eruption'?.42:.19)
   }break;
  case 'funnel':case 'axes':case 'cyclone':case 'vortex':
-  for(let i=0;i<5;i++){const R=s*(.37+i*.18)*p;ring(g,0,s*(.6-i*.28),R,R*.26,m==='cyclone'?ice:c,3,u*2+i,4.8)}
-  if(m==='funnel'||m==='axes')spin(m==='axes'?4:2,m==='axes'?fire:sun);
+  for(let i=0;i<5;i++){const R=s*(.37+i*.18)*p;ring(g,0,s*(.6-i*.28),R,R*.26,c,3,u*2+i,4.8)}
+  if(m==='funnel'||m==='axes')spin(m==='axes'?4:2,c);
   if(m==='vortex')orbit(9,r,r,u,(X,Y,l)=>shard(g,X,Y,s*.32,mint,l));break;
  case 'moons':for(let i of [-1,1])ring(g,i*r*.4,0,r*.73,r,c,7,u+i*1.57,3.3);break;
  case 'abyss':ring(g,0,s*.42,r,r*.38,night,8);for(let i of [-1,1])bolt(i*s,-s*1.4,0,s*.42,fire);break;
- case 'orb':for(let i=0;i<6;i++){const f=Math.max(0,k-i*.05);dot(g,x*(1-f),y*(1-f)-s*Math.sin(f*3.14)*.42,s*(.18-i*.024),i?fire:sun)}break;
+ case 'orb':{
+  const X=x*(1-k),Y=y*(1-k)-s*Math.sin(k*Math.PI)*.42;
+  for(let i=5;i>0;i--){const f=Math.max(0,k-i*.035);dot(g,x*(1-f),y*(1-f)-s*Math.sin(f*Math.PI)*.42,s*(.16-i*.018),fire)}
+  dot(g,X,Y,s*.19,fire);dot(g,X-s*.025,Y-s*.025,s*.105,sun);dot(g,X,Y,s*.047,white);break}
  case 'lens':case 'sight':case 'clock':
   ring(g,0,0,r*.78,r*.78,c,3);
   if(m==='clock'){orbit(12,r*.72,r*.72,0,(X,Y)=>dot(g,X,Y,2,white));ray(u,r*.6,3,c);ray(u*.17,r*.4,3,white)}
@@ -287,7 +345,7 @@ function draw(g,t,a,e,q){
     path(g,mint,4,m==='roots'?X:0,s*.5,X*.6,-Y*.27,X,Y);
     shard(g,X,Y,s*.27,m==='canopy'?sun:mint,i*.32)}
   }break;
- case 'razors':orbit(6,r,r*.72,u,(X,Y,l)=>ring(g,X,Y,s*.36,s*.36,ice,4,l,2.5));break;
+ case 'razors':orbit(6,r,r*.72,u,(X,Y,l)=>ring(g,X,Y,s*.36,s*.36,c,4,l,2.5));break;
  case 'flood':for(let i=-3;i<=3;i++)ring(g,i*s*.34,s*.24*Math.sin(i+u),s*.33,s*.47,ice,6,3,4);break;
  case 'rain':case 'volley':case 'triple':case 'gust':case 'stars':{
   const n=m==='triple'?3:m==='stars'?7:9;
@@ -314,23 +372,29 @@ skillFx=function(id,n,delay){
  const rune=CAM.fx.slice(j).find(q=>q.runeHD);
  if(!rune)return result;
  // Replace picture layers (including animal silhouettes), keep the rune and hit cues.
- for(let i=CAM.fx.length-1;i>=j;i--)if(CAM.fx[i].sx||CAM.fx[i].k)CAM.fx.splice(i,1);
+ for(let i=CAM.fx.length-1;i>=j;i--)if(CAM.fx[i]!==rune&&!CAM.fx[i].runeHD&&CAM.fx[i].f!==FX.targetMark)CAM.fx.splice(i,1);
+ if(arrowForms.has(forms[id])||['rage','edge','blood','might','fury','cleave','slash','eqk','lava','axes','bdra','demo','star7'].includes(id)){
+  for(let i=CAM.fx.length-1;i>=j;i--)if(CAM.fx[i].runeHD)CAM.fx.splice(i,1);
+ }
  const self=rune.def.self&&!stars[forms[id]]&&id!=='steel'&&id!=='time';
  CAM.fx.push({t:n+Math.max(0,delay-265),d:stars[forms[id]]?960:690,f:draw,rkFull:true,
-  form:forms[id],tint:rune.def.color,fix:self?null:rune.fix,self});
+  form:forms[id],skillId:id,lead:Math.min(delay,265),tint:rune.def.color,fix:self?null:rune.fix,self});
  return result;
 };
 const charge=FX.charge;
 FX.charge=function(g,t,a,e,q){
- charge.apply(this,arguments);
- if(!['mage','sage','archer'].includes(S.cls))return;
+ if(S.cls==='archer')return;
+ if(S.cls==='berserk'||S.cls==='paladin'){
+  const col=S.cls==='paladin'?sun:'#d8b69c';g.save();g.globalAlpha*=Math.min(1,t*3);
+  for(let i=0;i<5;i++){const u=(t+i/5)%1;dot(g,a.x+(i-2)*a.s*.15,a.y+a.h*.45-u*a.s*.2,2,col)}g.restore();return
+ }
+ if(!['mage','sage'].includes(S.cls)){charge.apply(this,arguments);return}
  const s=a.h*(.67-.32*t),n=10;
  g.save();g.globalAlpha=t;
  for(let i=0;i<n;i++){
   const v=i*tau/n+t*(3+5*t),X=a.x+s*Math.cos(v),Y=a.y+s*Math.sin(v)*.53-s*t*.35;
-  if(q.el==='ember'||(q.el==='all'&&i%3===0))shard(g,X,Y,7,fire,.36);
-  else if(q.el==='spark'||(q.el==='all'&&i%3===1))path(g,ice,2,X-3,Y-8,X+3,Y,X-1,Y,X+2,Y+6);
-  else shard(g,X,Y,5+i%4,S.cls==='sage'?mint:ice,v);
+  const col=({ember:fire,spark:night,leaf:mint,drop:ice,light:sun,rock:'#c19b72',gust:mint,snow:ice})[q.el]||(S.cls==='sage'?mint:ice);
+  shard(g,X,Y,5+i%4,col,v);
  }
  g.restore();
 };
@@ -386,7 +450,7 @@ function impactPixels(g,t,a,e,q){
  }
  for(let i=0;i<9;i++){
   const v=(i%3-1),X=x+dir*u*(1+i%4)*t*5,Y=y+v*u*2*t+u*3*t*t;
-  pix(g,X,Y,u,i%3?sun:white);
+  pix(g,X,Y,u,i%3?'#c6d1d9':white);
  }
  g.restore();
 }
@@ -410,6 +474,7 @@ skillFx=function(id,n,delay){
  const start=CAM.fx.length,result=castMarks.apply(this,arguments);
  const form=forms[id],q=CAM.fx.slice(start).find(v=>v.f===draw);
  if(!form||!q||!(delay>0))return result;
+ if(arrowForms.has(form))return result;
  const fix=q.fix||CAM.A,kind=groundKinds[form];
  if(!fix)return result;
  if(kind)CAM.fx.push({t:n+delay+70,d:950,f:ground,fix:{...fix},kind,tint:q.tint});
@@ -429,6 +494,31 @@ if(typeof hitQ==='function'){
    dir:h.p.x>=h.a.x?1:-1});
   return result;
  };
+}
+// Keep the hit flash neutral for arrows and tied to the caster for spell shots.
+function shotImpact(g,t,a,e,q){
+ const u=Math.max(2,Math.round((e.s||45)/24)),x=e.x,y=e.y-e.h*.1;
+ const col=q.rkClass==='archer'?'#d6ac6c':q.rkClass==='sage'?mint:ice;
+ g.save();g.globalAlpha*=Math.max(0,1-t);
+ for(let i=0;i<4;i++){
+  const b=i*tau/4+.4,r=u*(1+t*3);
+  pix(g,x+Math.cos(b)*r,y+Math.sin(b)*r,u,i%2?col:white);
+ }
+ g.restore();
+}
+for(const name of ['mapHit','splash']){
+ const original=name==='mapHit'?(typeof mapHit==='function'?mapHit:null):(typeof splash==='function'?splash:null);
+ if(!original)continue;
+ const wrap=function(){
+  const j=CAM.fx.length,result=original.apply(this,arguments),cls=S.cls;
+  if(['archer','mage','sage'].includes(cls)){
+   for(let i=j;i<CAM.fx.length;i++){
+    const q=CAM.fx[i];if(q.k){delete q.k;q.f=shotImpact;q.rkClass=cls}
+   }
+  }
+  return result;
+ };
+ if(name==='mapHit')mapHit=wrap;else splash=wrap;
 }
 api.forms=forms;
 api.preview={draw,warning};
