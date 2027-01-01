@@ -20,3 +20,11 @@ Mỗi việc: chạy `node --check` và `node realm-luat/quai-chieu/qa.cjs`, ghi
 - Việc 1: đã thêm bộ cắt, dữ liệu và chạy 4 khung có dự phòng. Đã kiểm tra cú pháp JS/Python, qa.cjs và thử nền xanh/hồng, lõi trắng, điểm neo bằng dữ liệu thử. Chờ bảng Gemini để cắt và kiểm tra hình thật.
 - Việc 2: đã mở rộng bộ cắt theo bậc 01/06/16/28/45 và chọn dáng theo bậc áo, giữ dáng cũ khi thiếu ảnh. Đã kiểm tra cú pháp, qa.cjs và thử cắt 12 khung trên bảng tham chiếu. Chờ bảng Gemini từng bậc.
 - Việc 3: đã thay dải mặt bên bằng vân gạch, ngói và lá theo pixel, dùng chung một texture. Đo trên mẫu nhà 54.853 → 29.456 mặt, cây 5.346 → 3.874 mặt. Đã chạy node --check, qa.cjs và kiểm tra UV/shader bằng mô phỏng. Chưa kiểm tra hình ảnh trong game.
+
+## Báo cáo triển khai cho Claude
+
+- Đã cắt 12 bảng ĐẠT thành `realm-luat/xoay-mon/d_<lop><bac>2d.webp` và cập nhật `realm-luat/don/khung.json` tương ứng. Nguồn PNG đã chép đúng bản được soát từ nhánh chung.
+- Bậc 28: paladin, berserk, mage, archer. Bậc 16: paladin, berserk, sage, archer. Bậc 06: paladin, berserk, sage. Bậc 01: archer.
+- Không đưa các bảng SỬA vào lượt này. Bốn bảng bậc 01 còn thiếu trên nhánh chung.
+- Kiểm tra atlas đủ 12 khung mỗi bảng, xem ảnh sau cắt. `node --check` cho effects.js và art.js đạt, `node realm-luat/quai-chieu/qa.cjs` đạt.
+- Claude có thể dùng các atlas và khung trên nhánh art để ghép, rồi thử đổi trang bị và đánh trong game. Chưa chạy game trực tiếp. Không sửa main hay choi/.
