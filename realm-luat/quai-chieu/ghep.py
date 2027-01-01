@@ -53,6 +53,7 @@ def install_art():
 ]:
         U(a,b)
     anchor='<script src="nhan-vat.js"></script>'
-    art=read('art.js').replace('/*DATA*/[]',read('atlas.json'))+'\n'+read('effects.js')
-    U(anchor,anchor+'<script>\n'+art+'\n</script>')
+    art=read('art.js').replace('/*DATA*/[]',read('atlas.json')).replace('/*DANG*/{}',read('dang.json'))+'\n'+read('effects.js')
+    seq=read('chuoi.json') if __import__('os').path.exists(root+'chuoi.json') else '{}'
+    U(anchor,anchor+'<script>\nwindow.RKSkillSeq='+seq+';\n'+art+'\n</script>')
 install_art()

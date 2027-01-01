@@ -2,7 +2,7 @@
 (()=>{
 'use strict';
 if(new URLSearchParams(location.search).get('quaiart')==='0')return;
-const data=/*DATA*/[], actors=new Map(), boxes=[], pi=Math.PI;
+const data=/*DATA*/[], dang=/*DANG*/{}, actors=new Map(), boxes=[], pi=Math.PI;
 const api=window.RKArt={actors,boxes,labels:[],clear(){boxes.length=0;this.labels.length=0},
  place(g,q,y,fs,rt,W,H){
   if(!(q.num||q.pi!=null||this.boxes.length||this.labels.length||/^[+−-]?\d/.test(q.s)))return;
@@ -92,12 +92,30 @@ function bake(img,[id,rect,X,Y,kind,color,flags],n){
  }
  actors.set(id,{frames,socket,kind,color:'#'+color,flags,beat:106+n%6*13});
 }
+// Hand-drawn poses (4 cells: step A, step B, wind-up, strike) replace the warped ones.
+function dung(img,[id,,,,kind,color,flags],n){
+ const [sx,sy,w,h,ex,ey,H,eye]=dang[id],frames=[];
+ for(let j=0;j<8;j++){
+  const c=document.createElement('canvas');
+  Object.assign(c,{width:w,height:h,naturalWidth:w,naturalHeight:h,src:'rk-'+id+'-'+j,complete:true,rkPose:true});
+  const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+  const o=[0,0,1,1,2,3,3,0][j],bob=j===1||j===3?2:0;
+  g.drawImage(img,sx+o*w,sy,w,h,0,bob,w,h-bob);
+  if(eye&&j<4){const p=eye[o];c.eye=[(p[0]-w*.5)/w,p[1]/h-.985]}
+  if(j===7){g.globalCompositeOperation='source-atop';g.fillStyle='#fff1d97a';g.fillRect(0,0,w,h)}
+  frames.push(c);
+ }
+ actors.set(id,{frames,socket:[(w*.5-ex)/h,ey/h-.535],kind,color:'#'+color,flags,beat:106+n%6*13});
+}
+const moi=Object.keys(dang).length?im('quai-dang.webp'):null;
+if(moi){const ready=()=>data.forEach(rows=>rows.forEach((r,n)=>{if(dang[r[0]])dung(moi,r,n)}));
+ if(okI(moi))ready();else moi.addEventListener('load',ready,{once:true})}
 data.forEach((rows,i)=>{
  const img=im('quai-lo'+(i+1)+'.png');
  const ready=()=>{
   let n=0;
   function build(){
-   bake(img,rows[n],n);
+   if(!dang[rows[n][0]])bake(img,rows[n],n);
    if(++n<rows.length){if(window.requestIdleCallback)window.requestIdleCallback(build,{timeout:160});else window.requestAnimationFrame(build)}
   }
   build();

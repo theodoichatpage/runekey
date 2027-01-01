@@ -1,0 +1,306 @@
+[
+{
+"nen": "#FF00FF",
+"quai": [
+"goblin_cung",
+"nguoi_ca",
+"kraken"
+],
+"don": [
+"bow",
+"spear",
+"tide"
+]
+},
+{
+"nen": "#FF00FF",
+"quai": [
+"treant",
+"ma_dam",
+"thay_ma"
+],
+"don": [
+"root",
+"mist",
+"rot"
+]
+},
+{
+"nen": "#FF00FF",
+"quai": [
+"ca_sau",
+"ran_chin_dau",
+"orc"
+],
+"don": [
+"jaws",
+"hydra",
+"maul"
+]
+},
+{
+"nen": "#FF00FF",
+"quai": [
+"rong_con"
+],
+"don": [
+"breath"
+]
+},
+{
+"nen": "#00FF00",
+"quai": [
+"hinh_nom",
+"vua_slime",
+"hinh_nom2"
+],
+"don": [
+"straw",
+"crown",
+"punch"
+]
+},
+{
+"nen": "#00FF00",
+"quai": [
+"quy_lun_sung",
+"bu_nhin_nguyen",
+"gargoyle"
+],
+"don": [
+"fork",
+"curse",
+"quake"
+]
+},
+{
+"nen": "#00FF00",
+"quai": [
+"goblin",
+"goblin_chief",
+"soi_ma"
+],
+"don": [
+"knife",
+"chop",
+"fang"
+]
+},
+{
+"nen": "#00FF00",
+"quai": [
+"orc_trinh_sat",
+"nguoi_soi",
+"sua_dien"
+],
+"don": [
+"axe",
+"claw",
+"volt"
+]
+},
+{
+"nen": "#00FF00",
+"quai": [
+"bach_tuoc",
+"ca_map_quy",
+"ong"
+],
+"don": [
+"ink",
+"bite",
+"sting"
+]
+},
+{
+"nen": "#00FF00",
+"quai": [
+"nhen",
+"cu_ma",
+"nhen_chua"
+],
+"don": [
+"web",
+"moon",
+"silk"
+]
+},
+{
+"nen": "#00FF00",
+"quai": [
+"bo_cap",
+"ran_cat",
+"xac_uop"
+],
+"don": [
+"tail",
+"venom",
+"wrap"
+]
+},
+{
+"nen": "#00FF00",
+"quai": [
+"quy_cat",
+"pharaoh",
+"phu_thuy"
+],
+"don": [
+"sand",
+"sun",
+"hex"
+]
+},
+{
+"nen": "#00FF00",
+"quai": [
+"doi",
+"quy_lua",
+"nguoi_da"
+],
+"don": [
+"echo",
+"blaze",
+"boulder"
+]
+},
+{
+"nen": "#00FF00",
+"quai": [
+"vua_orc",
+"soi_tuyet",
+"nguoi_tuyet"
+],
+"don": [
+"royal",
+"frost",
+"carrot"
+]
+},
+{
+"nen": "#00FF00",
+"quai": [
+"yeti",
+"phuong_bang",
+"nu_hoang"
+],
+"don": [
+"slam",
+"plume",
+"winter"
+]
+},
+{
+"nen": "#00FF00",
+"quai": [
+"bo_xuong",
+"quy_lun",
+"hiep_si_ma"
+],
+"don": [
+"bone",
+"pitch",
+"spectral"
+]
+},
+{
+"nen": "#00FF00",
+"quai": [
+"hac_long",
+"ma_troi",
+"bong_chu"
+],
+"don": [
+"eclipse",
+"wisp",
+"script"
+]
+},
+{
+"nen": "#00FF00",
+"quai": [
+"mat_hu_khong",
+"thien_thach",
+"chua_te"
+],
+"don": [
+"gaze",
+"impact",
+"abyss"
+]
+},
+{
+"nen": "#00FF00",
+"quai": [
+"long_nhan",
+"phi_long",
+"ky_nhong"
+],
+"don": [
+"pike",
+"gale",
+"magma"
+]
+},
+{
+"nen": "#00FF00",
+"quai": [
+"hoa_long",
+"hs_bang",
+"tinh_linh_bang"
+],
+"don": [
+"inferno",
+"sabre",
+"snow"
+]
+},
+{
+"nen": "#00FF00",
+"quai": [
+"golem_bang",
+"phap_vuong",
+"thien_binh"
+],
+"don": [
+"glacier",
+"prism",
+"fallen"
+]
+},
+{
+"nen": "#00FF00",
+"quai": [
+"su_thuu",
+"tuong_than",
+"dai_thien_su"
+],
+"don": [
+"gust",
+"sentinel",
+"judgement"
+]
+},
+{
+"nen": "#00FF00",
+"quai": [
+"golem_rune",
+"sach_ma",
+"phap_su_ma"
+],
+"don": [
+"sigil",
+"pages",
+"nova"
+]
+},
+{
+"nen": "#00FF00",
+"quai": [
+"vua_im_lang"
+],
+"don": [
+"hush"
+]
+}
+]

@@ -7,7 +7,7 @@ function test(data, art, effects){
 let ds=data.flat(),w={},time=500,cam={fx:[],A:{x:200,y:300,h:115,s:87},E:{x:500,y:220,h:92,s:65}},m={},g=new Proxy({getTransform:()=>({a:1,b:0,c:0,d:1,e:0,f:0})},{get(o,k){return o[k]||((...a)=>{if(a.some(v=>typeof v==='number'&&!Number.isFinite(v)))throw Error(k)})}});
 let context={window:w,document:{createElement:()=>({getContext:()=>g})},performance:{now:()=>time},im:()=>({naturalWidth:701,naturalHeight:561}),okI:()=>true,monAnim:()=>null,monAtk:()=>cam.fx.push({f:m.mon,j:0}),skillFx:()=>cam.fx.push({runeHD:true,def:{color:'#aa55ee'},fix:cam.E}),bossWide:()=>{},FX:m,CAM:cam,MIMG:Object.fromEntries(ds.map(d=>[d[0],d[0]])),location:{search:''},URLSearchParams:class{get(){return null}},B:{z:1},S:{cls:'mage'}};
 w.requestAnimationFrame=f=>f();m.mon=m.charge=()=>{};
-let {monAnim,monAtk,skillFx,bossWide}=new Function(...Object.keys(context),art.replace('/*DATA*/[]',JSON.stringify(data))+effects+';return {monAnim,monAtk,skillFx,bossWide}')(...Object.values(context));
+let {monAnim,monAtk,skillFx,bossWide}=new Function(...Object.keys(context),art.replace('/*DATA*/[]',JSON.stringify(data)).replace('/*DANG*/{}',read('dang.json'))+effects+';return {monAnim,monAtk,skillFx,bossWide}')(...Object.values(context));
 let count=0;
 for(let [id,a] of w.RKArt.actors){
  if(!a.socket?.every(v=>Number.isFinite(v)&&Math.abs(v)<1))throw Error(id);
