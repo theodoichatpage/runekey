@@ -1228,12 +1228,12 @@ function csBack(){if(CNAME){CNAME=0;return render()}titleDone=false;TSTEP=heroLi
 function csKey(e){if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key=='Escape'){e.preventDefault();return csBack()}if(e.key=='Enter'){e.preventDefault();return csGo()}
  if(CNAME)return;if(e.key.toLowerCase()=='l'){e.preventDefault();return loadFile()}const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();return csPick(CSEL+d)}if(/^[1-5]$/.test(e.key)){e.preventDefault();csPick(+e.key-1)}}
 function classSelect(){const k=ALLC[CSEL],c=CLS[k];app.className='';
- app.innerHTML=`<div class="title camp"><canvas id=cfc></canvas><button class=hsback onclick="csBack()">Esc</button><h1 class=hst>Chọn lớp nhân vật</h1>
+ app.innerHTML=`<div class="title camp"><canvas id=cfc></canvas><button class=cload onclick="loadFile()">Nạp file <span class=kk>L</span></button><button class=hsback onclick="csBack()">Esc</button><h1 class=hst>Chọn lớp nhân vật</h1>
  <div class=cbox><b class=hsn>${c.n}</b><div class=cds>${CDESC[k]}</div><div class=cst>${['Máu','Công','Thủ'].map((n,i)=>`<span>${n} <i>${[1,2,3,4,5].map(q=>`<u class="${q<=CSTAT[k][i]?'on':''}"></u>`).join('')}</i></span>`).join('')}</div>
  ${CNAME?`<input id=nm maxlength=16 autocomplete=off placeholder="Gõ tên nhân vật...">`:`<div class=csk>${STG[k][1].map(i=>`<img src="${ASSET}skill_${k}_${i}.webp" title="${SK[k][i][1]}">`).join('')}</div>`}
  <button class=big onclick="csGo()">${CNAME?'Vào game':'Chọn'} <span class=kk>Enter</span></button></div>${CNAME?'':`<button class="csa l" onclick="csPick(CSEL-1)">◀</button><button class="csa r" onclick="csPick(CSEL+1)">▶</button>`}</div>`;hsLoop()}
 function heroSelect(L){SELH=Math.max(0,Math.min(L.length-1,SELH));const s=L[SELH],h=s.heroes[s.cls],r=withS(s,()=>advRank(s.cls)),P=6,n0=Math.floor(SELH/P)*P;
- app.className='';app.innerHTML=`<div class="title camp"><canvas id=cfc></canvas><button class=hsback onclick="TSTEP=0;render()">Esc</button><h1 class=hst>Chọn anh hùng</h1>
+ app.className='';app.innerHTML=`<div class="title camp"><canvas id=cfc></canvas><button class=cload onclick="loadFile()">Nạp file <span class=kk>L</span></button><button class=hsback onclick="TSTEP=0;render()">Esc</button><h1 class=hst>Chọn anh hùng</h1>
  <div class=hlist>${L.slice(n0,n0+P).map((q,i)=>`<div class="hli ${n0+i==SELH?'on':''}" onclick="selTo(${n0+i})" ondblclick="loadHero('${q.id}')"><canvas data-hs="${n0+i}" width=72 height=72></canvas><div><b>${q.name||'?'}</b><small>${withS(q,()=>rankN(q.cls,advRank(q.cls)))} · Lv.${q.heroes[q.cls].lv}</small></div></div>`).join('')}${L.length>P?`<div class=hpg><button ${n0?'':'disabled'} onclick="selTo(${n0-P})">◀</button> ${n0/P+1}/${Math.ceil(L.length/P)} <button ${n0+P<L.length?'':'disabled'} onclick="selTo(${n0+P})">▶</button></div>`:''}<button class="hnew hgo" onclick="loadHero('${s.id}')">Vào game <span class=kk>Enter</span></button><button class=hnew ${L.length>=MAXH?'disabled':''} onclick="newHero()">${L.length>=MAXH?'Đã đủ 6 nhân vật':'Tạo nhân vật mới <span class=kk>N</span>'}</button><button class="hnew hdel" onclick="delHero('${s.id}')">Xóa</button></div>
  <div class="cbox hbox"><b class=hsn>${s.name||'?'}</b><div class=cds>${rankN(s.cls,r)} · Lv.${h.lv} · ${s.beaten.length}/${ZONES.length} vùng</div></div></div>`;hsLoop()}
 function selH(d){selTo(SELH+d)}
@@ -3100,7 +3100,7 @@ const X2D=window.X2D=(()=>{const J={"paladin": {"truoc": [0, 0, 96, 126, 58.0, 1
  const canhQ=(q,now,gap)=>{const C=J[K2].canh;if(!C||q.vk.length<6)return null;const nh=now-(CAM.cast||-9e9)<700||now-(CAM.sw||-9e9)<260,v=Math.sin(now/(nh?95:430))*(nh?.16:.07);return{t:'canh',A:A[K2],sx:C[0],sy:C[1],w:C[2],h:C[3],ax:C[4],ay:C[5],lx:C[6],ly:C[7],k:gap,fx:Math.round((1+v)*25)/25,X:q.vk[4]-q.ax,Y:q.vk[5]-q.ay}};
  const gapCanh=()=>view=='battle'?.62:.82;
  // cánh và ánh sáng vũ khí: mượn đúng hàm của game, chỉ đổi mốc lưng và mốc tay theo dáng 2D
- const VK={};function phu(g,img,now,q,truoc){const L=img.lay;if(!L)return;const u=upState(),nam=q.t=='nam'||q.t=='nga',lung=q.t=='sau'||q.t[0]=='l'&&q.t[1]=='n',canh=L.wr>=3&&L.back&&!nam&&!M31(K2);const W=img.width/2,o=heroPose0;
+ const VK={};function phu(g,img,now,q,truoc){const L=img.lay;if(!L)return;const u=upState(),nam=q.t=='nam'||q.t=='nga',lung=q.t=='sau'||q.t[0]=='l'&&q.t[1]=='n',canh=L.wr>=3&&L.back&&!nam&&!M31(K2)&&!canhQ(q,now,1);const W=img.width/2,o=heroPose0;
   if(!(canh||u.u>=5&&q.vk.length))return;
   const ve2=x=>{if(canh&&truoc==lung){x.save();x.translate(W,q.by-q.up-.6*q.z*(J[K2]?._h||130)-(BACKC[S.cls][1]+FPT));x.scale(1+Math.sin(now/420)*.07,1);wingDraw(x,L,now);x.restore()}
    if(canh&&truoc&&!lung){x.save();x.translate(W-L.bx,q.by-q.up-L.gy);wingFx(x,L,now,S.cls,advRank(S.cls));x.restore()}
