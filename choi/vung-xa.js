@@ -665,7 +665,7 @@ function coralCoast({put,T,stone,slab,log,merge,height,scene,motions}){
 
 // Dawn Town. The same winding canal drives terrain shading, the quays and the walking grid.
 const DawnQuay=(()=>{
- const chart={"hinh":"thanh.png","o":[0,0,1586,992],"duong":[[30,100,30,72,27,67,30,62,37,58,44,58,49,52,51,48],[37,58,31,52,25,45,17,37,14,30,20,26,20,17],[27,67,21,65,17,59,15,53],[57,27,57,23,57.5,18],[48,38,41,39,36,34,34,28,37,24],[68,34,73,28,76,25,82,21],[66,48,76,48,84,49,88,50],[59.5,51,60,58,59,65,55,70,49,74,45,71],[68,60,72,62,80,62,83,56,84,49],[62,80,66,74],[76,75,82,73,88,73,90,68]],"cau":[[60,59,68,60],[66,74,71,71,76,75],[88,50,97,54]],"vong":[58.5,40,10.5,12.5],"nuoc":[[99,48,96,52,92,56,86,57,84,63,79,66,70,66,65,64,64,70,60,74,54,78],[72,68,74,78]],"moc":[["cung dien dong ho",55,9,40,18],["dai phun nuoc",58.5,39,7,16],["nha nguyen mai lam",76.5,37,13,20],["san tap ngua",89,31,17,13],["cong thanh hai thap",30,74,14,20],["cong tay bac",20,14,8,8],["nha tra tren dao",74,55,9,13],["thac hai tang",45,26,7,14],["day cho tay",23,46,40,38]]}
+ const chart={"hinh":"thanh.png","o":[0,0,1586,992],"duong":[[30,100,30,72,27,67,30,62,37,58,44,58,49,52,51,48],[37,58,31,52,25,45,17,37,14,30,20,26,20,17],[27,67,21,65,17,59,15,53],[57,27,57,23,57.5,18],[48,38,41,39,36,34,34,28,37,24],[68,34,73,28,76,25,82,21],[66,48,76,48,84,49,88,50],[59.5,51,60,58,59,65,55,70,49,74,45,71],[68,60,72,62,80,62,83,56,84,49],[62,80,66,74],[76,75,82,73,88,73,90,68]],"cau":[[80,63,88,63],[66,74,71,71,76,75],[88,50,97,54]],"vong":[58.5,40,10.5,12.5],"nuoc":[[99,48,96,52,92,56,86,57,84,63,79,66,70,66,65,64,64,70,60,74,54,78],[72,68,74,78]],"moc":[["cung dien dong ho",55,9,40,18],["dai phun nuoc",58.5,39,7,16],["nha nguyen mai lam",76.5,37,13,20],["san tap ngua",89,31,17,13],["cong thanh hai thap",30,74,14,20],["cong tay bac",20,14,8,8],["nha tra tren dao",74,55,9,13],["thac hai tang",45,26,7,14],["day cho tay",23,46,40,38]]}
  const {sin,cos,PI,abs,max,min,hypot,atan2,floor}=Math
  const water=chart.nuoc.map((line,i)=>[i?1.8:2.18,...line.map((n,j)=>n*(j%2?.5:.9)-.5)])
  const bridges=chart.cau.map(deckLine)
@@ -676,6 +676,9 @@ const DawnQuay=(()=>{
   d.spawn=[52,25];d.water=[['canal']];d.objects=[];d.occluders=[]
   const add=(type,x,z,radius,height,v=0)=>d.objects.push({type,x,z,radius,height,v})
   d.paths=chartLines(chart)
+  // Nối hai đầu cầu đỏ ở phía đông kênh với đường bờ.
+  d.paths.push([1.4,80*.9-.5,62*.5-.5,80*.9-.5,63*.5-.5]);
+  d.paths.push([1.4,88*.9-.5,63*.5-.5,91*.9-.5,60*.5-.5,94*.9-.5,55*.5-.5]);
   // East quay stairs connect the island promenade to the lower crossing.
   d.paths.push([2.5,80.5,33.5,81.1,30.3,84,27.5,86.8,26.5])
   const [a,b,u,v]=chart.vong
