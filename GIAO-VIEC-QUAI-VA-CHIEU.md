@@ -72,3 +72,13 @@ Tham khảo nhịp và độ mạnh của các video chủ dự án gửi (`C:\U
 - Sau 78c7c2b, hạ lớp nét của 8 chiêu xuống 22%, thay dãy vạch đỏ ở vùng 14 bằng hai cụm lửa pixel có khoảng trống theo nhân vật, tách số đa mục tiêu theo cả hai trục. Thử mô phỏng 18 số cùng tọa độ với ấn, không giao nhau. Cần ghép và chụp lại bằng game.
 
 - Claude nghiệm thu 7e4c923: ĐẠT cả ba điểm, đã ghép nhánh chung và đóng gói `choi/`. `qa.cjs` đạt (18 nhãn không chồng); 18 vùng không đàn nào kẹt, 0 lỗi. Boss vùng 14 thật (Hỏa Long Vương) báo chiêu để hở nhân vật; vùng 07 đo 6 số sát thương cùng lúc, 0 cặp đè nhau. Vùng 05, 14 quái, 6 con đánh, 25 giây, 1280×720, Vega 8: 55,5 FPS vẽ thật, p95 18,1 ms, chậm nhất 40 ms, 0 khung quá 50 ms. Ảnh: `chieu-moi.png`, `boss14-moi.jpg`, `so-dong.jpg` ở RK31QA/QuaiMoi. Phần quái và chiêu coi như xong; chưa đăng `main`, chờ chủ dự án.
+
+## Việc vẽ 01/01/2027: tranh Cung thủ còn thiếu (Codex)
+
+Bốn lớp kia đã có tranh cảm xúc, riêng Cung thủ chưa có nên game đang tạm dùng hình thu nhỏ.
+
+- Vẽ 4 tranh chân dung pixel, nền trong suốt, khoảng 190×170: `emo_archer_hurt.webp` (đau), `emo_archer_ko.webp` (gục), `emo_archer_lvup.webp` (mừng lên cấp), `emo_archer_win.webp` (thắng).
+- Vẽ 1 tranh `archer.png` nền trong suốt, 122×160, cùng kiểu `mage.png`.
+- Mẫu kiểu và cỡ: `choi/kiem-phim-assets/emo_mage_*.webp`. Mẫu người: `archer.png` trong Pixel2027 (tóc, mắt, áo phải giống).
+- Không chữ, không khung, không viền trắng quanh hình.
+- Đặt vào `choi/kiem-phim-assets/`, đẩy nhánh `art/cung-thu-cam-xuc` tách từ nhánh chung. Không sửa mã, không đẩy `main`. Claude sẽ ghép và thử.
