@@ -60,3 +60,131 @@
   };
  }
 })();
+// Bố cục tập gõ trong các bài học phím. Dùng lại chữ và bàn phím của trận.
+(()=>{
+ if(typeof renderBattle!=='function'||typeof upd!=='function'||document.getElementById('rk-practice-style'))return
+ const style=document.createElement('style')
+ style.id='rk-practice-style'
+ style.textContent=`
+ #rk-practice{
+  position:absolute;z-index:35;bottom:18px;left:50%;transform:translateX(-50%);
+  box-sizing:border-box;width:min(850px,calc(100% - 24px));padding:12px 16px;
+  display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:18px;
+  color:#fff0d2;background:linear-gradient(145deg,#18343c,#0d222b);
+  border:2px solid #e8c481;border-radius:19px;
+  box-shadow:0 5px 18px #07182088,inset 0 0 0 3px #52736f66;
+  font:500 16px/1.3 "Segoe UI",sans-serif;
+ }
+ #rk-practice:not(.has-kb){width:min(420px,calc(100% - 24px));grid-template-columns:minmax(0,1fr)}
+ #app.vbat2 #rk-practice #bf{
+  position:static!important;inset:auto!important;transform:none!important;
+  width:auto!important;max-width:none!important;min-width:0!important;height:auto!important;
+  min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;
+  display:flex!important;flex-direction:column;justify-content:center;gap:5px;
+  background:none!important;border:0!important;box-shadow:none!important;
+ }
+ #rk-practice-guide{display:flex;flex-direction:column;gap:3px;text-align:left}
+ #rk-practice-guide small{color:#69dfc2;font:700 13px/1.2 "Segoe UI",sans-serif;letter-spacing:.08em}
+ #rk-practice-guide strong{color:#fff0d2;font:700 clamp(18px,1.7vw,24px)/1.18 "Segoe UI",sans-serif}
+ #rk-practice-guide span{color:#b5d2cc;font:500 15px/1.3 "Segoe UI",sans-serif}
+ #rk-practice .bmon,#rk-practice #cbo{display:none!important}
+ #rk-practice .bword{padding:0!important;margin:0!important;width:100%!important;min-width:0!important;text-align:left!important}
+ #app.vbat2 #rk-practice #word{
+  display:block!important;box-sizing:border-box;width:100%!important;max-width:100%!important;
+  margin:4px 0!important;padding:8px 10px!important;border:1px solid #476b68!important;
+  border-radius:9px!important;background:#0a1c23!important;text-align:center!important;
+  font:700 clamp(25px,2.5vw,38px)/1.35 "Segoe UI",sans-serif!important;
+  letter-spacing:.15em!important;text-transform:uppercase;white-space:normal!important;
+ }
+ #app.vbat2 #rk-practice #word .cur{background:#ffd78a!important;color:#193039!important;border-radius:5px!important}
+ #app.vbat2 #rk-practice #word .ok{color:#8be6b5!important}
+ #app.vbat2 #rk-practice #word .rest{color:#a5bcb7!important}
+ #app.vbat2 #rk-practice #hint{color:#e8c481!important;font:600 16px/1.35 "Segoe UI",sans-serif!important;text-align:left!important}
+ #app.vbat2 #rk-practice #kbw{
+  position:static!important;inset:auto!important;transform:none!important;display:block!important;
+  width:auto!important;min-width:0!important;height:auto!important;margin:0!important;
+  padding:0 0 0 16px!important;border:0!important;border-left:1px solid #52736f!important;
+  border-radius:0!important;background:none!important;box-shadow:none!important;box-sizing:border-box;
+ }
+ #rk-practice #kbw:before{
+  content:attr(data-title);display:block;margin:0 0 7px;color:#b5d2cc;
+  font:700 13px/1.2 "Segoe UI",sans-serif;letter-spacing:.05em;
+ }
+ #rk-practice #kbw[hidden]{display:none!important}
+ #rk-practice #kbw:after{
+  content:attr(data-note);display:block;margin-top:6px;color:#69dfc2;
+  font:600 13px/1.2 "Segoe UI",sans-serif;
+ }
+ #app.vbat2 #rk-practice .kb{zoom:1!important;transform:none!important;margin:0!important;width:100%!important}
+ #app.vbat2 #rk-practice .kb>div{display:flex!important;gap:3px!important;margin:0!important;padding:0!important;justify-content:flex-start!important}
+ #app.vbat2 #rk-practice .kb>div:nth-child(2){padding-left:2%!important}
+ #app.vbat2 #rk-practice .kb>div:nth-child(3){padding-left:4%!important}
+ #app.vbat2 #rk-practice .kb .k{
+  flex:1 1 0;box-sizing:border-box;min-width:0!important;width:auto!important;
+  height:clamp(23px,2.5vw,34px)!important;margin:2px 0!important;padding:0!important;
+  display:grid!important;place-items:center;border:1px solid #43636a!important;
+  border-radius:5px!important;background:#24434b!important;color:#fff0d2!important;
+  opacity:1!important;text-shadow:none!important;font:700 clamp(10px,1.15vw,17px)/1 "Segoe UI",sans-serif!important;
+ }
+ #app.vbat2 #rk-practice .kb .k.bump{border:2px solid #69dfc2!important;box-shadow:inset 0 -3px #69dfc2!important}
+ #app.vbat2 #rk-practice .kb .k.on{background:#ffd78a!important;color:#193039!important;border-color:#ffd78a!important}
+ #app.vbat2 #rk-practice .kb .k.sp{flex:1!important;height:24px!important}
+ #app.vbat2 .bwrap:has(#rk-practice) .skbar{display:none!important}
+ @media(max-width:700px){
+  #rk-practice.has-kb{width:min(430px,calc(100% - 16px));grid-template-columns:minmax(0,1fr);gap:8px;bottom:8px;padding:9px 12px}
+  #app.vbat2 #rk-practice #kbw{border-left:0!important;border-top:1px solid #52736f!important;padding:6px 0 0!important}
+  #rk-practice #kbw:after{display:none}
+  #rk-practice-guide span{font-size:13px}
+ }
+ @media(max-height:540px) and (min-width:701px){
+  #rk-practice{bottom:6px;padding:7px 12px;gap:10px}
+  #app.vbat2 #rk-practice .kb .k{height:23px!important}
+ }
+ `
+ document.head.appendChild(style)
+ const vi=['Đặt tay trên F và J','Đặt ngón giữa lên D và K','Đặt ngón áp út lên S và L','Đặt ngón út lên A','Tập G, H và phím cách','Tập hàng phím trên','Tập hàng phím dưới']
+ const en=['Place index fingers on F and J','Place middle fingers on D and K','Place ring fingers on S and L','Place left pinky on A','Practice G, H and Space','Practice the top row','Practice the bottom row']
+ function sync(){
+  const wrap=document.querySelector('#app.vbat2 .bwrap')
+  if(typeof B==='undefined'||!B||typeof view==='undefined'||view!=='battle'||!B.m||ZONES[B.z]?.mode!=='keys'){
+   const panel=wrap?.querySelector('#rk-practice')
+   if(panel){
+    const fight=panel.querySelector('#bf'),keys=panel.querySelector('#kbw')
+    fight?.querySelector('#rk-practice-guide')?.remove()
+    if(keys){keys.hidden=false;keys.style.removeProperty('display')}
+    if(fight)wrap.insertBefore(fight,panel)
+    if(keys)wrap.insertBefore(keys,panel)
+    panel.remove()
+   }
+   return
+  }
+  const fight=wrap?.querySelector('#bf'),keys=wrap?.querySelector('#kbw')
+  if(!wrap||!fight||!keys)return
+  let panel=wrap.querySelector('#rk-practice')
+  if(!panel){
+   panel=document.createElement('section');panel.id='rk-practice'
+   wrap.appendChild(panel)
+  }
+  if(fight.parentNode!==panel)panel.appendChild(fight)
+  if(keys.parentNode!==panel)panel.appendChild(keys)
+  let guide=fight.querySelector('#rk-practice-guide')
+  if(!guide){
+   guide=document.createElement('div');guide.id='rk-practice-guide'
+   guide.append(document.createElement('small'),document.createElement('strong'),document.createElement('span'))
+   fight.insertBefore(guide,fight.firstChild)
+  }
+  const english=UI==='en',hasKeys=!!keys.querySelector('.kb')
+  const labels=english?['TYPING PRACTICE',en[B.z]||'Practice the keys','Type the highlighted keys.']:
+   ['TẬP GÕ',vi[B.z]||'Tập các phím','Gõ lần lượt các phím sáng lên.']
+  for(let i=0;i<3;i++)if(guide.children[i].textContent!==labels[i])guide.children[i].textContent=labels[i]
+  panel.classList.toggle('has-kb',hasKeys)
+  keys.hidden=!hasKeys
+  keys.style.display=hasKeys?'':'none'
+  keys.dataset.title=english?'KEYBOARD GUIDE':'BÀN PHÍM GỢI Ý'
+  keys.dataset.note=english?'F / J · Index finger home keys':'F / J · Vị trí đặt hai ngón trỏ'
+ }
+ const originalUpdate=upd,originalRender=renderBattle
+ upd=function(){const result=originalUpdate.apply(this,arguments);sync();return result}
+ renderBattle=function(){const result=originalRender.apply(this,arguments);sync();return result}
+ sync()
+})()
