@@ -53,3 +53,13 @@ Không cần 60 bộ cho 60 cấp. Game dùng 6 mốc hình 01, 06, 16, 28, 45, 
 - Cận chiến dùng vệt chém theo vũ khí. Bỏ ấn phép chung khỏi đòn vật lý. Chiêu phép của lớp vẫn có ấn.
 - Chuỗi ảnh Gemini chỉ được chọn khi có ánh xạ rõ trong `quai-chieu/chuoi-id.json` từ mã chiêu sang số bảng. Hiện chưa có ánh xạ đã xác nhận, nên dùng nét dự phòng. Nhờ Claude cùng Gemini xác nhận số bảng khi nhận ảnh.
 - Đã chạy `node --check`, `qa.cjs` và kiểm tra cú pháp Python. QA bổ sung kiểm tra tên không chồng ấn phép hay ảnh chung. Chưa thử trực tiếp trong game. Không đổi sát thương, luật gõ hoặc `choi/`.
+
+# Lượt 4: đồng bộ diễn hoạt nhân vật và quái (chủ dự án giao Codex làm, Claude giám sát và chấm)
+Gemini đã vẽ đủ: 68 quái × 4 dáng (`quai-chieu/dang.json`: đi, đi, lấy đà, ra đòn), 5 lớp × 6 bậc đồ × 12 dáng đánh (`don/khung.json`), dáng chạy 4 hướng, chuỗi chiêu 4 khung. Việc còn lại là nhịp.
+1. **Một mốc chạm duy nhất.** Dáng ra đòn, đạn hoặc vệt chém, chuỗi chiêu, số sát thương, tia lửa, khựng và lùi phải cùng lấy một mốc `hitAt`. Cận chiến: khung chạm đúng lúc trừ máu. Bắn xa: thả tên hoặc phép ở khung thả, trừ máu khi đạn tới nơi.
+2. **Nhân vật:** lấy đà, vung, chạm, thu về, rồi mới về dáng đứng. Không nhảy khung, không trượt chân khi đang đánh, không đổi cỡ giữa các khung. Đòn nhẹ -1 HP dùng nhịp ngắn hơn và không cắt ngang chiêu đang ra.
+3. **Chạy:** tốc độ đổi khung theo quãng đường thật, chân không trượt; đổi hướng và dừng không giật.
+4. **Quái:** đi theo quãng đường, lấy đà đủ lâu để nhìn thấy, ra đòn đúng lúc nhân vật mất máu, trúng đòn thì giật rồi về nhịp. Cả đàn lệch pha nhau. Quái bay có nhịp vỗ cánh, quái bắn xa thả đạn từ đúng tay hoặc miệng.
+5. **Chuỗi chiêu:** khung 3 (đỉnh) trùng `hitAt`, khung 4 tan sau đó. Chiêu có ấn thì ấn hiện trước.
+Giữ nguyên: sát thương, hồi chiêu, luật gõ, va chạm, bản lưu. Sửa nguồn trong `realm-luat/`, không sửa `choi/` hay `main`. Gộp nhánh chung vào `art/dang-danh` trước, đẩy từng phần ngay khi xong.
+**Cách chấm đạt:** với từng lớp và ít nhất 6 quái (cận chiến, bắn xa, bay, boss), ghi lại mốc khung chạm và mốc trừ máu, lệch tối đa 34 ms. Không khung nào dịch chân quá 2 px khi đứng đánh. Không lỗi mã ở 18 vùng. Ghi số đo vào `KET-QUA-DIEN-HOAT.md`.
