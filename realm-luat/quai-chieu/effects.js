@@ -240,7 +240,6 @@ if(typeof shoot==='function'){
 const soft=new Set(['lotus','earth','flames','eruption','frost','column','cyclone','funnel']);
 const stars={triad:3,pentad:5,heptad:7,three:3,five:5,seven:7};
 function draw(g,t,a,e,q){
- if(arrowForms.has(q.form))return arrowTravel(g,Math.min(1,t*(q.d||690)/(q.lead||265)),a,e,q);
  if(q.self)e=a;
  const m=q.form,c=q.tint,d=e.x<a.x?-1:1,lv=S.heroes[S.cls].lv,scale=Math.min(1,.48+lv/86),s=Math.min(148,Math.max(36,a.h*.63))*scale;
  const k=Math.min(1,t*1.55),p=Math.sin(t*Math.PI),r=s*(.3+.75*k),u=t*tau;
@@ -251,14 +250,20 @@ function draw(g,t,a,e,q){
  if(seq){
   const sheet=im('chieu-chuoi.webp');
   if(okI(sheet)){
-   const [sx,sy,w,h,ax,ay,stride]=seq,frame=Math.min(3,Math.max(0,Math.floor(t*4)));
-   const travel=['orb','pierce','venom','iceArrow','boltArrow','triple','volley'].includes(m)?Math.min(1,t*1.8):1;
+   // Truc huong anh goc la +X. Phan tu thu 8 (radian) cho phep khai bao truc khac.
+   const [sx,sy,w,h,ax,ay,stride,nativeAngle=0]=seq,frame=Math.min(3,Math.max(0,Math.floor(t*4)));
+   const directed=['orb','pierce','venom','iceArrow','boltArrow','triple','volley','gust'].includes(m);
+   const travel=directed?Math.min(1,t*1.8):1;
    const z=s/200;
-   g.translate(x*(1-travel),y*(1-travel));g.imageSmoothingEnabled=false;
+   g.translate(x*(1-travel),y*(1-travel));
+   if(directed&&(x!==0||y!==0))g.rotate(Math.atan2(-y,-x)-(Number.isFinite(nativeAngle)?nativeAngle:0));
+   else if(d===-1)g.scale(-1,1); // Giu hieu ung tai dich dung chieu anh goc.
+   g.imageSmoothingEnabled=false;
    g.drawImage(sheet,sx+frame*stride,sy,w,h,-ax*z,-ay*z,w*z,h*z);
    g.restore();return;
   }
  }
+ if(arrowForms.has(m)){g.restore();return arrowTravel(g,Math.min(1,t*(q.d||690)/(q.lead||265)),a,e,q)}
  // Draw a single form without an unrelated shared atlas overlay.
  const ray=(v,len,w,col,ox=0,oy=0)=>path(g,col,w,ox,oy,ox+Math.cos(v)*len,oy+Math.sin(v)*len);
  const arrow=(z,h,b,col,l=s*.62)=>{
