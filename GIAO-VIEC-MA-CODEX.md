@@ -20,3 +20,12 @@ Mỗi việc: chạy `node --check` và `node realm-luat/quai-chieu/qa.cjs`, ghi
 `choi/index.html` là tệp DỰNG RA: sửa thẳng vào đó sẽ bị lần dựng sau ghi đè. Sửa tệp nguồn trong `realm-luat/` rồi chạy `python -X utf8 dong-goi-chinh.py`.
 Lỡ sửa thẳng thì chạy `python -X utf8 va.py <commit trước> <commit đã sửa>` để gom vào `realm-luat/va-choi.json`.
 9 commit 12:48–13:31 đã được gom như vậy. Đã sửa thêm lỗi `canhQ` đọc `J[K2].canh` khi chưa có hình (Cung thủ cấp 60 báo lỗi liên tục).
+
+## Lượt 3 (01/01, 14h20): game nhẹ hơn, vào nhanh hơn
+Đã xong: hình nén WebP (`realm-luat/nen.py`, tự chạy khi đóng gói), `choi/` từ 118 còn 93 MB. 12 bảng dáng đánh Codex cắt trùng bản đã có trong game, không cần ghép.
+Làm trên nhánh `art/dang-danh` (gộp nhánh chung trước), sửa tệp nguồn trong `realm-luat/`, không sửa `choi/`, không đẩy `main`. Xong việc nào đẩy việc đó.
+1. **Tách cảnh theo vùng.** `canh-suoi.js` nặng 7 MB vì nhúng hình của cả 18 vùng và tải hết lúc mở game. Tách hình mỗi vùng ra tệp riêng (`vung-ve/ghep.py`, `ghep_b.py`, `nhom-d.py`), chỉ tải khi vào vùng đó, kèm màn chờ sẵn có; vùng kế tiếp tải trước khi máy rảnh. Không đổi hình, va chạm, vị trí.
+2. **Chỉ tải nhân vật đang dùng.** `xoay/nhan-vat.js`, `mon2d.js`: lúc mở game chỉ tải bảng của lớp và bậc đồ đang mặc; đổi đồ thì tải bảng mới rồi mới thay, không để nhân vật biến mất.
+3. **Khung khựng 50–125 ms** ở vùng 17, rồi 02, 07, 08, 10, 13, 14. Tìm nguyên nhân (giải mã hình, tạo texture, dịch shader lần đầu) và dời sang lúc tải vùng.
+4. **Soát 25 bảng dáng chạy bậc thấp** Gemini đang vẽ, khi chúng có trên nhánh chung: `realm-luat/don/bac/chay-<lop>-<bac>.png`.
+Nghiệm thu mỗi việc: `node realm-luat/quai-chieu/qa.cjs` đạt, ghi dung lượng tải lúc mở game trước/sau. Claude ghép và thử đủ 18 vùng.
