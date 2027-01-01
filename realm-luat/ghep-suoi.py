@@ -124,7 +124,7 @@ s0=s0.replace("water+=.008*wave","${Z===6?'water=mix(vec3(.006,.095,.22),vec3(.0
 s0=s0.replace("return (Z===7?RKForest.rise","return (Z===6?coralRise(x,z):0)+(Z===7?RKForest.rise",1)
 s0=s0.replace("pos[i+1]=height(pos[i],pos[i+2]);if(Z2","pos[i+1]=height(pos[i],pos[i+2])-(Z===6?coralRise(pos[i],pos[i+2]):0);if(Z2",1)
 s0=s0.replace(" if(D.expanded)RKExpedition.bridges"," if(Z===6)coralCoast({put,T,stone,slab,log,merge,height,scene,motions});\n if(D.expanded)RKExpedition.bridges",1)
-s0=s0.replace("if(Z===7)RKForest.draw","if(Z===-1)DawnQuay.prop(t,{B,C,O,P,K,x,y,z,T,scene,motions,loop});\n  if(Z===7)RKForest.draw",1)
+s0=s0.replace("if(Z===7)RKForest.draw","if(Z===-1&&DawnQuay.prop(t,{B,C,O,P,K,x,y,z,T,scene,motions,loop,item}))continue;\n  if(Z===7)RKForest.draw",1)
 s0=s0.replace("return (Z===6?coralRise","return (Z===-1?DawnQuay.rise(x,z):0)+(Z===6?coralRise",1)
 s0=s0.replace("if(D.coast)return","if(Z===-1)return Math.abs(x-DawnQuay.canal(z))-2.6;if(D.coast)return",1)
 s0=s0.replace("const waterGL=coast?","const waterGL=Z===-1?'abs(field.x-30.+.24*field.z-2.7*sin(.29*field.z))-2.6':coast?",1)
@@ -139,7 +139,7 @@ s0=s0.replace("singleProp?0:Z===7?","singleProp?0:(Z===7||Z===6)?",1)
 s0=s0.replace("   if(mesh.userData.foreground93.type==='span')continue;","   if(Z===6&&['palm','coral'].includes(mesh.userData.foreground93.type)){\n    const o=mesh.userData.foreground93;\n    const distance=Math.hypot(o.x-hx,o.z-hz);\n    mesh.visible=distance<(o.type==='palm'?31:21)&&o.z<hz+9;\n    mesh.castShadow=distance<12&&o.type==='palm';\n    if(!mesh.visible)continue\n   }\n   if(mesh.userData.foreground93.type==='span')continue;",1)
 s0=s0.replace("if(Z===-1)return Math.abs(x-DawnQuay.canal(z))-2.6;","",1)
 s0=s0.replace("Z===-1?'abs(field.x-30.+.24*field.z-2.7*sin(.29*field.z))-2.6':coast?","coast?",1)
-s0=s0.replace("Z===-1&&pos[i+2]>10?DawnQuay.rise(pos[i],pos[i+2]):0","0",1)
+s0=s0.replace("Z===-1&&pos[i+2]>10?DawnQuay.rise(pos[i],pos[i+2]):0","Z===-1?DawnQuay.deckRise(pos[i],pos[i+2]):0",1)
 s0=s0.replace("   if(mesh.userData.foreground93.type==='span')continue;","   if(['canyon','crystal','marsh'].includes(mesh.userData.foreground93.type)){mesh.visible=mesh.geometry.boundingBox.min.z<hz+1;if(!mesh.visible)continue}\n   if(mesh.userData.foreground93.type==='span')continue;",1)
 s0=s0.replace("RKExpedition.skyline(Z,{put,slab,log,stone,loop,T})","RKExpedition.skyline(Z,{put,slab,log,stone,loop,T,merge})",1)
 s0=s0.replace("const plaza=(x>4&&x<33&&z>10&&z<21.85+.29*sin(x*2.7))||Math.abs(x-18)<1.86&&z<14||Math.abs(x-10)<1.33&&z<29;","const plaza=dist(x,z)<1.95||Math.hypot(x-52.5,z-19.5)<7;",1)
@@ -147,6 +147,15 @@ assert s0.count('Z2?.015:.019')==1;s0=s0.replace('Z2?.015:.019','Z2?.015:Z===-1?
 # Thành: vật sát ngay trước máy quay cũng mờ đi, kể cả khi tia nhìn đi trên nóc
 _a="   const target=.018+.982*T.MathUtils.smoothstep(margin,1.02,2.1);";assert s0.count(_a)==1
 s0=s0.replace(_a,_a.replace('const target','const c4=camera.position,gan=Z===-1&&b.z>hz+1?Math.max(a.x-1-c4.x,c4.x-b.x-1,c4.z-b.z-4.5,c4.y-b.y-2.2):9;\n   const target').replace('(margin,','(Math.min(margin,gan+1.02),'))
+# Trong Thành, ẩn ngay phần tường và nhà nằm giữa máy quay và người chơi.
+s0=s0.replace('const box=mesh.geometry.boundingBox,a=box.min,b=box.max;',"""const box=mesh.geometry.boundingBox,a=box.min,b=box.max;
+   if(Z===-1){
+    const kind=mesh.userData.foreground93.type;
+    if(kind==='townWall'||kind==='house'||kind==='stall'){
+     mesh.visible=b.z<=hz+.25||a.z>camera.position.z+.5||a.x>hx+2.4||b.x<hx-2.4;
+     if(!mesh.visible)continue;
+    }
+   }""",1)
 exec(open("vung-ve/ghep.py",encoding="utf-8").read())
 dau,s0=ghep(dau,s0)
 exec(open('vung-ve/nhom-d.py',encoding='utf-8').read())
@@ -180,6 +189,14 @@ i=t.rindex('</body>') if '</body>' in t else len(t);t=t[:i]+V+t[i:]
 def U(a,b):
     global t
     assert t.count(a)==1,(t.count(a),a[:80]);t=t.replace(a,b)
+# Tâm đài nằm trong vành cấm đi. Tìm đường đến ô trống sát vành,
+# rồi dùng chính thao tác P khi người chơi bước về phía đài.
+U("if(c=='P'){vStop();renderVillage();openWarp();", "if(c=='P'||DawnQuay.rim(nx,ny)){vStop();renderVillage();openWarp();")
+U("if(adjT||tgt=='G'){", """if(tgt==='P'){
+ for(let y=ty-3;y<=ty+3;y++)for(let x=tx-3;x<=tx+3;x++){
+  if(!vBlocked(x,y)&&[[1,0],[-1,0],[0,1],[0,-1]].some(([i,j])=>DawnQuay.rim(x+i,y+j)))goal.add(x+','+y)
+ }
+}else if(adjT||tgt=='G'){""")
 # bộ dò hình mất: trước đây 2,5 giây đọc ngược GPU một lần (khựng 15-230 ms). Giờ chỉ dò sau khi máy ngủ, đổi thẻ hoặc mất ngữ cảnh
 U("setInterval(gfxCheck,2500);","{let l=performance.now();setInterval(()=>{const n=performance.now();if(n-l>7000)gfxCheck();l=n},2500)}addEventListener('focus',()=>setTimeout(gfxCheck,300));")
 U("function camText(s,c,on,o){","const SV=()=>CANH.key!=null&&view=='battle',SO=(q,L)=>{for(let k=0;k<5;k++){const v=L.find(u=>u!==q&&u.x!=null&&Math.abs(u.x-q.x)<46*q.rt&&Math.abs(u.y-q.y)<17*q.rt);if(!v)break;q.y=v.y-18*q.rt}};\nfunction camText(s,c,on,o){if(on=='e'&&SV()&&/^\\d+$/.test(s)){const t0=o&&o.t||performance.now(),v=CAM.txt.find(q=>q.num&&q.m===B.m&&Math.abs(t0-q.t)<620);if(v){v.num+=+s;v.crit=v.crit||o&&o.crit;v.c=v.crit?'#ffd23c':v.c;v.s=v.num+(v.crit?'!':'');v.d=Math.max(v.d,Math.min(1300,t0-v.t+620));return}o=Object.assign({},o,{num:+s,m:B.m,d:820});if(o.crit)s+='!'}\n")

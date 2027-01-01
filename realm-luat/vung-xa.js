@@ -666,12 +666,13 @@ function coralCoast({put,T,stone,slab,log,merge,height,scene,motions}){
 // Dawn Town. The same winding canal drives terrain shading, the quays and the walking grid.
 const DawnQuay=(()=>{
  const chart={"hinh":"thanh.png","o":[0,0,1586,992],"duong":[[30,100,30,72,27,67,30,62,37,58,44,58,49,52,51,48],[37,58,31,52,25,45,17,37,14,30,20,26,20,17],[27,67,21,65,17,59,15,53],[57,27,57,23,57.5,18],[48,38,41,39,36,34,34,28,37,24],[68,34,73,28,76,25,82,21],[66,48,76,48,84,49,88,50],[59.5,51,60,58,59,65,55,70,49,74,45,71],[68,60,72,62,80,62,83,56,84,49],[62,80,66,74],[76,75,82,73,88,73,90,68]],"cau":[[60,59,68,60],[66,74,71,71,76,75],[88,50,97,54]],"vong":[58.5,40,10.5,12.5],"nuoc":[[99,48,96,52,92,56,86,57,84,63,79,66,70,66,65,64,64,70,60,74,54,78],[72,68,74,78]],"moc":[["cung dien dong ho",55,9,40,18],["dai phun nuoc",58.5,39,7,16],["nha nguyen mai lam",76.5,37,13,20],["san tap ngua",89,31,17,13],["cong thanh hai thap",30,74,14,20],["cong tay bac",20,14,8,8],["nha tra tren dao",74,55,9,13],["thac hai tang",45,26,7,14],["day cho tay",23,46,40,38]]}
- const {sin,cos,PI,abs,max,min,hypot}=Math
+ const {sin,cos,PI,abs,max,min,hypot,atan2,floor}=Math
  const water=chart.nuoc.map((line,i)=>[i?1.8:2.18,...line.map((n,j)=>n*(j%2?.5:.9)-.5)])
  const bridges=chart.cau.map(deckLine)
  const banks=(x,z)=>clearance(water,x,z)
  const pool=[52,19],rim=(x,z)=>hypot(x-pool[0],z-pool[1])<=2.25
  function build(d){
+  d.ve=ctx=>render(d,ctx)
   d.spawn=[52,25];d.water=[['canal']];d.objects=[];d.occluders=[]
   const add=(type,x,z,radius,height,v=0)=>d.objects.push({type,x,z,radius,height,v})
   d.paths=chartLines(chart)
@@ -699,7 +700,9 @@ const DawnQuay=(()=>{
   const roads=d.paths.slice(0,chart.duong.length)
   const decks=d.paths.slice(chart.duong.length,chart.duong.length+chart.cau.length)
   const edge=(x,z)=>{
-   const bank=banks(x,z)
+   // Lòng kênh xuyên cả ba nhịp cầu, giới hạn trong hai mố.
+   const channel=max(abs(x-63.9)-4.13,abs(z-36.5)-4.55)
+   const bank=min(banks(x,z),channel)
    if(bank>1||clearance(decks,x,z)<0)return bank
    return max(bank,-clearance(roads,x,z)+.2)
   }
@@ -707,28 +710,65 @@ const DawnQuay=(()=>{
   for(let j=0;j<200;j++)for(let i=0;i<360;i++)data[j*360+i]=max(0,min(255,128+32*edge((i+.5)/4,(j+.5)/4)))
   d.coast={width:360,height:200,data,at:edge}
  }
+ // Giữ độ cong của cầu f853d85 trên toàn bề rộng lối đi mới.
+ const spans=bridges.slice(0,2).map((deck,k)=>({
+  deck,lift:k?2.54:1.68,left:deck[0][0],right:deck[deck.length-1][0]
+ }));
+ function deckRise(x,z){
+  // Dầm ngang song song. Nội suy theo x để mép cầu không đứt tại khúc cua.
+  let h=0;
+  for(const {deck,lift,left,right} of spans){
+   if(x<=left||x>=right)continue;
+   let i=1;
+   while(deck[i][0]<x)i++;
+   const [a,b]=deck[i-1],[c,d]=deck[i];
+   const distance=abs(z-b-(d-b)*(x-a)/(c-a)),t=(x-left)/(right-left);
+   h=max(h,lift*4*t*(1-t)*max(0,min(1,(3.5-distance)/.48)));
+  }
+  return h
+ }
  function rise(x,z){
   const stairs=2.45*max(0,min(1,(14-z)/5))*max(0,min(1,(20-abs(x-50))/7))
-  return stairs
+  return max(stairs,deckRise(x,z))
  }
- function prop(type,{B,C,O,P,K,x,y,z,T,scene,motions,loop}){
-  const marble=0xf1daa0,edge=0xb49160,gold=0xe9a736,azure=0x24489c;
-  if(type==='southGate'||type==='northGate'){
-   const w=type==='southGate'?4.2:3,h=type==='southGate'?7:4.5
-   for(const s of [-1,1]){
-    C(marble,s*w,h/2,0,3.6,h,3.6)
-    for(let i=0;i<5;i++)C(i===4?gold:edge,s*w,h*i/4,0,3.87,.22,3.87)
-    K(azure,s*w,h+1.34,0,4.38,2.8,4.38)
-    C(gold,s*w,h+2.8,0,.16,1.48,.16)
-    B(azure,s*w,h*.64,1.83,1.28,2.88,.12)
-    B(gold,s*w,h*.64,1.96,.64,.64,.13,.785)
-    B(gold,s*w,h*.64,1.96,.13,2.28,.14)
-   }
-   for(let j=0;j<21;j++){
-    const a=PI*j/20
-    B(j===10?gold:marble,(w-1.32)*cos(a),3+(w-1.32)*sin(a),0,1.15,.57,1.87,a)
+ function render(d,{T,scene,height}){
+  const {place,update}=cumAnh(T,scene,'18')
+  d.capNhat=update
+  const cottage=(x,y)=>[-.04,y>.6?.65-.32*(y-.6):y<.16?.62:.54]
+  const towers=(x,y)=>[0,(x<.26||x>.74)?.24*min(1,(1-y)*6):.13]
+  const canopy=(x,y)=>[0,y<.31?.11:.06+.42*Math.sqrt(max(0,1-(2*x-1)**2-((y-.65)/.38)**2))]
+  for(const {type,x,z,v} of d.objects){
+   const y=height(x,z)-.06
+   if(type==='house')place(v%2?'pho':'nha',x,y,z,6.82,7.15,cottage,{front:1.8,light:.86})
+   if(type==='stall')place('sap',x,y,z,4.12,3.69,(u,h)=>[0,h>.67?.45:h<.38?.41:.14],{light:.9})
+   if(type==='chapel')place('nha-tho',x,y,z,10.5,10.6,towers)
+   if(type==='southGate'||type==='northGate'){
+    const w=type==='southGate'?14:10
+    place('cong',x,y,z,w,w*.78,towers)
    }
   }
+  // Xen các cụm cây dọc bờ, chừa cả đường đi lẫn nền công trình.
+  for(let i=0;i<180;i++){
+   const x=2+5*(i%18)+sin(i),z=2+5*floor(i/18)+cos(i)
+   if(banks(x,z)<1.5||clearance(d.paths,x,z)<1.8||d.objects.some(o=>hypot(x-o.x,z-o.z)<o.radius+3))continue
+   place(i%4?'cay':'dao',x,height(x,z)-.1,z,7,7+sin(i),canopy,{resolution:42,front:2,range:34})
+  }
+  spans.forEach(({deck,left,right},k)=>{
+   const w=right-left
+   // Mỗi cột ảnh bám theo trục gấp khúc của sàn cầu.
+   const rail=(u,h)=>{
+    const bend=k?3.5*abs(u-.5)-1.75+.5*(u-.5):.5*(u-.5)
+    return [bend/w,(h<.4?.36:.21)/w]
+   }
+   for(const side of [-1,1]){
+    const z=(deck[0][1]+deck[deck.length-1][1])/2+side*2.94
+    place(k?'da':'do',(left+right)/2,k?-.14:-.36,z,w,k?4.28:3.97,rail,{always:true,light:k?.92:1.08})
+   }
+  })
+ }
+ function prop(type,{B,C,O,P,K,x,y,z,T,scene,motions,loop,item}){
+  if(['house','stall','northGate','southGate','chapel'].includes(type))return true
+  const marble=0xf1daa0,edge=0xb49160,gold=0xe9a736;
   if(type==='fallTown'){
    for(let j=0;j<2;j++){
     const h=2.3-j*2.3
@@ -770,37 +810,6 @@ const DawnQuay=(()=>{
     drops.setMatrixAt(i,m.makeTranslation(r*cos(a),1.54+f*1.46-f*f*2.58,r*sin(a)))
    }drops.instanceMatrix.needsUpdate=true})
   }
-  if(type==='chapel'){
-   B(marble,0,2.4,0,6.9,5.1,6.9);
-   for(let j=0;j<11;j++)B(j%3?azure:0x3652a7,0,5+j*.29,0,7.52-j*.65,.33,7.42);
-   for(const s of [-1,1]){
-    C(marble,3*s,3,2.8,2,6.4,2);C(gold,s*3,6.1,2.8,2.23,.24,2.23);K(azure,s*3,7.6,2.8,2.7,3.2,2.7);
-    C(gold,s*3,9.26,2.8,.1,1.35,.1);
-    B(azure,s*1.75,3.46,3.57,.76,2.34,.15);B(gold,s*1.75,3.46,3.69,.08,2.27,.12)
-   }
-   B(0x493330,0,1.37,3.51,2.14,2.94,.34);B(gold,0,1.38,3.71,.08,2.8,.12);
-   for(const s of [-1,1]){
-    B(gold,1.84*s,6.67,3.81,4.97,.17,.18,-s*.71);
-    B(marble,1.84*s,6.43,3.8,4.84,.25,.22,-s*.71);
-    for(let i=0;i<3;i++)B(gold,1.75*s,2.6+.68*i,3.78,.74,.075,.12);
-    for(let j=0;j<6;j++){
-     let X=s*(1.64+j*.46);
-     B(0xead2ac,X,.24,4.08,.49,.49,.7);
-     O(0x3f722b,X,.69,4.08,.85,.71,.81);
-     for(let k=0;k<5;k++)O([0xff97c4,0xffdd76,0xf5dcfc][(j+k)%3],X+.3*cos(k*3),.86+.17*sin(k),4.28+.19*sin(k*3),.26,.25,.27)
-    }
-    for(let j=0;j<3;j++)C(gold,3*s,1.4+j*2.24,2.8,2.07,.12,2.07);
-    B(gold,s*.82,1.45,3.74,.09,2.84,.15)
-   }
-   for(let i=0;i<12;i++){
-    const a=i*PI/6;
-    B(gold,.53*sin(a),4.08+.53*cos(a),4.02,.062,1.05,.1,-a);
-    O(i%2?0xffeb8a:0x3878cf,.77*sin(a),4.08+.77*cos(a),4.06,.29,.29,.13)
-   }
-   O(gold,0,4.08,4.19,.57,.57,.19);
-   B(gold,0,7.92,3.81,.13,1.57,.17);B(gold,0,8.15,3.81,.96,.12,.17);
-   P(loop,gold,0,4.08,3.9,2.25,2.25,2.25);O(0x83d8ec,0,4.08,3.73,1.86,1.86,.32)
-  }
  }
  function draw({put,slab,log,stone,height,merge}){
   const block=(c,x,y,z,w,h,d,a=0)=>put(slab,c,x,y,z,w,h,d,0,a)
@@ -817,17 +826,27 @@ const DawnQuay=(()=>{
     block(i%3?ivory:i%2?blue:gold,x,height(x,z)+.05,z,r*.054,.058,r===4?.76:.24,a)
    }
   }
-  for(const [index,deck]of bridges.entries())for(let i=1;i<deck.length;i++){
+  spans.forEach(({deck},k)=>{
+   const red=k===0;
+   deck.forEach(([x,z],i)=>{
+    const [a,b]=deck[max(0,i-1)],[c,d]=deck[min(deck.length-1,i+1)];
+    const slope=Math.atan2(height(c,d)-height(a,b),c-a);
+    const h=height(x,z);
+    const tile=red?(i%2?0xa8683a:0x935731):(i%2?ivory:0xdcc79c);
+    put(slab,tile,x,h-.05,z,.44,.21,5.98,slope);
+   });
+  });
+  // Giữ cầu mái xanh phía đông.
+  const deck=bridges[2];
+  for(let i=1;i<deck.length;i++){
    const [x,z]=deck[i],[a,b]=deck[i-1],yaw=Math.atan2(b-z,x-a),h=height(x,z)
    block(i%3?ivory:0xddc6a0,x,h+.018,z,.49,.19,5.94,yaw)
    for(const s of [-1,1]){
     const X=x+s*2.94*sin(yaw),Z=z+s*2.94*cos(yaw)
     if(i%4===1)block(ivory,X,h+.41,Z,.25,.98,.26)
-    block(index?gold:0xb2432b,X,h+.91,Z,.48,.16,.17,yaw)
-    if(index===2){
-     if(i%6===1)block(0x854126,X,h+1.56,Z,.17,3.17,.18)
-     block(blue,X-s*1.44*sin(yaw),h+3.15,Z-s*1.44*cos(yaw),.5,.22,3.26,yaw)
-    }
+    block(gold,X,h+.91,Z,.48,.16,.17,yaw)
+    if(i%6===1)block(0x854126,X,h+1.56,Z,.17,3.17,.18)
+    block(blue,X-s*1.44*sin(yaw),h+3.15,Z-s*1.44*cos(yaw),.5,.22,3.26,yaw)
    }
   }
   merge(true,{type:'span'})
@@ -845,7 +864,7 @@ const DawnQuay=(()=>{
   }
   merge()
  }
- return {banks,pool,rim,build,rise,prop,draw}
+ return {banks,pool,rim,build,rise,deckRise,prop,draw}
 })();
 
 // Coordinates in the signed-off drawings refer to the whole frame, including the margins.

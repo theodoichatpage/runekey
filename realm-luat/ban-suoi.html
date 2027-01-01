@@ -1622,14 +1622,18 @@ function vStep(dx,dy){if(DLG||SP)return false;V.dir=dx<0?'l':dx>0?'r':dy<0?'u':'
  if(VNPC[c]){vStop();renderVillage();eval(VNPC[c][1]);return false}
  if(c=='W'){vStop();renderVillage();healAll(1);save();renderVillage();say([['⛲','Giếng làng',EN2('Nước giếng mát lạnh. Máu của ngươi đã hồi đầy!','The well water is cool. Your health is fully restored!')]]);return false}
  if(c=='o'){vStop();renderVillage();say([['📜','Bảng cáo thị','Lời Trưởng Lão: "Ai hạ được quái ở các vùng, hãy tới gặp ta lĩnh thưởng."']]);return false}
- if(c=='P'){vStop();renderVillage();openWarp();return false}
+ if(c=='P'||DawnQuay.rim(nx,ny)){vStop();renderVillage();openWarp();return false}
  if(vBlocked(nx,ny)){renderVillage();return false}
  V.px=nx;V.py=ny;snd(300,.02,'triangle',.02);
  if(c=='G'){vStop();V.px=nx-dx;V.py=ny-dy;gateMenu();return false}
  renderVillage();return true}
 function vStop(){if(V.walk){clearInterval(V.walk);V.walk=null}}
 function vGo(tx,ty){if(DLG)return;vStop();const goal=new Set(),tgt=vAt(tx,ty),adjT=VNPC[tgt]||tgt=='W'||tgt=='o'||tgt=='P';
- if(adjT||tgt=='G'){[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{if(!vBlocked(tx+dx,ty+dy)&&vAt(tx+dx,ty+dy)!='G')goal.add((tx+dx)+','+(ty+dy))})}else if(!vBlocked(tx,ty))goal.add(tx+','+ty);
+ if(tgt==='P'){
+ for(let y=ty-3;y<=ty+3;y++)for(let x=tx-3;x<=tx+3;x++){
+  if(!vBlocked(x,y)&&[[1,0],[-1,0],[0,1],[0,-1]].some(([i,j])=>DawnQuay.rim(x+i,y+j)))goal.add(x+','+y)
+ }
+}else if(adjT||tgt=='G'){[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{if(!vBlocked(tx+dx,ty+dy)&&vAt(tx+dx,ty+dy)!='G')goal.add((tx+dx)+','+(ty+dy))})}else if(!vBlocked(tx,ty))goal.add(tx+','+ty);
  const st=V.px+','+V.py,prev={[st]:null},Q=[[V.px,V.py]];let end=goal.has(st)?st:null;
  while(Q.length&&!end){const [x,y]=Q.shift();for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,kk=nx+','+ny;if(kk in prev||vBlocked(nx,ny)||vAt(nx,ny)=='G')continue;prev[kk]=x+','+y;if(goal.has(kk)){end=kk;break}Q.push([nx,ny])}}
  if(!end)return;const path=[];for(let c=end;c&&c!=st;c=prev[c])path.unshift(c.split(',').map(Number));
