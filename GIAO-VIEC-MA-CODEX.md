@@ -54,7 +54,7 @@ Không cần 60 bộ cho 60 cấp. Game dùng 6 mốc hình 01, 06, 16, 28, 45, 
 - Chuỗi ảnh Gemini chỉ được chọn khi có ánh xạ rõ trong `quai-chieu/chuoi-id.json` từ mã chiêu sang số bảng. Hiện chưa có ánh xạ đã xác nhận, nên dùng nét dự phòng. Nhờ Claude cùng Gemini xác nhận số bảng khi nhận ảnh.
 - Đã chạy `node --check`, `qa.cjs` và kiểm tra cú pháp Python. QA bổ sung kiểm tra tên không chồng ấn phép hay ảnh chung. Chưa thử trực tiếp trong game. Không đổi sát thương, luật gõ hoặc `choi/`.
 
-# Lượt 4: đồng bộ diễn hoạt nhân vật và quái (chủ dự án giao Codex làm, Claude giám sát và chấm)
+# Lượt 4: đồng bộ diễn hoạt nhân vật và quái (chủ dự án giao Codex làm, Claude giám sát và chấm) — ĐÃ XONG, xem KET-QUA-DIEN-HOAT.md
 Gemini đã vẽ đủ: 68 quái × 4 dáng (`quai-chieu/dang.json`: đi, đi, lấy đà, ra đòn), 5 lớp × 6 bậc đồ × 12 dáng đánh (`don/khung.json`), dáng chạy 4 hướng, chuỗi chiêu 4 khung. Việc còn lại là nhịp.
 1. **Một mốc chạm duy nhất.** Dáng ra đòn, đạn hoặc vệt chém, chuỗi chiêu, số sát thương, tia lửa, khựng và lùi phải cùng lấy một mốc `hitAt`. Cận chiến: khung chạm đúng lúc trừ máu. Bắn xa: thả tên hoặc phép ở khung thả, trừ máu khi đạn tới nơi.
 2. **Nhân vật:** lấy đà, vung, chạm, thu về, rồi mới về dáng đứng. Không nhảy khung, không trượt chân khi đang đánh, không đổi cỡ giữa các khung. Đòn nhẹ -1 HP dùng nhịp ngắn hơn và không cắt ngang chiêu đang ra.

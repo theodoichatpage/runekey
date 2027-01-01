@@ -13,7 +13,7 @@ for(let [id,a] of w.RKArt.actors){
  if(!a.socket?.every(v=>Number.isFinite(v)&&Math.abs(v)<1))throw Error(id);
  let set=new Set();
  for(let i=0;i<4;i++){time=i*a.beat;set.add(monAnim(id,0))}
- for(let t of [65,200,340]){time=t;set.add(monAnim(id,0,0))}
+ for(let t of [65,400,600]){time=t;set.add(monAnim(id,0,0))}
  set.add(monAnim(id,0,null,time));if(set.size!==8)throw Error(id);count+=8;
  monAtk({name:id});let q=cam.fx.at(-1);
  for(let t of [.05,.3,.52,.95]){q.f(g,t,cam.A,cam.E,q);q.f(g,t,cam.E,cam.A,q)}

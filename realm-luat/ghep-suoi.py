@@ -329,5 +329,7 @@ _doi("</style></head>" if t.count("</style></head>")==1 else "</head>","<style>.
 _doi("// Leave legacy saves alone.","if(new URLSearchParams(location.search).has('cap60')){if(Object.keys(SAVES).length){if(!localStorage.rk_claude_truoc60)localStorage.rk_claude_truoc60=JSON.stringify(SAVES);for(const s of Object.values(SAVES)){const h=s.heroes&&s.heroes[s.cls];if(!h)continue;h.sp=(h.sp||0)+Math.max(0,60-h.lv);h.lv=60;h.xp=0;h.hp=99999;s.unlocked=18}localStorage.rk_claude_slots=JSON.stringify(SAVES)}history.replaceState(null,'',location.pathname)}\n// Leave legacy saves alone.")
 # chạy thay cho đi bộ: 4,2 ô mỗi giây
 _doi('const WALK=340;','const WALK=238;');_doi('dist>1.15?4.4:1020/WALK','dist>1.15?6.2:1020/WALK')
+if not CHINH:
+    sys.path.insert(0,'don');import nhip;t=nhip.ap(t)
 TEN='ban-chinh.html' if CHINH else 'ban-suoi.html'
 open(TEN,'w',encoding='utf-8',newline='\n').write(t);print(TEN,len(t))

@@ -237,6 +237,7 @@ if(typeof shoot==='function'){
   return result;
  };
 }
+const BAY=new Set(['orb','pierce','venom','iceArrow','boltArrow','triple','volley','gust']);
 const soft=new Set(['lotus','earth','flames','eruption','frost','column','cyclone','funnel']);
 const stars={triad:3,pentad:5,heptad:7,three:3,five:5,seven:7};
 function draw(g,t,a,e,q){
@@ -251,9 +252,9 @@ function draw(g,t,a,e,q){
   const sheet=im('chieu-chuoi.webp');
   if(okI(sheet)){
    // Truc huong anh goc la +X. Phan tu thu 8 (radian) cho phep khai bao truc khac.
-   const [sx,sy,w,h,ax,ay,stride,nativeAngle=0]=seq,frame=Math.min(3,Math.max(0,Math.floor(t*4)));
-   const directed=['orb','pierce','venom','iceArrow','boltArrow','triple','volley','gust'].includes(m);
-   const travel=directed?Math.min(1,t*1.8):1;
+   const [sx,sy,w,h,ax,ay,stride,nativeAngle=0]=seq,ms=t*(q.d||690),hit=q.lead||265,frame=ms<hit*.45?0:ms<hit-8?1:ms<hit+190?2:3; // khung đỉnh hiện đúng lúc trừ máu
+   const directed=BAY.has(m);
+   const travel=directed?Math.min(1,ms/hit):1;
    const z=s/200;
    g.translate(x*(1-travel),y*(1-travel));
    if(directed&&(x!==0||y!==0))g.rotate(Math.atan2(-y,-x)-(Number.isFinite(nativeAngle)?nativeAngle:0));
@@ -382,6 +383,7 @@ skillFx=function(id,n,delay){
   for(let i=CAM.fx.length-1;i>=j;i--)if(CAM.fx[i].runeHD)CAM.fx.splice(i,1);
  }
  const self=rune.def.self&&!stars[forms[id]]&&id!=='steel'&&id!=='time';
+ CAM.roi=arrowForms.has(forms[id])||BAY.has(forms[id])?Math.min(delay*.6,265):0; // chiêu bay: dáng buông tay sớm hơn lúc trúng
  CAM.fx.push({t:n+Math.max(0,delay-265),d:stars[forms[id]]?960:690,f:draw,rkFull:true,
   form:forms[id],skillId:id,lead:Math.min(delay,265),tint:rune.def.color,fix:self?null:rune.fix,self});
  return result;

@@ -90,7 +90,7 @@ function bake(img,[id,rect,X,Y,kind,color,flags],n){
   c.rkPose=true;
   frames.push(c);
  }
- actors.set(id,{frames,socket,kind,color:'#'+color,flags,beat:106+n%6*13});
+ actors.set(id,{id,frames,socket,kind,color:'#'+color,flags,beat:106+n%6*13});
 }
 // Hand-drawn poses (4 cells: step A, step B, wind-up, strike) replace the warped ones.
 function dung(img,[id,,,,kind,color,flags],n){
@@ -105,7 +105,7 @@ function dung(img,[id,,,,kind,color,flags],n){
   if(j===7){g.globalCompositeOperation='source-atop';g.fillStyle='#fff1d97a';g.fillRect(0,0,w,h)}
   frames.push(c);
  }
- actors.set(id,{frames,socket:[(w*.5-ex)/h,ey/h-.535],kind,color:'#'+color,flags,beat:106+n%6*13});
+ actors.set(id,{id,frames,socket:[(w*.5-ex)/h,ey/h-.535],kind,color:'#'+color,flags,beat:106+n%6*13});
 }
 const moi=Object.keys(dang).length?im('quai-dang.webp'):null;
 if(moi){const ready=()=>data.forEach(rows=>rows.forEach((r,n)=>{if(dang[r[0]])dung(moi,r,n)}));
@@ -123,11 +123,23 @@ data.forEach((rows,i)=>{
  if(okI(img))ready();else img.addEventListener('load',ready,{once:true});
 });
 const original=monAnim;
-monAnim=function(id,phase,at,hit){
+const buoc=new WeakMap();
+// Bước theo quãng đường đã đi: đứng yên thì nhún nhẹ, con biết bay thì luôn vỗ cánh.
+function nhip(a,now,phase,q,c,P,en){
+ const bay=a.flags?.includes('W')||a.id==='ong',deu=m=>Math.abs(Math.floor(now/(a.beat*m)+(phase||0)*4));
+ if(!q||!P||bay)return deu(1)%4;
+ let L=buoc.get(q);if(!L)buoc.set(q,L=new Map());
+ let s=L.get(c);if(!s)L.set(c,s={x:P[0],y:P[1],d:(phase||0)*.37,t:-1e9});
+ const v=Math.hypot(P[0]-s.x,P[1]-s.y);s.x=P[0];s.y=P[1];
+ if(v>1.5)s.t=-1e9;else if(v>1e-4){s.d+=v;s.t=now}
+ if(now-s.t<120)return Math.abs(Math.floor(s.d/.3))%4;
+ return en?deu(2)%4:deu(3)%2;
+}
+monAnim=function(id,phase,at,hit,q,c,P,en){
  const a=actors.get(id);
  if(!a)return original.apply(this,arguments);
  const now=performance.now(),t=now-(at??-1e9),d=now-(hit??-1e9);
- const j=d>=0&&d<132?7:t>=0&&t<470?(t<130?4:t<300?5:6):Math.abs(Math.floor(now/a.beat+(phase||0)*4))%4;
+ const j=t>=340&&t<460?5:d>=0&&d<132?7:t>=0&&t<680?(t<340?4:t<560?5:6):nhip(a,now,phase,q,c,P,en);
  return a.frames[j];
 };
 const attack=monAtk;

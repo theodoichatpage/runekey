@@ -5,7 +5,7 @@ from PIL import Image
 D=os.path.dirname(os.path.abspath(__file__))+'/';O=D+'../choi/';os.chdir(D);nen.nhan_vat()
 subprocess.run([sys.executable,'-X','utf8','ghep-suoi.py','--chinh'],check=True)
 k=open('ban-chinh.html',encoding='utf-8').read().replace('<title>[Claude thử] ','<title>')
-import va;k=va.ap(k) # phần sửa từng làm thẳng trong choi/index.html, xem va.py
+sys.path.insert(0,'don');import va,nhip;k=nhip.ap(va.ap(k)) # phần sửa từng làm thẳng trong choi/index.html, xem va.py
 # biểu tượng thẻ trang (khai báo sẵn để trình duyệt không đòi /favicon.ico)
 assert k.count('<head><meta charset="utf-8">')==1;k=k.replace('<head><meta charset="utf-8">','<head><meta charset="utf-8"><link rel="icon" type="image/png" href="favicon.png">')
 # lần đầu mở: chép nhân vật từ bản cũ trên cùng link, không xóa dữ liệu cũ
