@@ -700,7 +700,9 @@ const DawnQuay=(()=>{
   const roads=d.paths.slice(0,chart.duong.length)
   const decks=d.paths.slice(chart.duong.length,chart.duong.length+chart.cau.length)
   const edge=(x,z)=>{
-   const bank=banks(x,z)
+   // Lòng kênh xuyên cả ba nhịp cầu, giới hạn trong hai mố.
+   const channel=max(abs(x-63.9)-4.13,abs(z-36.5)-4.55)
+   const bank=min(banks(x,z),channel)
    if(bank>1||clearance(decks,x,z)<0)return bank
    return max(bank,-clearance(roads,x,z)+.2)
   }
@@ -710,7 +712,7 @@ const DawnQuay=(()=>{
  }
  // Giữ độ cong của cầu f853d85 trên toàn bề rộng lối đi mới.
  const spans=bridges.slice(0,2).map((deck,k)=>({
-  deck,lift:k?1.65:1.1,left:deck[0][0],right:deck[deck.length-1][0]
+  deck,lift:k?2.54:1.68,left:deck[0][0],right:deck[deck.length-1][0]
  }));
  function deckRise(x,z){
   // Dầm ngang song song. Nội suy theo x để mép cầu không đứt tại khúc cua.
@@ -737,8 +739,8 @@ const DawnQuay=(()=>{
   const canopy=(x,y)=>[0,y<.31?.11:.06+.42*Math.sqrt(max(0,1-(2*x-1)**2-((y-.65)/.38)**2))]
   for(const {type,x,z,v} of d.objects){
    const y=height(x,z)-.06
-   if(type==='house')place(v%2?'pho':'nha',x,y,z,5.8,5.9,cottage,{front:1.5})
-   if(type==='stall')place('sap',x,y,z,3.15,2.85,(u,h)=>[0,h>.67?.54:h<.38?.46:.17])
+   if(type==='house')place(v%2?'pho':'nha',x,y,z,6.82,7.15,cottage,{front:1.8,light:.86})
+   if(type==='stall')place('sap',x,y,z,4.12,3.69,(u,h)=>[0,h>.67?.45:h<.38?.41:.14],{light:.9})
    if(type==='chapel')place('nha-tho',x,y,z,10.5,10.6,towers)
    if(type==='southGate'||type==='northGate'){
     const w=type==='southGate'?14:10
@@ -760,7 +762,7 @@ const DawnQuay=(()=>{
    }
    for(const side of [-1,1]){
     const z=(deck[0][1]+deck[deck.length-1][1])/2+side*2.94
-    place(k?'da':'do',(left+right)/2,k?-.93:-.79,z,w,k?3.85:3.23,rail,{always:true})
+    place(k?'da':'do',(left+right)/2,k?-.14:-.36,z,w,k?4.28:3.97,rail,{always:true,light:k?.92:1.08})
    }
   })
  }
