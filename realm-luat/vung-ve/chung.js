@@ -26,6 +26,7 @@ function dungVungB(d,c,props,draw){
   function dat(name,x,z,w,yaw=0,lift=0){
    const group=new T.Group()
    group.name=name
+   if(c.cauTreo&&name==="cau")group.scale.y=c.cauTreo[1]
    group.position.set(x,height(x,z)+lift-.08,z)
    group.rotation.y=yaw
    if(name==="da")group.scale.y=.068
@@ -44,11 +45,22 @@ function dungVungB(d,c,props,draw){
   if(c.khoi){
    const jobs=props.map(([name,x,z,w])=>dat(name,x,z,w))
    for(const [i,name] of (c.nhip||[]).entries()){
+    if(c.vien&&name==='da')continue
     const p=c.cau[i],n=p.length
     const a=p[0]*.9,b=p[1]*.5,dx=p[n-2]*.9-a,dz=p[n-1]*.5-b
+    if(c.cauTreo&&i===0){
+     const [span,scaleY]=c.cauTreo,yaw=Math.atan2(-dz,dx)
+     // Hai thành cùng một mẫu, có khe trống ở giữa rộng hơn đường cầu.
+     for(const side of [-2.77,2.77]){
+      const x=a+dx/2+side*Math.sin(yaw),z=b+dz/2+side*Math.cos(yaw)
+      jobs.push(dat(name,x,z,span,yaw,-span*scaleY*.114))
+     }
+     continue
+    }
     const w=Math.hypot(dx,dz)+1
     jobs.push(dat(name,a+dx/2,b+dz/2,w,Math.atan2(-dz,dx),name==="da"?0:-w*.19))
    }
+   if(c.vien)jobs.push(vienB(d,c,ctx))
    d.sanSang=Promise.all(jobs)
    d.capNhat=(px,pz)=>{
     for(const {group,x,z,w} of blocks){
@@ -66,9 +78,19 @@ function dungVungB(d,c,props,draw){
   }
   c.cau.forEach((line,k)=>{
    const stair=k>=(c.cauGo||0),points=deckLine(line)
+   if(c.cauTreo&&k===0){
+    // Kéo dài ván tới hai cặp trụ, giữ nguyên tim đường và lưới di chuyển.
+    const [a,b]=points[0],[u,v]=points.at(-1)
+    const len=Math.hypot(u-a,v-b),dx=(u-a)/len,dz=(v-b)/len
+    for(let t=.34;t<=(c.cauTreo[0]-len)/2;t+=.34){
+     points.unshift([a-t*dx,b-t*dz])
+     points.push([u+t*dx,v+t*dz])
+    }
+   }
    for(let i=0;i<points.length-1;i++){
     const [x,z]=points[i],[u,v]=points[i+1],r=Math.atan2(u-x,v-z),y=height(x,z)
     if(c.daBuoc&&stair){
+     if(c.vien)continue
      if(i%3===0)for(let j=-1;j<=1;j++)put(stone,i%2?0xb0a389:0x978d81,x+1.53*j*Math.cos(r),y-.02,z-1.53*j*Math.sin(r),1.91,.52,1.62,0,r)
      continue
     }
@@ -78,7 +100,7 @@ function dungVungB(d,c,props,draw){
      put(slab,0xa99883,a,y+.29,b,.47,.87,.41,0,r)
      put(slab,i%3?0xe4d4be:0xc9bba7,a,y+.84,b,.56,.36,.34,0,r)
     }
-    if(!stair)for(const side of [-2.57,2.57]){
+    if(!stair&&!c.cauTreo)for(const side of [-2.57,2.57]){
      const a=x+side*Math.cos(r),b=z-side*Math.sin(r)
      if(i%5===0||i===points.length-2){
       put(log,0x683b23,a,y+.42,b,.3,1.55,.3)
@@ -205,4 +227,82 @@ function boB(d,ctx){
   }
  }
  merge()
+}
+
+// Các mẫu nhỏ dùng chung hình học. Chỉ truyền ma trận vị trí, góc và tỷ lệ.
+async function vienB(d,c,ctx){
+ const {T,scene,height}=ctx
+ const groups={hoa:[],rao:[],thung:[],da:[]}
+ const free=(x,z,r)=>x>0&&z>0&&x<90&&z<50&&d.gap(x,z)>r&&d.coast.at(x,z)>r
+ const used=[]
+ function place(name,x,z,w,r=0){
+  const radius=name==='hoa' ? .26 : w*.45
+  if(!free(x,z,radius)||used.some(([a,b,s])=>(x-a)**2+(z-b)**2<(radius+s)**2))return false
+  used.push([x,z,radius])
+  groups[name].push([x,z,w,r])
+  return true
+ }
+ // Các góc cạnh hiên nhà, sân tập và đường lên tháp. Tránh sát mép lối đi.
+ for(const [name,x,z,w,r] of c.vien){
+  for(let j=0;j<49;j++){
+   const a=j*2.4,t=.68*Math.sqrt(j)
+   if(place(name,x+t*Math.cos(a),z+t*Math.sin(a),w,r))break
+  }
+ }
+ let seed=321+d.zone
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ for(const [type,x,z,w] of d.props){
+  if(type==='co'||type==='moc-nhan')continue
+  for(let j=0;j<42;j++){
+   const side=j%2?-1:1,a=x+side*w*(.26+rand()*.44),b=z+w*(rand()*.52-.09)
+   if(groups.hoa.length<110)place('hoa',a,b,.75+rand()*.93,rand()-.5)
+  }
+ }
+ for(const [x,z,w] of [...groups.rao,...groups.thung]){
+  for(const side of [-1,1])place('hoa',x+side*w*.55,z+.45,1.19)
+ }
+ // Cả hai nhánh lội theo đúng từng đoạn gấp khúc, không ép dẹt một ảnh cả hàng.
+ if(c.daBuoc){
+  const p=c.cau.slice(c.cauGo).flatMap((line,i)=>deckLine(line).slice(i?1:0))
+  const n=Math.round((p.length-1)*.35/2.44)
+  for(let j=0;j<=n;j++){
+   const k=Math.round(j*(p.length-1)/n),[x,z]=p[k]
+   const [a,b]=p[Math.max(0,k-3)],[u,v]=p[Math.min(k+3,p.length-1)]
+   const r=Math.atan2(v-b,u-a)
+   for(const side of [-1,1]){
+    const dx=1.24*side,shift=.28*side
+    const X=x-dx*Math.sin(r)+shift*Math.cos(r),Z=z+dx*Math.cos(r)+shift*Math.sin(r)
+    if(groups.da.every(([i,l])=>Math.hypot(X-i,Z-l)>1.86))groups.da.push([X,Z,2.22+rand()*.14,rand()*.38-.19])
+   }
+  }
+ }
+ const sections={
+  hoa:(x,y)=>[.04*Math.sin(x*12),.08+.31*(1-y)],
+  rao:(x,y)=>[0,(Math.abs(x-.5)<.07 || Math.abs(x-.5)>.38) ? .14 : .074],
+  thung:(x,y)=>x>.65?[-.06,.29]:[x>.37 ? .085 : 0,.1+1.5*tronVe(x-(x>.37 ? .51 : .2),.18)],
+  da:()=>[0,.25]
+ }
+ await Promise.all(Object.entries(groups).map(async ([name,list])=>{
+  if(!list.length)return
+  const image=new Image()
+  image.src=anhVienB[name] || c.png[name]
+  await image.decode()
+  const unit={hoa:.92,rao:1.8,thung:1.63,da:1.45}[name]
+  const model=khoiVe(T,image,unit,sections[name])
+  const mesh=new T.InstancedMesh(model.geometry,model.material,list.length)
+  const pivot=new T.Object3D()
+  list.forEach(([x,z,w,r=0],i)=>{
+   const s=w/unit,isStone=name==='da'
+   pivot.position.set(x,height(x,z)-(isStone ? .045 : .05),z)
+   pivot.rotation.set(isStone ? -Math.PI/2 : 0,r,0,'YXZ')
+   pivot.scale.set(s,s*(isStone ? 1.49 : 1),s)
+   // Ảnh đá nhìn xiên: xoay mặt sáng lên trên và đặt tâm tại mẫu trên đường lội.
+   if(isStone)pivot.translateY(-.46*w)
+   pivot.updateMatrix()
+   mesh.setMatrixAt(i,pivot.matrix)
+  })
+  mesh.name='vien-'+name
+  mesh.castShadow=mesh.receiveShadow=true
+  scene.add(mesh)
+ }))
 }

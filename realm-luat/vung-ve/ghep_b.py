@@ -2,7 +2,12 @@ import json, base64
 from pathlib import Path
 
 def ghep(dau):
-    src = Path('vung-ve/chung.js').read_text()
+    # Ba mẫu trang trí chỉ đóng gói một lần cho cả bốn vùng.
+    vien = {}
+    for name in ('hoa', 'rao', 'thung'):
+        raw = Path(f'khuon-ve/b-{name}.png').read_bytes()
+        vien[name] = 'data:image/png;base64,' + base64.b64encode(raw).decode()
+    src = 'const anhVienB=' + json.dumps(vien) + ';\n' + Path('vung-ve/chung.js').read_text()
     for file in sorted(Path('vung-ve').glob('0[0-5].js')):
         n = file.stem
         data = json.loads(Path(f'khuon-ve/{n}.json').read_text())
