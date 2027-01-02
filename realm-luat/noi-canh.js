@@ -84,9 +84,9 @@ window.RKMapPreview=()=>({zone:CANH.key===-1?18:CANH.key,terrain})
  for(const [x,y] of r.route)if(!s.has(y*90+x))g[y][x]=1;return{grid:g,route:r.route.filter(([x,y])=>!g[y][x])}}}
 /* ===== Thành: người và dịch vụ của làng cũ, đứng trên lưới đi của cảnh mới ===== */
 const THANH=(()=>{const D=DayAtlas[-1],VAO=D.spawn;
- const CHO={A:[[47,21]],E:[[14,13]],B:[[24,20]],S:[[29,25]],I:[[35,26]],W:[[35,30]],o:[[57,24]],P:[DawnQuay.pool],G:[[18,8]]};
+ const CHO={A:[[47,22]],E:[[67,22]],B:[[22,20]],S:[[43,35]],I:[[19,30]],W:[[38,32]],o:[[57,24]],P:[DawnQuay.pool],G:[[17,8],[18,8],[25,39],[26,39],[27,39],[28,39],[86,26],[86,27]]};
  // nền thật của nhà và sạp: nửa rộng, sâu về sau, sâu về trước
- const NEN={house:[3.45,2.4,2.3],stall:[2.3,1.3,1.3],well:[1.4,2.6,1.4]};
+ const NEN={house:[3.45,2.4,2.3],stall:[2.3,1.3,1.3],sapVuKhi:[2.4,1,1.1],sapGiap:[2.4,1,1.1],loRen:[3.9,2,1.7],quanTro:[3.9,2,2],well:[1.4,2.6,1.4]};
  function dung(duong){
   const cu=RKRoutes[0];RKRoutes[0]=D;const g=RK.shape(0).grid;RKRoutes[0]=cu;
   const m=g.map((r,y)=>r.map((c,x)=>{

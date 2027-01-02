@@ -28,4 +28,7 @@ def ap(t):
     # ---- quái bước theo quãng đường thật: báo vị trí cho bộ dáng
     a="en&&q.mh?q.mh[c]:null)";d(a,a[:-1]+",q,c,P,en)")
     a="en?CAM.rg:null,en?CAM.hit:null)";d(a,a[:-1]+",q,c,P,en)")
+    # ---- quái to đứng trước che người: mờ dần con đang che, hết che thì rõ lại
+    d("g.translate(X,Y-Math.max(hop,dodge));if(rot)g.rotate(rot);",
+      "if(e.t==='mon'&&A&&bt&&!e.gr){const k=e.ci==null?'m':e.ci,F=e.q.mo||(e.q.mo={}),c=Y>A.y+A.h*.5&&Y-h*.9<A.y+A.h*.1&&Math.abs(X-A.x)<w*.38+A.s*.2,v=F[k]??1;F[k]=c?Math.max(.38,v-dt*.005):Math.min(1,v+dt*.004);g.globalAlpha=al*F[k]}g.translate(X,Y-Math.max(hop,dodge));if(rot)g.rotate(rot);")
     return t

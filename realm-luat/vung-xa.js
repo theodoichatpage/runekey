@@ -673,7 +673,7 @@ const DawnQuay=(()=>{
  const pool=[52,19],rim=(x,z)=>hypot(x-pool[0],z-pool[1])<=2.25
  function build(d){
   d.ve=ctx=>render(d,ctx)
-  d.spawn=[52,25];d.water=[['canal']];d.objects=[];d.occluders=[]
+  d.spawn=[52,27];d.water=[['canal']];d.objects=[];d.occluders=[]
   const add=(type,x,z,radius,height,v=0)=>d.objects.push({type,x,z,radius,height,v})
   d.paths=chartLines(chart)
   // Nối hai đầu cầu đỏ ở phía đông kênh với đường bờ.
@@ -681,6 +681,8 @@ const DawnQuay=(()=>{
   d.paths.push([1.4,88*.9-.5,63*.5-.5,91*.9-.5,60*.5-.5,94*.9-.5,55*.5-.5]);
   // East quay stairs connect the island promenade to the lower crossing.
   d.paths.push([2.5,80.5,33.5,81.1,30.3,84,27.5,86.8,26.5])
+  // Đại lộ thẳng từ điểm bắt đầu vào vòi nước, và lối nối giếng với phố vũ khí.
+  d.paths.push([5,52,24,52,32.6],[2.7,39.1,28.5,38.8,31.5])
   const [a,b,u,v]=chart.vong
   const circle=Array.from({length:49},(_,i)=>[(a+u*cos(i*PI/24))*.9-.5,(b+v*sin(i*PI/24))*.5-.5]).flat()
   d.paths.push([1.75,...circle])
@@ -694,12 +696,14 @@ const DawnQuay=(()=>{
   add('fallTown',40.5,13,2.3,6)
   add('paddock',80.1,15.5,3,4)
   add('southGate',27,37,0,10);add('northGate',18,7,0,5)
-  for(const [x,z,v] of [[8,12,0],[13,9,1],[23,9,3],[28,9,2],[6,20,1],[14,22,0],[22,16,1],[28,19,3],[34,23,2],[9,29,0],[18,27,3],[26,15,1],[32,34,2],[38,32.8,0],[66.6,27.65,1]])add('house',x,z,2.85,6,v)
-  for(const [x,z]of [[18,24],[30,23],[35,25],[22,19],[12,32],[37,35]])add('stall',x,z,1,2.4)
-  add('forge',24,19,.68,2);add('well',36,31,1,3)
-  for(const [x,z]of [[23,42],[31,42],[44,24],[62,22],[44,16],[60,16],[49,11],[54,11],[57,29],[64,28],[72,33],[81,32],[16,11],[26,27],[30,32],[69,23]])add('lamp',x,z,.24,2.7)
-  for(const [x,z]of [[6,26],[24,14],[40,21],[45,30],[57,12],[75,22],[84,11],[76,33],[82,38],[70,42],[12,36],[39,40],[64,7]])add('bloom',x,z,.55,5.8)
-  for(const [x,z]of [[3,12],[10,6],[10,16],[31,6],[37,8],[43,11],[56,9],[60,10],[64,12],[72,8],[79,7],[87,21],[4,33],[16,37],[33,40],[73,39],[59,43],[21,44],[34,46]])add('tree',x,z,.65,6.5)
+  // Nhà nằm gọn giữa các con đường, không căn nào lấn lối đi.
+  for(const [x,z,v] of [[6.5,14,0],[12.4,8.6,1],[25.5,8.8,3],[6,21.5,1],[29,20.5,2],[38,23.6,2],[66.6,27.65,1],[9,30.5,0],[31.5,34,2]])add('house',x,z,2.85,6,v)
+  // Mỗi nghề một chỗ: lò rèn phía tây, sạp vũ khí và giáp phía nam, quán trọ phía tây nam, học viện cạnh nhà nguyện.
+  add('loRen',21,17.5,0,5);add('sapVuKhi',41.2,33.4,0,3);add('sapGiap',45.9,32.8,0,3);add('quanTro',19.5,26.9,0,6)
+  add('stall',13,23.2,1,2.4);add('well',36.8,32.3,1,3)
+  for(const [x,z]of [[23,42],[31,42],[45.5,28],[62,22],[44,16],[60,16],[49,11],[54,11],[55.6,28],[62,28],[72,33],[81,32],[15.4,11],[25,28.4],[69.5,24.9],[48.6,28.2],[55.6,31.6]])add('lamp',x,z,.24,2.7)
+  for(const [x,z]of [[3,26],[24,14],[41.5,21],[45,30],[57,12],[75,22],[84,11],[76,33],[82,38],[70,42],[12,36],[39,40],[64,7]])add('bloom',x,z,.55,5.8)
+  for(const [x,z]of [[3,10],[9,5],[10,17.5],[31,6],[37,8],[43,11],[56,9],[60,10],[64,12],[72,8],[79,7],[87,21],[4,34],[16,37],[34,40],[73,39],[59,43],[21,44],[34,46]])add('tree',x,z,.65,6.5)
   const roads=d.paths.slice(0,chart.duong.length)
   const decks=d.paths.slice(chart.duong.length,chart.duong.length+chart.cau.length)
   const edge=(x,z)=>{
@@ -744,6 +748,10 @@ const DawnQuay=(()=>{
    const y=height(x,z)-.06
    if(type==='house')place(v%2?'pho':'nha',x,y,z,6.82,7.15,cottage,{front:1.8,light:.86})
    if(type==='stall')place('sap',x,y,z,4.12,3.69,(u,h)=>[0,h>.67?.45:h<.38?.41:.14],{light:.9})
+   if(type==='loRen')place('lo-ren',x,y,z,7.6,5.31,cottage,{front:1.6,light:.95})
+   if(type==='quanTro')place('quan-tro',x,y,z,7.8,6,cottage,{front:1.8,light:.95})
+   if(type==='sapVuKhi')place('sap-vu-khi',x,y,z,4.5,3.08,(u,h)=>[0,h>.67?.3:h<.38?.24:.1],{light:.95})
+   if(type==='sapGiap')place('sap-giap',x,y,z,4.5,2.96,(u,h)=>[0,h>.67?.3:h<.38?.24:.1],{light:.95})
    if(type==='chapel')place('nha-tho',x,y,z,10.5,10.6,towers)
    if(type==='southGate'||type==='northGate'){
     const w=type==='southGate'?14:10
@@ -770,7 +778,7 @@ const DawnQuay=(()=>{
   })
  }
  function prop(type,{B,C,O,P,K,x,y,z,T,scene,motions,loop,item}){
-  if(['house','stall','northGate','southGate','chapel'].includes(type))return true
+  if(['house','stall','northGate','southGate','chapel','loRen','quanTro','sapVuKhi','sapGiap'].includes(type))return true
   const marble=0xf1daa0,edge=0xb49160,gold=0xe9a736;
   if(type==='fallTown'){
    for(let j=0;j<2;j++){
